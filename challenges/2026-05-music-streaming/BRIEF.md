@@ -1,7 +1,7 @@
 # May 2026: music streaming platform
 
 - Challenge: [May 2026 DataDNA – Music Streaming Platform Performance Analytics Challenge](https://datadna.onyxdata.co.uk/challenges/may-2026-datadna-engagement-subscription-churn-content-performance-analytics-challenge/)
-- Ran 1–24 May 2026 (deadline 24 May). Not yet shown in the gallery: an image and the submission status are still needed.
+- Ran 1–24 May 2026 (deadline 24 May). **Not submitted**, so it appears in the gallery as `practice`, without a score, once there is a dashboard image.
 - All data is synthetic.
 
 ## The brief, in short
