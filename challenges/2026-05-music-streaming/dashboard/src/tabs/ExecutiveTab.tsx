@@ -28,6 +28,9 @@ export function ExecutiveTab() {
   // With filter cubes (ADR 0005) every number here follows the filters; without them, the fixed tables.
   const sel = selectionFrom(state, data);
   const k = kpis(data, sel);
+  // Same users (fraud switch kept), no country, tier or month filter: the comparison line on each KPI.
+  const base = k && activeDimensions(state).length > 0 ? kpis(data, { ...sel, countries: [], tiers: [], dateRange: null }) : null;
+  const flaggedPct = (x: typeof k) => (x && x.allUsers ? (x.flaggedUsers / x.allUsers) * 100 : undefined);
   const mrr = mrrRows(data, sel) ?? applyFilters(data.mrr_decomposition, state, ['dateRange']);
   const scorecard = buildScorecard(data, scorecardValues(data, sel) ?? undefined);
   const period = rangeLabel(state.dateRange, mrr[0]?.year_month, k?.endMonth);
@@ -41,13 +44,13 @@ export function ExecutiveTab() {
       )}
       {k ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-          <KpiTile label={state.dateRange ? 'MRR' : 'Current MRR'} value={k.mrr} format="currency0" caption={`per month, ${monthLabel(k.endMonth)}`} />
-          <KpiTile label="Revenue per user" value={k.revenuePerUser ?? undefined} format="currency" caption={`session revenue, ${period}`} />
-          <KpiTile label="Listening hours" value={k.hours} format="integer" caption={period} />
-          <KpiTile label="Skip rate" value={k.skipPct ?? undefined} format="percent100" caption="of sessions" />
+          <KpiTile label={state.dateRange ? 'MRR' : 'Current MRR'} value={k.mrr} format="currency0" caption={`per month, ${monthLabel(k.endMonth)}`} compare={base?.mrr} />
+          <KpiTile label="Revenue per user" value={k.revenuePerUser ?? undefined} format="currency" caption={`session revenue, ${period}`} compare={base?.revenuePerUser ?? undefined} />
+          <KpiTile label="Listening hours" value={k.hours} format="integer" caption={period} compare={base?.hours} />
+          <KpiTile label="Skip rate" value={k.skipPct ?? undefined} format="percent100" caption="of sessions" compare={base?.skipPct ?? undefined} />
           {/* The fraud numbers count flagged users, also when they are excluded from the other numbers. */}
-          <KpiTile label="Fraud-flagged users" value={k.allUsers ? (k.flaggedUsers / k.allUsers) * 100 : undefined} format="percent100" tone="bad" caption={`${k.flaggedUsers} of ${k.allUsers} users`} />
-          <KpiTile label="MRR from flagged users" value={k.flaggedMrr} format="currency0" tone="bad" caption={k.allMrr ? `${((k.flaggedMrr / k.allMrr) * 100).toFixed(1)}% of MRR, ${monthLabel(k.endMonth)}` : undefined} />
+          <KpiTile label="Fraud-flagged users" value={flaggedPct(k)} format="percent100" tone="bad" caption={`${k.flaggedUsers} of ${k.allUsers} users`} compare={flaggedPct(base)} />
+          <KpiTile label="MRR from flagged users" value={k.flaggedMrr} format="currency0" tone="bad" caption={k.allMrr ? `${((k.flaggedMrr / k.allMrr) * 100).toFixed(1)}% of MRR, ${monthLabel(k.endMonth)}` : undefined} compare={base?.flaggedMrr} />
         </div>
       ) : (
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">

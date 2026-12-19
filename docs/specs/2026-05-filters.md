@@ -65,6 +65,13 @@ Stay as they are, with their "Not filtered by" note: top artists and tracks, alg
 
 The banner "Filters are on; the numbers below cover the full dataset" on the Executive tab goes, since its numbers now follow the filters.
 
+## Follow-ups (2026-12-19)
+
+- **URL.** Filters are kept as `country`, `tier`, `from` and `to` in the query string, beside `users=genuine`, and read on load. Unknown countries and tiers, malformed months and a `from` after `to` are dropped.
+- **Headline label.** The tab headlines come from `findings.md` and describe all users and months. When filters are on or flagged users are excluded, a line under the headline says so.
+- **Small groups.** Below 50 selected users (`SMALL_GROUP` in `TabShell.tsx`), a warning says the rates are rough; at 0 it says no users match.
+- **Comparison.** With filters on, each Executive KPI shows its value without country, tier and month filters, for the same users.
+
 ## Tests
 
 - Cube totals with no filter equal the existing headline numbers (sessions, revenue, current MRR, users) and the existing tables (MRR decomposition per month, revenue by tier, hourly sessions).

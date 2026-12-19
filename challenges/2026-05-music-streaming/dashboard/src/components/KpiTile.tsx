@@ -12,12 +12,14 @@ interface Props {
   caption?: string;
   trend?: Trend;
   tone?: 'default' | 'bad';
+  /** The same measure without filters, shown under the caption for comparison. */
+  compare?: number;
 }
 
 const ARROW = { up: '↑', down: '↓', flat: '→' } as const;
 const TREND_COLOR = { up: 'text-accent', down: 'text-bad', flat: 'text-muted' } as const;
 
-export function KpiTile({ label, value, format = 'raw', caption, trend, tone = 'default' }: Props) {
+export function KpiTile({ label, value, format = 'raw', caption, trend, tone = 'default', compare }: Props) {
   return (
     <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4" data-testid="kpi-tile">
       <span className="font-mono text-[10px] uppercase tracking-wider text-muted">{label}</span>
@@ -30,6 +32,9 @@ export function KpiTile({ label, value, format = 'raw', caption, trend, tone = '
         </span>
       )}
       {caption && <span className="text-xs text-muted">{caption}</span>}
+      {compare !== undefined && Number.isFinite(compare) && (
+        <span className="font-mono text-[10px] text-muted/80" data-testid="kpi-compare">Without filters: {formatValue(compare, format)}</span>
+      )}
     </div>
   );
 }

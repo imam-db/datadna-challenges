@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | filter follow-ups | May 2026 dashboard: filters kept in the URL (shareable, survive a reload), tab headlines labelled when they describe more than the selection, a warning below 50 users, "Without filters" comparison on the Executive KPIs | [Spec](docs/specs/2026-05-filters.md) |
 | 2026-12-19 | filters | May 2026 dashboard: country, tier and month filters now change the numbers: 27 of 38 cards and tiles follow country and tier (13 followed any filter before), and those with months also the date range; computed from aggregate cubes by user segment | [ADR 0005](docs/adr/0005-filters-select-users-and-read-cubes.md), [Spec](docs/specs/2026-05-filters.md) |
 | 2026-12-19 | dashboard polish | May 2026 dashboard: readable on phones, empty fraud rules moved out of the table, scorecard thresholds on screen, links to the gallery entry, findings and source; entry image retaken | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
 | 2026-12-19 | royalty leakage | May 2026 dashboard: Fraud tab card showing how many plays of each top track come from fraud-flagged accounts; entry image retaken with the fraud switch | [Spec](docs/specs/2026-05-non-fraud-view.md) |
@@ -18,6 +19,17 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-19: filter follow-ups
+
+### Added
+- Filters in the URL: `?country=FR,JP&tier=Premium&from=2023-01&to=2023-12`, next to `users=genuine` and the tab hash. A filtered view can be shared and survives a reload; values the dashboard does not know (a country name, a month out of order) are dropped. `src/lib/filterUrl.ts`, with a round-trip property test.
+- Tab headlines: when filters are on or flagged users are excluded, a line under the headline says it describes all users and all months, and that the cards follow the selection. The headlines come from the findings and do not change with the filters.
+- Small groups: when the filters leave fewer than 50 users, a warning says rates and shares can move a lot with one or two users (e.g. Sweden + Family: 18 users), or that no users match.
+- Executive KPIs: with filters on, each tile shows the same measure without country, tier or month filters ("Without filters: $8,139"), for the same users (the fraud switch is kept).
+
+### Changed
+- Tests start each case with an empty query string, now that filters live there.
 
 ## 2026-12-19: filters
 

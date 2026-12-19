@@ -29,9 +29,11 @@ function toggle(list: string[], value: string): string[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 }
 
-export function createFilterStateManager(): FilterStateManager {
+export function createFilterStateManager(initial?: FilterState): FilterStateManager {
   const subscribers = new Set<(state: FilterState) => void>();
-  let state: FilterState = { countries: [], tiers: [], dateRange: null };
+  let state: FilterState = initial
+    ? { countries: [...initial.countries], tiers: [...initial.tiers], dateRange: initial.dateRange ? [...initial.dateRange] as [string, string] : null }
+    : { countries: [], tiers: [], dateRange: null };
 
   const getState = (): FilterState => ({
     countries: [...state.countries],

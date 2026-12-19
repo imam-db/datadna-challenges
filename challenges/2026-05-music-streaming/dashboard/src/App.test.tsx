@@ -136,6 +136,34 @@ describe('global filters', () => {
     expect(screen.queryAllByText(/Not filtered by country/)).toHaveLength(0);
   });
 
+  it('writes the filters to the URL and reads them back on load', async () => {
+    const { unmount } = render(<App data={FIXTURE} />);
+    await userEvent.click(screen.getByRole('button', { name: /Country/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'France' }));
+    expect(window.location.search).toBe('?country=FR');
+    unmount();
+    render(<App data={FIXTURE} />);
+    expect(screen.getAllByTestId('filter-chip')).toHaveLength(1);
+    expect(screen.getByTestId('filter-chip')).toHaveTextContent('France');
+  });
+
+  it('with filters, labels the headline, warns on a small group and compares the KPIs', async () => {
+    const real = (await import('./generated/data.json')).default as unknown as typeof FIXTURE;
+    window.history.replaceState(null, '', '/?country=SE&tier=Family#executive');
+    render(<App data={real} />);
+    expect(screen.getByTestId('headline-scope')).toHaveTextContent('all users and all months');
+    expect(screen.getByRole('status', { name: 'Small group' })).toHaveTextContent('Only 18 users match these filters');
+    expect(screen.getAllByTestId('kpi-compare')[0]).toHaveTextContent('Without filters: $8,139');
+  });
+
+  it('without filters, shows no headline label, warning or comparison', async () => {
+    const real = (await import('./generated/data.json')).default as unknown as typeof FIXTURE;
+    render(<App data={real} />);
+    expect(screen.queryByTestId('headline-scope')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Small group' })).not.toBeInTheDocument();
+    expect(screen.queryAllByTestId('kpi-compare')).toHaveLength(0);
+  });
+
   it('removes a single filter from its chip', async () => {
     render(<App data={FIXTURE} />);
     await userEvent.click(screen.getByRole('button', { name: /Country/ }));
