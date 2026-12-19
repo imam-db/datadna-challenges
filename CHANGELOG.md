@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | dashboard copy | May 2026 findings and dashboard copy rewritten in plain language: tab headlines state findings, no overclaims, no false precision, churn cost corrected to about $60 a month | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
 | 2026-12-19 | dashboard numbers | May 2026 dashboard: conflicting numbers fixed, unreached cohort windows blank, clipped axis labels, filter notes on tables, duplicate cohort chart removed | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
 | 2026-12-19 | live dashboard | May 2026 dashboard live at `/2026-05-music-streaming/dashboard/`, built into the gallery site from committed aggregate data; the entry page links to it | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md), [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | Workers Builds | Workers Builds connected: every push to `main` builds and deploys, other branches get previews | [ADR 0001](docs/adr/0001-static-site-on-workers.md) |
@@ -12,6 +13,18 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-19: dashboard copy
+
+### Changed
+- `analysis/findings.md` rewritten in plain English, without emoji or consultant phrasing. "Half the platform is bots" is now "Half the users are flagged as fraud"; speculation is marked as such ("the data does not say why", "has not been checked without them").
+- Each tab headline (the first sentence of its findings section) now states a finding instead of a statistic, e.g. paid listeners use the service about twice as much as Free ones; the most-played tracks come from few listeners.
+- Recommendations: report numbers with and without fraud-flagged users; test a retention offer against the real cost of cancellations; aim upgrade offers at heavy Free listeners in the UK and Japan.
+- Card titles and tooltips describe what each chart shows, with one grounded reading: "Monthly churn leaderboard" is "Cancellations by month" (sorted by month), "3–6 AM heuristic" is "Night-time rule", "Pre-churn leading indicator" is "Listening before a cancellation", "MRR at risk" is "MRR from flagged users". The tooltip button is "About this chart".
+- KPI tiles show MRR in whole dollars and listening hours rounded.
+
+### Fixed
+- The cost of cancellations was given as "~$200/month" in one place and "~$50" in another; in 2024 it was about $60 of MRR a month (about 15 cancellations).
 
 ## 2026-12-19: dashboard numbers
 

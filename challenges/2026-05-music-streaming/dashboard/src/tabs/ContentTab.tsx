@@ -39,7 +39,7 @@ export function ContentTab() {
       <div className="grid gap-3 xl:grid-cols-2">
         <Leaderboard
           title="Top 20 artists"
-          why="A handful of artists carry the catalogue. Compare listeners with plays: broad-appeal artists and niche, loyal ones both rank high but need different promotion."
+          why="Most-played artists. Compare plays with listeners: some artists reach many people, others are played again and again by a few."
           rows={data.artist_performance}
           columns={[
             { key: 'artist_name', label: 'Artist' },
@@ -52,7 +52,7 @@ export function ContentTab() {
         />
         <Leaderboard
           title="Top 20 tracks"
-          why="One dominant single can account for a large share of plays. Skip rate shows which hits hold listeners and which are only sampled."
+          why="Most-played tracks. Several have thousands of plays from a few dozen listeners, the heavy, low-skip pattern of fraud-flagged accounts; plays are not split by fraud flag here."
           rows={data.track_performance}
           columns={[
             { key: 'title', label: 'Track' },
@@ -68,7 +68,7 @@ export function ContentTab() {
       <div className="mt-3 grid gap-3 xl:grid-cols-3">
         <ChartCard
           title="Genre performance"
-          why="Plays by genre show where the catalogue's weight sits. Genre is not one of the global filters, so this chart is not filterable."
+          why="Plays by genre. Genre is not one of the filters."
           raw={data.genre_performance}
           height={280}
           build={() => ({
@@ -92,7 +92,7 @@ export function ContentTab() {
         />
         <ChartCard
           title="Algorithmic vs non-algorithmic tracks"
-          why="Tests whether recommended tracks do better than the rest. They perform within a few percent on every measure, so the recommender adds little measurable lift."
+          why="Recommended tracks against the rest. They are within a few percent of each other on every measure."
           raw={data.algo_vs_nonalgo}
           height={220}
           build={() => ({
@@ -110,7 +110,7 @@ export function ContentTab() {
         />
         <ChartCard
           title="Playlists: public vs private"
-          why="Public playlists pull several times the plays and listeners of private ones and are skipped less, so curation is worth investing in."
+          why="Public playlists get about three times the plays and five times the listeners of private ones, and are skipped slightly less."
           raw={data.playlist_performance}
           height={220}
           build={() => ({
@@ -139,7 +139,7 @@ export function ContentTab() {
         <ChartCard
           className="xl:col-span-2"
           title="Genre × country over-index"
-          why="Over-index is a country's share of a genre against the average (1.0). Above 1 means the country listens to it more than usual, which is where genre-specific marketing and licensing should go. Click a cell to filter to that country."
+          why="How much more (above 1) or less (below 1) a market listens to each genre than the average. Click a cell to filter to that market."
           raw={data.genre_country_overindex}
           rows={cells}
           supports={['country']}
@@ -173,7 +173,7 @@ export function ContentTab() {
         />
         <ChartCard
           title="Track release year"
-          why="Older tracks have had longer to collect plays, but newer releases are skipped less, a sign the catalogue or the matching is improving."
+          why="Plays and skip rate by release year. Older tracks have had longer to collect plays; newer ones are skipped less."
           raw={data.track_release_year_perf}
           height={340}
           build={() => ({

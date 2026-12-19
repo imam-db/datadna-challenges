@@ -54,7 +54,7 @@ export function formatDate(isoString: unknown, granularity: 'day' | 'month' | 'y
   }
 }
 
-export type ValueFormat = 'currency' | 'percent' | 'percent100' | 'compact' | 'raw' | 'decimal';
+export type ValueFormat = 'currency' | 'currency0' | 'percent' | 'percent100' | 'compact' | 'raw' | 'integer' | 'decimal';
 
 /** Formats a value for a KPI tile or table cell. Strings pass through. */
 export function formatValue(value: unknown, format: ValueFormat = 'raw'): string {
@@ -62,6 +62,10 @@ export function formatValue(value: unknown, format: ValueFormat = 'raw'): string
   switch (format) {
     case 'currency':
       return formatCurrency(value);
+    case 'currency0':
+      return formatCurrency(value, { precision: 0 });
+    case 'integer':
+      return isFiniteNumber(value) ? Math.round(value).toLocaleString('en-US') : FALLBACK;
     case 'percent':
       return formatPercent(value);
     case 'percent100':

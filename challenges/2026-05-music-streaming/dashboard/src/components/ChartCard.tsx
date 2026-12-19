@@ -12,7 +12,7 @@ export function WhyThisMatters({ text }: { text: string }) {
     <span className="relative inline-flex">
       <button
         type="button"
-        aria-label="Why this matters"
+        aria-label="About this chart"
         aria-expanded={open}
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}

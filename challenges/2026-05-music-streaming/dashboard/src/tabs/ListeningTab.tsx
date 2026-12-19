@@ -51,14 +51,14 @@ export function ListeningTab() {
         <ChartCard
           className="xl:col-span-2"
           title="Sessions by hour of day"
-          why="The 3–6 AM spike (highlighted) is not human listening: it is almost entirely fraud-flagged accounts. Skip rate is the line."
+          why="Share of sessions by starting hour; the line is skip rate. The highlighted 3–6 AM block comes almost entirely from fraud-flagged accounts."
           raw={data.hourly_patterns}
           height={260}
           build={() => sessionBar(hourly, 'hour', (r) => n(r.hour) >= 3 && n(r.hour) <= 5)}
         />
         <ChartCard
           title="Sessions by day of week"
-          why="Weekends carry roughly half again the sessions of a weekday, so campaigns and releases land best from Friday."
+          why="Share of sessions by weekday; the line is skip rate. Friday to Sunday each have about half again the sessions of a weekday."
           raw={data.daily_patterns}
           height={260}
           build={() => sessionBar(daily, 'session_weekday')}
@@ -69,7 +69,7 @@ export function ListeningTab() {
         <ChartCard
           className="xl:col-span-2"
           title="Monthly listening trend"
-          why="Sessions and average session length over the 48 months. Sessions ramp up as the user base grows; session length tells you whether listening is getting deeper."
+          why="Sessions per month and average session length. Sessions grow with the user base; session length shows whether people listen for longer."
           raw={data.monthly_trends}
           rows={trends}
           supports={['dateRange']}
@@ -91,7 +91,7 @@ export function ListeningTab() {
         />
         <ChartCard
           title="Skip rate by genre"
-          why="Genres people abandon fastest. High-skip genres need better recommendations or fresher catalogue."
+          why="Share of plays skipped, by genre."
           raw={data.skip_by_genre}
           height={260}
           build={() => ({
@@ -106,8 +106,8 @@ export function ListeningTab() {
 
       <div className="mt-3 grid gap-3 xl:grid-cols-2">
         <ChartCard
-          title="Pre-churn leading indicator"
-          why="Users about to cancel listen for shorter stretches and skip more. Bars show each metric as an index against users who did not churn (100), so a drop in session length or a rise in skips is easy to see."
+          title="Listening before a cancellation"
+          why="Users in the 90 and 180 days before they cancel, against users who stayed (100). Before cancelling, sessions get shorter and skips more frequent."
           raw={pre}
           height={250}
           build={() => {
@@ -134,9 +134,9 @@ export function ListeningTab() {
               })),
             };
           }}
-          note="Index: users who did not churn = 100."
+          note="Users who did not cancel = 100."
         />
-        <Panel title="Engagement by tier" supports={['tier']} why="Premium and Family listeners are far more active than Free ones, and skip less: the paid tiers are where listening habits are formed.">
+        <Panel title="Engagement by tier" supports={['tier']} why="Paid listeners have about twice the sessions of Free listeners and skip half as often.">
           {tiers.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted">{data.engagement_by_tier ? 'No data for current filter selection' : 'Data not available'}</p>
           ) : (

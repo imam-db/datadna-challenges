@@ -72,12 +72,12 @@ describe('Executive tab', () => {
     const tiles = screen.getAllByTestId('kpi-tile');
     expect(tiles).toHaveLength(6);
     const text = tiles.map((t) => t.textContent).join('|');
-    expect(text).toContain('$8,138.50'); // current MRR
-    expect(text).toContain('$0.89'); // ARPU
-    expect(text).toContain('1,234.5'); // listening hours
+    expect(text).toContain('$8,139'); // current MRR, whole dollars
+    expect(text).toContain('$0.89'); // revenue per user
+    expect(text).toContain('1,235'); // listening hours, rounded
     expect(text).toContain('12.9%'); // skip rate
     expect(text).toContain('50.2%'); // fraud share
-    expect(text).toContain('$4,031.77'); // MRR at risk
+    expect(text).toContain('$4,032'); // MRR from flagged users
   });
 
   it('renders the health scorecard with five entries and a red fraud status', () => {
@@ -108,7 +108,7 @@ describe('Executive tab', () => {
 describe('global filters', () => {
   it('adds a chip per selection, shows the advisory, and resets to empty', async () => {
     render(<App data={FIXTURE} />);
-    expect(screen.queryByText(/Filters active/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Filters are on/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reset filters' })).toBeDisabled();
 
     await userEvent.click(screen.getByRole('button', { name: /Country/ }));
@@ -117,11 +117,11 @@ describe('global filters', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: 'Premium' }));
 
     expect(screen.getAllByTestId('filter-chip')).toHaveLength(2);
-    expect(screen.getByRole('status')).toHaveTextContent('Filters active — headline KPIs reflect full dataset');
+    expect(screen.getByRole('status')).toHaveTextContent('Filters are on; the numbers below cover the full dataset.');
 
     await userEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
     expect(screen.queryAllByTestId('filter-chip')).toHaveLength(0);
-    expect(screen.queryByText(/Filters active/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Filters are on/)).not.toBeInTheDocument();
   });
 
   it('removes a single filter from its chip', async () => {

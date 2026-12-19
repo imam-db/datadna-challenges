@@ -50,8 +50,8 @@ export function FraudTab() {
     <TabShell tab="fraud">
       <div className="grid gap-3 xl:grid-cols-3">
         <ChartCard
-          title="Fraud vs non-fraud behaviour"
-          why="Fraud-flagged accounts listen far more, for far shorter, and almost never skip or discover anything new: the pattern of automated streaming. Bars are indexed so non-fraud users = 100."
+          title="How flagged accounts listen"
+          why="Flagged accounts against the rest (100). They have many more, much shorter sessions and rarely skip or find new artists, the pattern expected from automated streaming."
           raw={data.fraud_behavior_comparison}
           rows={real && fraud ? [real, fraud] : []}
           height={270}
@@ -76,7 +76,7 @@ export function FraudTab() {
         />
         <ChartCard
           title="Fraud share by country"
-          why="Fraud is high everywhere, with Japan and Sweden the most elevated. Click a bar to filter the dashboard to that country."
+          why="Share of users flagged in each market; highest in Japan and Sweden. Click a bar to filter the dashboard to that market."
           raw={data.fraud_by_country}
           rows={byCountry}
           supports={['country']}
@@ -95,7 +95,7 @@ export function FraudTab() {
         />
         <ChartCard
           title="Device fraud risk"
-          why="Smart speakers and smart TVs are the riskiest devices, most likely because they have the fewest user-input checks."
+          why="Share of sessions from flagged accounts, by device. Smart speakers and smart TVs are highest."
           raw={data.device_fraud}
           height={270}
           build={() => ({
@@ -111,7 +111,7 @@ export function FraudTab() {
       <div className="mt-3">
         <ChartCard
           title="Fraud share of sessions by hour"
-          why="Share of each hour's sessions that come from fraud-flagged accounts. Overnight hours are almost entirely fraud, which is the clearest fingerprint in the data."
+          why="Share of each hour's sessions from flagged accounts. Almost every session between midnight and 6 AM is flagged."
           raw={data.hourly_fraud}
           height={120}
           build={() => ({
@@ -137,7 +137,7 @@ export function FraudTab() {
       <div className="mt-3 grid gap-3 xl:grid-cols-4">
         <ChartCard
           title="Fraud rate by tier"
-          why="Fraud is spread evenly across tiers, so it is not a feature of any one plan."
+          why="Share of users flagged in each tier: about half in every tier."
           raw={data.fraud_by_tier}
           rows={byTier}
           supports={['tier']}
@@ -146,19 +146,19 @@ export function FraudTab() {
         />
         <ChartCard
           title="Fraud rate by age group"
-          why="Fraud is also spread evenly across age groups, which suggests the flag is not just picking up one demographic."
+          why="Share of users flagged in each age group: between 43% and 53%."
           raw={data.fraud_by_age}
           height={200}
           build={() => rateBars(byAge, 'age_group')}
         />
-        <Panel title="Revenue at risk" supports={[]} why="Fraud-flagged users still pay real subscription dollars and generate most session revenue. Removing them cleans up the numbers but halves MRR.">
+        <Panel title="Revenue from flagged users" supports={[]} why="Flagged users pay real subscriptions and bring most session revenue. Taking them out would halve MRR.">
           <div className="grid grid-cols-1 gap-2">
             <KpiTile label="Session revenue share" value={impact?.fraud_session_revenue_pct} format="percent100" tone="bad" />
             <KpiTile label="MRR share" value={impact?.fraud_mrr_pct} format="percent100" tone="bad" />
-            <KpiTile label="MRR at risk" value={impact?.fraud_current_mrr} format="currency" tone="bad" />
+            <KpiTile label="MRR from flagged users" value={impact?.fraud_current_mrr} format="currency0" tone="bad" />
           </div>
         </Panel>
-        <Panel title="3–6 AM heuristic" supports={[]} why="A simple rule, flagging users with over half their sessions between 3:00 and 5:59 AM, tests whether the fraud label matches visible bot behaviour.">
+        <Panel title="Night-time rule" supports={[]} why="A simple rule, flagging users with over half their sessions between 3:00 and 5:59 AM, tests whether the fraud flag matches the most obvious automated behaviour.">
           {Number.isFinite(night.pct) ? (
             <div className="space-y-3 text-sm text-muted">
               <p>
@@ -180,14 +180,14 @@ export function FraudTab() {
       </div>
 
       <div className="mt-3 grid gap-3 xl:grid-cols-2">
-        <Panel title="Red-flag rules (aggregate)" supports={[]} why="How many users each rule flags and how many of those are labelled fraud. Per-user rows are not shown; only these aggregates.">
+        <Panel title="Fraud rules" supports={[]} why="How many users each rule flags and how many of those carry the fraud flag. Only totals are shown, no user rows.">
           {flags.length ? (
             <SortableTable
-              caption="Red-flag rules"
+              caption="Fraud rules"
               columns={[
                 { key: 'flag', label: 'Rule' },
                 { key: 'users_flagged', label: 'Users flagged', align: 'right' },
-                { key: 'fraud_among_flagged', label: 'Fraud-labelled', align: 'right' },
+                { key: 'fraud_among_flagged', label: 'Already flagged', align: 'right' },
                 { key: 'precision_pct', label: 'Precision', format: 'percent100', align: 'right' },
               ]}
               rows={flags}
@@ -196,7 +196,7 @@ export function FraudTab() {
             <p className="py-6 text-center text-sm text-muted">Data not available</p>
           )}
         </Panel>
-        <Panel title="Data quality" why="Missing values found while checking the source tables. Everything else passed the integrity checks described in the findings.">
+        <Panel title="Data quality" why="Missing values found while checking the source tables. Everything else passed the checks listed in the findings.">
           {data.null_report ? (
             <ul className="space-y-1 text-xs text-muted">
               {Object.entries(data.null_report).flatMap(([table, cols]) =>

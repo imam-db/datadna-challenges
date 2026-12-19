@@ -48,7 +48,7 @@ export function SegmentsTab() {
       <div className="grid gap-3 xl:grid-cols-3">
         <ChartCard
           title="Tier mix by country"
-          why="How each market splits across Free, Premium and Family. Markets with a large Free share have the most room for upgrades."
+          why="How each market splits across Free, Premium and Family. A large Free share leaves the most room for upgrades."
           raw={data.tier_by_country}
           rows={byCountry}
           supports={['country', 'tier']}
@@ -57,7 +57,7 @@ export function SegmentsTab() {
         />
         <ChartCard
           title="Tier mix by age group"
-          why="Which age groups lean towards paid tiers. Use it to aim upgrade offers at the groups that are still mostly on Free."
+          why="How each age group splits across Free, Premium and Family."
           raw={data.tier_by_age}
           rows={byAge}
           supports={['tier']}
@@ -69,7 +69,7 @@ export function SegmentsTab() {
       <div className="mt-3 grid gap-3 xl:grid-cols-3">
         <ChartCard
           title="Lifetime value comparison"
-          why="Average lifetime value (subscription plus session revenue) per user, by the segment you pick. It shows which kinds of user are worth acquiring and keeping."
+          why="Average lifetime value per user (subscription plus session revenue), by the segment you pick."
           raw={ltv.rows}
           rows={ltvRows}
           supports={segment === 'tier' ? ['tier'] : segment === 'country' ? ['country'] : []}
@@ -104,7 +104,7 @@ export function SegmentsTab() {
             </div>
           }
         />
-        <Panel title="Free-to-paid conversion" why="Heavy free listeners convert to a paid tier far more often than light ones, so engagement depth is a usable signal for targeting upgrade offers.">
+        <Panel title="Free-to-paid conversion" why="Share of Free listeners who later upgraded. Heavy listeners (97 or more sessions) upgrade far more often than light ones.">
           {fc ? (
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-lg border border-line p-3">
@@ -124,7 +124,7 @@ export function SegmentsTab() {
         </Panel>
         <ChartCard
           title="Churn by early engagement"
-          why="Churn rate by how much users listened in their first 90 days. It rises with engagement, which looks backwards; see the caveat."
+          why="Share of users who later cancelled, grouped by how much they listened in their first 90 days."
           raw={data.churn_by_engagement}
           height={190}
           build={() => ({
@@ -140,14 +140,14 @@ export function SegmentsTab() {
             yAxis: { type: 'value', axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` } },
             series: [{ type: 'bar', barWidth: 28, data: churn.map((r) => n(r.churn_rate)), itemStyle: { color: COLORS.warn }, label: { show: true, position: 'top', color: COLORS.body, formatter: (p: { value: number }) => `${(p.value * 100).toFixed(0)}%` } }],
           })}
-          note="Caveat: fraud-flagged accounts churn more and also rack up the most sessions, so this chart is confounded by fraud. The signal likely reverses for genuine users."
+          note="Fraud-flagged accounts listen the most and cancel the most, so they may cause this pattern. It has not been checked without them."
         />
       </div>
 
       <div className="mt-3">
         <ChartCard
           title="Tier migration"
-          why="Where subscribers move between tiers. Thick flows into Free or out of Premium point to where revenue leaks."
+          why="Tier changes between Free, Premium and Family. Flows into Free are lost MRR."
           raw={data.tier_migration_matrix}
           rows={sankey.links}
           height={260}

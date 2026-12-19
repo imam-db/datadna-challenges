@@ -75,7 +75,7 @@ describe('ChartCard', () => {
 
   it('reveals the why-this-matters text on focus and hides it on blur', async () => {
     wrap(<ChartCard title="T" why="Because it matters." raw={undefined} build={ok} />);
-    const btn = screen.getByRole('button', { name: 'Why this matters' });
+    const btn = screen.getByRole('button', { name: 'About this chart' });
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     act(() => btn.focus());
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Because it matters.');

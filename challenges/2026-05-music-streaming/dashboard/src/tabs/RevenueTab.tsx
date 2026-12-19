@@ -23,7 +23,7 @@ export function RevenueTab() {
         <ChartCard
           className="xl:col-span-2"
           title="MRR decomposition"
-          why="Shows where monthly recurring revenue comes from and leaks: new subscribers and upgrades add, downgrades and cancellations subtract. The line is MRR, the running total of those changes. It ends at $8,143.50, $5 above the $8,138.50 that current subscriptions add up to: a small gap in the source data."
+          why="Each month's change in MRR: new subscribers and upgrades add, downgrades and cancellations subtract. The line is MRR, the running total of those changes. It ends at $8,143.50, $5 above the $8,138.50 that current subscriptions add up to: a small gap in the source data."
           raw={data.mrr_decomposition}
           rows={mrr}
           supports={['dateRange']}
@@ -48,7 +48,7 @@ export function RevenueTab() {
         />
         <ChartCard
           title="Revenue by tier"
-          why="Compares each tier's share of sessions and of revenue, with revenue per user. Click a slice to filter the whole dashboard to that tier."
+          why="Each tier's share of sessions and of session revenue, and revenue per listener. Click a slice to filter the dashboard to that tier."
           raw={data.revenue_by_tier}
           rows={tiers}
           supports={['tier']}
@@ -89,7 +89,7 @@ export function RevenueTab() {
       <div className="mt-3 grid gap-3 xl:grid-cols-3">
         <ChartCard
           title="MRR by country"
-          why="Where the recurring revenue sits. Click a bar to filter the dashboard to that country; the tooltip also shows revenue share and paid share."
+          why="Current MRR by market. The tooltip also shows revenue share and paid share. Click a bar to filter the dashboard to that market."
           raw={data.mrr_by_country}
           rows={countries}
           supports={['country']}
@@ -127,19 +127,19 @@ export function RevenueTab() {
           height={290}
           build={() => retentionHeatmap(data.cohort_retention!, data.headline_numbers?.data_end)}
         />
-        <Panel title="Monthly churn leaderboard" supports={['dateRange']} why="The last 12 months ranked by cancellations, with the revenue each cancellation took with it. Click a column header to re-sort.">
+        <Panel title="Cancellations by month" supports={['dateRange']} why="Cancellations in each of the last 12 months and the MRR they cost. Click a column header to sort.">
           {churn.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted">{data.monthly_churn ? 'No data for current filter selection' : 'Data not available'}</p>
           ) : (
             <SortableTable
-              caption="Monthly churn, last 12 months"
+              caption="Cancellations by month, last 12 months"
               columns={[
                 { key: 'year_month', label: 'Month' },
-                { key: 'churn_count', label: 'Churned', align: 'right' },
+                { key: 'churn_count', label: 'Cancellations', align: 'right' },
                 { key: 'revenue_lost', label: 'MRR lost', format: 'currency', align: 'right' },
               ]}
               rows={churn}
-              defaultSort={{ key: 'churn_count', dir: 'desc' }}
+              defaultSort={{ key: 'year_month', dir: 'desc' }}
             />
           )}
         </Panel>

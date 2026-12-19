@@ -30,22 +30,22 @@ export function ExecutiveTab() {
     <TabShell tab="executive">
       {activeDimensions(state).length > 0 && (
         <p role="status" className="mb-3 rounded-md border border-warn/40 bg-warn/10 px-3 py-1.5 text-xs text-warn">
-          Filters active — headline KPIs reflect full dataset
+          Filters are on; the numbers below cover the full dataset.
         </p>
       )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <KpiTile label="Current MRR" value={h?.latest_total_mrr_usd} format="currency" caption="per month, Dec 2024" />
+        <KpiTile label="Current MRR" value={h?.latest_total_mrr_usd} format="currency0" caption="per month, Dec 2024" />
         <KpiTile label="Revenue per user" value={h?.arpu_session_revenue_usd} format="currency" caption="session revenue, 2021–2024" />
-        <KpiTile label="Listening hours" value={h?.total_listening_hours} format="raw" caption="across four years" />
+        <KpiTile label="Listening hours" value={h?.total_listening_hours} format="integer" caption="2021–2024" />
         <KpiTile label="Skip rate" value={h?.skip_rate_pct} format="percent100" caption="of all sessions" />
         <KpiTile label="Fraud-flagged users" value={h?.fraud_pct} format="percent100" tone="bad" caption={h ? `${h.fraud_flagged_users} of ${h.total_users} users` : undefined} />
-        <KpiTile label="MRR at risk" value={f?.fraud_current_mrr} format="currency" tone="bad" caption={f ? `${f.fraud_mrr_pct}% of MRR is from fraud-flagged users` : undefined} />
+        <KpiTile label="MRR from flagged users" value={f?.fraud_current_mrr} format="currency0" tone="bad" caption={f ? `${f.fraud_mrr_pct}% of current MRR` : undefined} />
       </div>
 
       <div className="mt-3 grid gap-3 xl:grid-cols-[2fr_1fr]">
         <ChartCard
           title="Monthly recurring revenue"
-          why="MRR is the recurring revenue the platform can plan on. A steady climb with no negative month says the subscription base is growing, but half of it is flagged as fraud."
+          why="Subscription revenue per month. It rose every month for four years, but half of today's MRR comes from fraud-flagged users."
           raw={data.mrr_decomposition}
           rows={mrr}
           supports={['dateRange']}
@@ -62,7 +62,7 @@ export function ExecutiveTab() {
             }],
           })}
         />
-        <Panel title="Health scorecard" why="Five signals, each rated against a fixed threshold, so a reader sees where to look first. Fraud risk and retention use the thresholds in the requirements; the other three use thresholds chosen for this dashboard.">
+        <Panel title="Health scorecard" why="Five measures, each rated against a fixed threshold. The fraud and retention thresholds come from the challenge brief; the other three were set for this dashboard.">
           <ul className="divide-y divide-line">
             {scorecard.map((s) => (
               <li key={s.key} data-status={s.status} className="flex items-center gap-3 py-[7px]">

@@ -1,190 +1,197 @@
-# Music Streaming Analytics — Findings Report
+# Music streaming analytics: findings
 
-**Period:** 2021-01-11 → 2024-12-31 (48 months)
+**Period:** 2021-01-11 to 2024-12-31 (48 months)
 **Scope:** 961 users, 448 artists, 774 tracks, 10 markets
 **Data:** 224,078 listening sessions, 3,640 subscription events
 
+All data is synthetic, from the DataDNA May 2026 challenge. The first sentence under each section heading below is used as that tab's headline in the dashboard.
+
 ---
 
-## 🎯 Executive Summary
+## Executive summary
 
-### Headline Numbers
+### Headline numbers
 
 | Metric | Value |
 |---|---|
-| Current MRR | **$8,139 / month** |
-| Total Session Revenue (4yr) | **$852** |
-| Total Listening Hours | **5,747 hours** |
+| Current MRR | **$8,139 a month** |
+| Session revenue, 2021–2024 | **$852** |
+| Listening hours, 2021–2024 | **5,747** |
 | Session revenue per user, 2021–2024 | **$0.89** |
-| Overall Skip Rate | **12.9%** |
-| Signup → Churn rate (mature cohorts) | **~50-60%** |
+| Skip rate | **12.9%** |
+| Share of a mature cohort that eventually cancels | **about half** |
 | **Fraud-flagged users** | **482 (50.2%)** |
-| **MRR at risk from fraud** | **$4,032 / month (49.5%)** |
+| **MRR from fraud-flagged users** | **$4,032 a month (49.5%)** |
 
-### Top 3 Findings
+### Top 3 findings
 
-1. **Half the platform is bots.** 50.2% of users are flagged fraud, driving 67.7% of session revenue and 49.5% of current MRR. Fraud signature is unmistakable: 97.5% of sessions starting between 3:00 and 5:59 AM are from fraud-flagged users.
-2. **Premium tier is the economic engine.** 43% of sessions, 42% of session revenue, highest revenue per listener ($0.55), and Premium churn accounts for $1,548 lost MRR (64% of the $2,433 lost to churn). Family costs more per account ($14.99 vs $9.99) yet brings fewer sessions and less session revenue than Premium.
-3. **Pre-churn behaviour is detectable.** Churning users show **-20% duration** (77s vs 96s) and **+20% skip rate** (15.1% vs 12.6%) in the 90 days before cancellation. This is an actionable leading indicator.
+1. **Half the users are flagged as fraud.** 482 of 961 users (50.2%) carry the flag. They account for 67.7% of session revenue and 49.5% of current MRR, and for 97.5% of sessions that start between 3:00 and 5:59 AM.
+2. **Premium earns the most; Family is worth the most per customer.** Premium has 43% of sessions and 42% of session revenue, and its cancellations cost $1,548 of the $2,433 lost to churn (64%). Family costs more per account ($14.99 against $9.99) and has the highest lifetime value ($258 against $201), but brings fewer sessions than Premium.
+3. **Users listen less before they cancel.** In the 90 days before cancelling, their sessions are 20% shorter (77 s against 96 s) and they skip 20% more often (15.1% against 12.6%) than users who stay.
 
-### Top 3 Recommendations
+### Top 3 recommendations
 
-1. **Ship a fraud remediation programme.** Scope the bot base, stop attributing bot revenue to marketing performance, and protect genuine royalty payouts. Expected impact: cleaner KPIs, accurate cohort LTV, reduced royalty leakage.
-2. **Launch a pre-churn win-back trigger.** When a paying user's 30-day rolling duration drops below 80s AND skip rate climbs above 15%, fire a retention email / offer. Target: recover a share of the $2,433 already-lost churn revenue and the ~$200/month current churn run-rate.
-3. **Invest in markets with headroom.** UK (60% paid share — lowest) and Japan (63% paid) have the lowest paid penetration. Free-to-paid conversion already works (74.7% for heavy free users) — redirect acquisition spend to these markets.
+1. **Report every number with and without fraud-flagged users.** Revenue, retention and royalties all change when the flagged half is taken out, and half of MRR comes from those accounts. Review the flagged accounts before acting on growth numbers; removing them is a business decision, not a cleanup.
+2. **Act on falling listening before a cancellation.** Flag paying users whose 30-day average session drops below 80 seconds while their skip rate rises above 15%, and test a retention offer on them. In 2024 cancellations cost about $60 of MRR a month, so test the offer's cost against that.
+3. **Aim upgrade offers at heavy Free listeners, starting in the UK and Japan.** Heavy Free listeners upgrade 74.7% of the time, against 49.6% for light ones. The UK (60%) and Japan (63%) have the lowest paid share of the ten markets.
 
 ---
 
-## 📈 Revenue & Business Health
+## Revenue and business health
 
-### MRR Trajectory
+### MRR over time
 
-- **MRR grew from $45 to about $8,140** over 48 months, with positive net change every month.
-- **Expansion dominant**: $13,809 expansion vs -$5,665 contraction (2.4x expansion-to-contraction ratio).
-- **December spikes recurring**: every Dec shows an outsized expansion month (Dec 2022: $205, Dec 2023: $355, **Dec 2024: $1,264**). Likely year-end campaign or auto-renewal reconciliation.
-- **Reconciliation is the single largest trigger context** for both upgrades (440) and downgrades (215) — suggests large share of tier movements are system-driven, not user-initiated.
+- **MRR rose every month, from $45 to about $8,140, with upgrades adding $13,809 and downgrades taking back $5,665.**
+- December has the largest upgrade month every year (Dec 2022: $205, Dec 2023: $355, Dec 2024: $1,264). The data does not say why; a year-end campaign or renewal processing are both possible.
+- The most common trigger for tier changes is "reconciliation", for upgrades (440) and downgrades (215) alike, so many tier changes may be made by the system rather than by users.
+- The running total of monthly changes ends at $8,143.50, $5 above the $8,138.50 that current subscriptions add up to: a small gap in the source data.
 
-### Revenue Mix (Session-Level, 4-year)
+### Session revenue by tier, 2021–2024
 
-| Tier | Sessions | Revenue | Share | Revenue / listener | Skip Rate |
+| Tier | Sessions | Revenue | Share | Revenue / listener | Skip rate |
 |---|---|---|---|---|---|
 | Premium | 96,613 | $360.71 | **42.3%** | $0.55 | 10.6% |
-| Free (ad) | 65,443 | $257.46 | 30.2% | $0.30 | 20.0% |
+| Free (ads) | 65,443 | $257.46 | 30.2% | $0.30 | 20.0% |
 | Family | 62,022 | $233.96 | 27.5% | $0.51 | 9.2% |
 
-**Insight:** Free tier punches above its weight on revenue per session. Premium and Family are close on revenue per listener although Family costs more per account ($14.99 vs $9.99): each Family account includes several listeners, so it is cheaper per head. Users who changed tier are counted in each tier they listened in.
+Free earns slightly more per session than the paid tiers ($0.0039 against $0.0037), from ads. Premium and Family earn about the same per listener, although Family costs more per account ($14.99 against $9.99): each Family account includes several listeners, so it is cheaper per head. Users who changed tier are counted in each tier they listened in.
 
-### Geographic Revenue
+### Revenue by market
 
-- **Canada** leads MRR ($1,169, 14.4% share), then **France** ($954, 11.7%) and **Australia** ($869, 10.7%).
-- **France** has the highest paid penetration (77.6%), ahead of US (71.7%) and Canada (71.4%).
-- **UK bottom of the pack** — 60% paid, 7.9% MRR share, smallest revenue contribution.
+- Canada has the most MRR ($1,169, 14.4%), then France ($954, 11.7%) and Australia ($869, 10.7%).
+- France has the highest paid share (77.6%), ahead of the US (71.7%) and Canada (71.4%).
+- The UK has the lowest paid share (60%) and 7.9% of MRR.
 
 ### Churn
 
-- 635 total churn events over 4 years, -$2,433 revenue loss total.
-- **Premium** is the most expensive churn segment: 155 events, -$1,548 lost (64% of churn $).
-- **Family** churn is biggest per event at avg -$15 per churn.
-- **Free churn** is $0 revenue impact but represents lost upsell opportunity (66% of churn count).
+- 635 cancellations over four years cost $2,433 of MRR in total. In 2024 there were about 15 a month, costing about $60 of MRR a month.
+- Premium cancellations cost the most: 155 of them, $1,548 (64% of the total).
+- A Family cancellation costs the most each: $15 on average.
+- Free cancellations cost no MRR but make up 66% of all cancellations; each is a lost chance to upgrade.
 
 ---
 
-## 🎧 Customer Behaviour
+## Customer behaviour
 
-### Temporal Patterns
+### Listening by tier
 
-- **Peak weekend usage**: Fri/Sat/Sun each ~17.5% of sessions vs weekdays ~11.8%.
-- **Two daily peaks**: morning 7–9 AM and evening 6–10 PM — normal "commute + leisure" pattern.
-- **Anomalous 3–5 AM spike** (30% of total sessions) — driven almost entirely by fraud (see Fraud section).
-- **Q4 seasonality**: Dec consistently the highest revenue month each year (Dec 2024: $55.40 in session revenue).
+- **Paid listeners use the service about twice as much as Free ones and skip half as often: 149 sessions per Premium listener against 77 per Free listener.**
+- Premium: 149 sessions and 4.0 hours per listener.
+- Family: 135 sessions and 3.7 hours per listener, and the lowest skip rate (9.2%).
+- Free: 77 sessions and 1.7 hours per listener, and the highest skip rate (20%).
 
-### Engagement by Tier
+### When people listen
 
-- **Premium most active**: 149 sessions/user, 4.0 hours/user.
-- **Family close second**: 135 sessions/user, 3.7 hours/user; lowest skip rate (9.2%).
-- **Free least engaged**: 77 sessions/user, 1.7 hours/user; **highest skip rate (20%)**.
+- Friday, Saturday and Sunday each have about 17.5% of sessions; weekdays about 11.8% each.
+- Daytime listening peaks from 7 to 9 AM and from 6 to 10 PM.
+- Sessions from 3:00 to 5:59 AM make up 30% of all sessions, and almost all of them come from fraud-flagged accounts (see the fraud section).
+- December is the highest session-revenue month every year (Dec 2024: $55.40).
 
-### Heavy Free → Paid Conversion ✨
+### Heavy Free listeners upgrade more
 
-- **Heavy free users** (≥97 sessions, top 25%): **74.7% upgrade to paid** (59 of 79).
-- **Light free users**: only 49.6% upgrade (115 of 232).
-- **Engagement depth is a clear predictor of conversion.** Ring-fencing heavy free users for targeted upsell is high-leverage.
+- Heavy Free listeners (97 or more sessions, the top quarter): 74.7% upgrade to a paid tier (59 of 79).
+- Light Free listeners: 49.6% upgrade (115 of 232).
+- How much a Free user listens is a good guide to who will upgrade.
 
-### Engagement → Retention Correlation (Counter-Intuitive!)
+### Early listening and churn
 
-Bucketing users by first-90-day sessions vs eventual churn rate:
+Users grouped by sessions in their first 90 days, against the share who later cancelled:
 
-| Bucket | Avg sessions (first 90d) | Churn rate |
+| Group | Average sessions, first 90 days | Cancelled |
 |---|---|---|
 | Low (Q1) | 2.8 | 38.6% |
-| Med-Low (Q2) | 10.4 | 37.1% |
-| Med-High (Q3) | 25.7 | 52.2% |
+| Medium-low (Q2) | 10.4 | 37.1% |
+| Medium-high (Q3) | 25.7 | 52.2% |
 | **High (Q4)** | **108.8** | **62.6%** |
 
-**Finding:** Higher first-90-day engagement correlates with **higher** churn rate. This looks inverted but is explained by the fraud base: bots churn more and also rack up sessions. When we filter to non-fraud users, signal likely reverses — suggests another cut is warranted.
+The users who listened most early on cancelled most often. Fraud-flagged accounts both listen the most and cancel the most, so they may cause this. The same cut without fraud-flagged users has not been made yet.
 
-### Pre-Churn Leading Indicator 🚨
+### Listening before a cancellation
 
-Compared against non-churned users in the same 90-day window:
+Compared with users who did not cancel, over the same 90-day window:
 
-| Metric | 0-90d pre-churn | Non-churn baseline | Delta |
+| Metric | 90 days before cancelling | Users who stayed | Difference |
 |---|---|---|---|
-| Avg duration (sec) | 77.0 | 96.4 | **-20%** |
+| Average session (seconds) | 77.0 | 96.4 | **-20%** |
 | Skip rate | 15.1% | 12.6% | **+20%** |
-| Revenue/user | $0.190 | $0.156 | +22% |
+| Session revenue per user | $0.190 | $0.156 | +22% |
 
-**Actionable signal**: watch for 30-day rolling drop in duration + rise in skips per user.
+Shorter sessions and more skips over 30 days are an early sign that a paying user may cancel.
 
 ---
 
-## 🎵 Content & Catalogue
+## Content and catalogue
 
-### Top Performers
+### Most-played tracks and artists
 
-- **#1 artist by plays**: Mariah Carey (3,316 plays, $12.67 revenue, 7.7% skip).
-- **#1 track**: "Always Be My Baby" by Mariah Carey (2,893 plays) — dominant single track.
-- **Broad appeal vs niche loyal**: Shaggy has 504 listeners for 2,267 plays; Otis Redding has 86 listeners for 2,305 plays. Both top-ranked but very different audience shapes.
+- **The most-played tracks come from few listeners: "Always Be My Baby" has 2,893 plays from 51 people, about 57 each.** This matches the heavy, low-skip listening of fraud-flagged accounts, but plays have not yet been split by fraud flag per track.
+- The most-played artist is Mariah Carey (3,316 plays, $12.67 of session revenue, 7.7% skip rate).
+- Artists with similar play counts have very different audiences: Shaggy has 504 listeners for 2,267 plays, Otis Redding 86 listeners for 2,305 plays.
 
-### Algorithmic Recommendations
+### Recommended tracks
 
-- Algorithmic tracks: 287 plays/track, 13.2% skip, 8.1% discovery.
-- Non-algorithmic: 294 plays/track, 12.7% skip, 7.5% discovery.
-- **Verdict:** Algo and non-algo tracks perform **within 2-5% of each other** on all metrics. Algorithmic surfacing drives marginally more discovery but at marginally higher skip cost. Algorithm delivers no measurable lift on engagement depth. Investigation opportunity.
+- Recommended tracks: 287 plays per track, 13.2% skip rate, 8.1% discovery rate.
+- Other tracks: 294 plays per track, 12.7% skip rate, 7.5% discovery rate.
+- The two are within a few percent of each other on every measure. Recommendations bring slightly more discovery and slightly more skips, and no measurable difference in how much people listen.
 
-### Playlist Influence
+### Playlists
 
-- **Public playlists 3.1x the avg plays** of private (444 vs 142), 5.4x the listeners (226 vs 42).
-- **Public playlists also show lower skip rate** (13.0% vs 14.4%) — curated public lists retain listeners better.
-- Avg 7.1 genres per playlist (high diversity).
+- Public playlists get 3.1 times the plays of private ones (444 against 142) and 5.4 times the listeners (226 against 42).
+- Public playlists are also skipped a little less (13.0% against 14.4%).
+- A playlist has 7.1 genres on average.
 
-### Genre Affinities (Over-Indexing Highlights)
+### Genres that markets and age groups prefer
 
-| Country | Over-indexed Genre(s) |
+A ratio above 1 means the group listens to the genre more than average.
+
+| Market | Genres above average |
 |---|---|
-| **South Africa** | Reggae (2.28x), Latin (1.35x), Metal (1.24x) |
-| **United States** | Hip-Hop (2.03x), Country (1.41x) |
-| **Brazil** | Latin (2.03x), Country (1.82x) |
-| **Sweden** | Electronic (1.77x), Pop (1.32x) |
-| **Germany** | Hip-Hop (1.71x), Metal (1.46x) |
-| **Japan** | Pop (1.34x), Metal (1.26x) |
+| **South Africa** | Reggae (2.28), Latin (1.35), Metal (1.24) |
+| **United States** | Hip-Hop (2.03), Country (1.41) |
+| **Brazil** | Latin (2.03), Country (1.82) |
+| **Sweden** | Electronic (1.77), Pop (1.32) |
+| **Germany** | Hip-Hop (1.71), Metal (1.46) |
+| **Japan** | Pop (1.34), Metal (1.26) |
 
-| Age Group | Top Over-Indexes |
+| Age group | Genres above average |
 |---|---|
 | <18 | Electronic, Hip-Hop, Pop |
-| 18-25 | Electronic (2.13x), Hip-Hop (1.89x), Reggae (1.78x) |
-| 46-55 | Latin (2.15x), Reggae (1.29x) |
-| 55+ | Jazz (1.28x), Country (1.27x), Folk |
+| 18-25 | Electronic (2.13), Hip-Hop (1.89), Reggae (1.78) |
+| 46-55 | Latin (2.15), Reggae (1.29) |
+| 55+ | Jazz (1.28), Country (1.27), Folk |
 
-**Insight:** These over-indexes support geographic and demographic content investment targeting.
+These preferences can guide which genres to promote in each market.
 
-### Track Recency
+### Release year
 
-Older tracks win cumulative plays (4-year effect), but skip rate is declining with newer releases (15.1% for 2021 tracks vs 12.5% for 2024) — either catalogue quality is improving or platform matching is.
+Older tracks have more plays because they have had longer to collect them. Newer tracks are skipped less (15.1% for 2021 releases against 12.5% for 2024), so either the catalogue or the matching is getting better.
 
 ---
 
-## 👥 User Segmentation & LTV
+## User segmentation and lifetime value
 
-### Demographics (961 users)
+### Lifetime value by tier
 
-- **Age skew 55+**: 48.9% of users. Next biggest group is 36-45 at 13.2%.
-- **Gender mix roughly even** across 5 categories (18-23% each).
-- **Countries balanced** 7.6-13.1% each, no single country dominant.
-- **Device OS balanced** (18-21% each across iOS/Android/macOS/Windows/Linux).
+- **Family accounts are worth the most over a lifetime: $258 on average, against $201 for Premium and $56 for Free.**
 
-### LTV by Tier
-
-| Tier | Avg Tenure | Avg Session Rev | Avg Sub Rev | **Avg Total LTV** |
+| Tier | Average tenure | Session revenue | Subscription revenue | **Lifetime value** |
 |---|---|---|---|---|
-| Family | 24.6 mo | $1.03 | $257 | **$258** |
-| Premium | 25.2 mo | $1.30 | $200 | **$201** |
-| Free | 23.1 mo | $0.31 | $56 | **$56** |
+| Family | 24.6 months | $1.03 | $257 | **$258** |
+| Premium | 25.2 months | $1.30 | $200 | **$201** |
+| Free | 23.1 months | $0.31 | $56 | **$56** |
 
-**Insight:** Family LTV exceeds Premium — likely because Family subscriptions persist longer and include multiple accounts even though only one pays.
+Family is worth more than Premium mainly because it costs more per month; tenure is about the same.
 
-### LTV by Country
+### Who the users are
 
-| Country | Avg LTV | Total LTV |
+- 48.9% of users are 55 or older; the next largest group, 36-45, has 13.2%. This is unusual for a streaming service and is most likely a feature of the synthetic data.
+- Gender is split roughly evenly across five categories (18-23% each).
+- Each market has 7.6-13.1% of users; none dominates.
+- Devices are split evenly across iOS, Android, macOS, Windows and Linux (18-21% each).
+
+### Lifetime value by market
+
+| Market | Average lifetime value | Total |
 |---|---|---|
 | United States | $208 | $20,589 |
 | Brazil | $200 | $17,439 |
@@ -192,98 +199,99 @@ Older tracks win cumulative plays (4-year effect), but skip rate is declining wi
 | … | … | … |
 | South Africa | $141 | $13,994 |
 
-### Family Account Structure
+### Family accounts
 
-- **11 heads, 318 members** — avg 29 members per head (high concentration).
-- Head and member engagement nearly identical (~170-185 sessions/user, ~4.7 hours).
+- 11 account holders have 318 members between them, 29 each on average.
+- Holders and members listen about the same (170-185 sessions and about 4.7 hours each).
 
-### Cohort Retention (30/90/180/365/730 days)
+### Cohort retention
 
-- **30-day retention consistently ≥93%** across all cohorts.
-- **90-day retention 77-91%** — solid early retention.
-- **365-day retention 45-61%** — about half retained after 1 year.
-- **730-day retention 34-52%** — approximately one-third survive 2+ years.
-- Recent cohorts (2024) cannot be measured for long-window retention yet.
+- At least 93% of every cohort is still subscribed after 30 days.
+- 77-91% after 90 days.
+- 45-61% after a year.
+- 34-52% after two years.
+- Cohorts that joined too recently have not reached the longer windows; the dashboard leaves those cells blank.
 
 ---
 
-## 🚨 Fraud, Risk & Data Quality
+## Fraud, risk and data quality
 
-### Fraud Population
+### Who is flagged
 
-- **482 fraud-flagged users (50.2%)** — extraordinarily high for a real platform; the label appears strong and deliberate in this dataset.
-- Fraud rate relatively uniform across tier (49-51%) and age groups (43-53%). Slight elevation in **Japan (60%)** and **Sweden (56%)**.
+- **Half of all users (482 of 961) carry a fraud flag, and their listening looks automated: 2.3 times the sessions, about half the session length, and a 9% skip rate against 22%.**
+- That share is far higher than a real service would expect; the flag appears to be a deliberate feature of this dataset.
+- The share is similar across tiers (49-51%) and age groups (43-53%), and highest in Japan (60%) and Sweden (56%).
 
-### Behavioural Signature (Fraud vs Non-Fraud)
+### How flagged accounts listen
 
-| Metric | Non-Fraud | Fraud | Diff |
+| Metric | Not flagged | Flagged | Difference |
 |---|---|---|---|
-| Sessions/user | 140 | **326** | +133% |
-| Avg duration (s) | 137 | **74** | -46% |
-| Median duration (s) | 156 | **34** | -78% |
+| Sessions per user | 140 | **326** | +133% |
+| Average session (seconds) | 137 | **74** | -46% |
+| Median session (seconds) | 156 | **34** | -78% |
 | Skip rate | 22.0% | **9.1%** | -59% |
 | Discovery rate | 15.0% | **4.7%** | -68% |
 
-**Profile:** bots run many short sessions, barely skip, rarely discover new artists — classic streaming-farm pattern.
+Many short sessions, few skips and little discovery: the pattern expected from automated streaming.
 
-### Hourly Signature
+### By hour
 
-| Hour | Non-Fraud Sessions | Fraud Sessions | **Fraud %** |
+| Hour | Sessions, not flagged | Sessions, flagged | **Flagged share** |
 |---|---|---|---|
-| 0-2 AM | 506-998 | ~9,000 each | **90-95%** |
-| **3-5 AM** | 313-992 | **~22,600 each** | **96-99%** |
+| 0-2 AM | 506-998 | about 9,000 each | **90-95%** |
+| **3-5 AM** | 313-992 | **about 22,600 each** | **96-99%** |
 | 7-9 PM | 4,575-4,894 | 3,368-3,514 | 41-43% |
 
-**The 3-5 AM window is a bot smoking gun.** 68,177 of 69,931 sessions in this 3-hour window are fraud — 97.5% concentration.
+68,177 of the 69,931 sessions that start between 3:00 and 5:59 AM come from flagged accounts (97.5%).
 
-### Device Risk
+### By device
 
-- **Smart Speaker 77.4% fraud**, **Smart TV 75.6% fraud** — highest-risk device types; likely used for stream-farming because they have fewer user-input checks.
-- Car devices 58.1% — lowest but still elevated.
+- Smart speakers (77.4% flagged) and smart TVs (75.6%) have the highest flagged share. One possible reason is that they need little input from a person.
+- Car devices have the lowest share, 58.1%, still above half.
 
-### Revenue at Risk
+### Revenue from flagged accounts
 
-- **Session revenue**: $576.58 of $852.14 (**67.7%**) is from fraud users.
-- **MRR**: $4,032 of $8,139 (**49.5%**) is from fraud subscribers paying real dollars.
-- If the platform removes fraud users entirely: session revenue drops 2/3, MRR halves.
-- Even if fraud MRR represents real cash inflow, the listening associated with it inflates royalty costs — non-accretive in margin terms.
+- Session revenue: $576.58 of $852.14 (**67.7%**) comes from flagged users.
+- MRR: $4,032 of $8,139 (**49.5%**) comes from flagged subscribers, who pay real money.
+- Removing flagged users would cut session revenue by two thirds and halve MRR.
+- Their listening also adds to royalty costs, so the revenue they bring is worth less than it looks.
 
-### Heuristic Validation
+### A simple rule
 
-A simple heuristic — "user has >50% of sessions in 3-5 AM window" — catches **31 users, all 31 labeled fraud**. 100% precision on this narrow slice, but only 31 of 482 fraud-flagged users (6% recall), suggesting the fraud flag is consistent with obvious bot behaviour and reusable for rule-based detection.
+A rule that flags users with more than half their sessions between 3:00 and 5:59 AM catches 31 users, all of them already flagged as fraud: 100% precision, but only 31 of 482 flagged users (6% recall). The fraud flag agrees with the most obvious automated behaviour, but this rule alone would miss most flagged accounts.
 
-### Data Quality ✅
+### Data quality
 
-- **Zero orphan foreign keys** across all fact tables.
-- **Revenue formulas validated** against spec (max diff <$0.00005).
-- **No violations** of "paid tier requires ≥30s for revenue" rule.
-- **35.3% of sessions** have tier different from user's current tier → **expected** (sessions capture as-of-event tier).
-- **9.4% of sessions are roaming** (outside home country) → reasonable for a 4-year window.
-
----
-
-## 🎯 Opportunity Sizing (Preliminary)
-
-### Churn Mitigation
-- Current churn run-rate ≈ 13 events / month, ~$50 MRR lost per month.
-- If pre-churn trigger recovers even 25% of at-risk MRR, ~$12-15/month saved — at scale of 10-100x this dataset, meaningful.
-
-### Heavy Free Conversion
-- Heavy free users (~80 in this dataset) already convert at 74.7%.
-- Closing the conversion gap in light free users (49.6% → 60%) would add ~24 paying users → ~$300/month MRR.
-
-### Fraud Remediation
-- Removing bot listening cleans up royalty attribution, ad-impression inventory, and cohort LTV accuracy.
-- This is a platform hygiene intervention, not a revenue play.
-
-### Market Investment (UK, Japan)
-- UK and Japan have lowest paid share — each 1 percentage point of paid-share uplift ≈ 1 user/country upgrade ≈ $12/month MRR.
+- No orphan foreign keys in any fact table.
+- Revenue matches the formulas in the brief (largest difference under $0.00005).
+- No paid session under 30 seconds earns revenue, as the rules require.
+- 35.3% of sessions have a different tier from the user's current one; expected, because a session records the tier at the time.
+- 9.4% of sessions are outside the user's home country, plausible over four years.
 
 ---
 
-## 📋 Next Steps
+## Rough sizes of the opportunities
 
-1. Build interactive dashboard (fase 2) covering 6 tabs: Executive / Revenue / Listening / Content / Users / Fraud.
-2. Deep-dive leading-indicator analysis with non-fraud subset only to confirm engagement→retention signal.
-3. Model heavy-free-user conversion: what differentiates converters from non-converters among heavy free users.
-4. Validate seasonality: is December spike renewal-driven or campaign-driven?
+### Fewer cancellations
+- In 2024 about 15 users cancelled a month, costing about $60 of MRR a month.
+- Keeping a quarter of them would save about $15 of MRR a month at this dataset's size.
+
+### More upgrades from Free
+- About 80 heavy Free listeners already upgrade at 74.7%.
+- Raising light Free listeners from 49.6% to 60% would add about 24 paying users, about $300 of MRR a month.
+
+### Fraud
+- Separating flagged listening corrects royalty payouts, ad inventory and lifetime value.
+- This improves the accuracy of the numbers; it does not add revenue.
+
+### UK and Japan
+- In the UK and Japan, each percentage point of paid share is about one more paying user, about $12 of MRR a month.
+
+---
+
+## Next steps
+
+1. Repeat the early-listening and churn analysis without fraud-flagged users.
+2. Split track and artist plays by fraud flag, to see how much royalty goes to flagged listening.
+3. Find what separates heavy Free listeners who upgrade from those who do not.
+4. Check whether the December upgrade spikes come from renewals or from campaigns.
