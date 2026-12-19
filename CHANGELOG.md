@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | entry image | May 2026 entry image retaken: it now shows the seventh tab, Opportunities; alt text mentions the filters and the new tab | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
 | 2026-12-19 | opportunity sizing | May 2026 dashboard: new Opportunities tab sizing upgrades, retention, paid share in the weakest markets and the fraud downside, with sliders for the assumptions; findings lead on which lever is biggest | [Spec](docs/specs/2026-05-opportunities.md) |
 | 2026-12-19 | filter follow-ups | May 2026 dashboard: filters kept in the URL (shareable, survive a reload), tab headlines labelled when they describe more than the selection, a warning below 50 users, "Without filters" comparison on the Executive KPIs | [Spec](docs/specs/2026-05-filters.md) |
 | 2026-12-19 | filters | May 2026 dashboard: country, tier and month filters now change the numbers: 27 of 38 cards and tiles follow country and tier (13 followed any filter before), and those with months also the date range; computed from aggregate cubes by user segment | [ADR 0005](docs/adr/0005-filters-select-users-and-read-cubes.md), [Spec](docs/specs/2026-05-filters.md) |
@@ -20,6 +21,12 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-19: entry image
+
+### Changed
+- `public/entries/2026-05-music-streaming.webp` retaken from the live dashboard (still 1600 × 1150, footer visible); the tab bar now includes Opportunities.
+- The entry's alt text mentions the country, tier and month filters and the Opportunities tab.
 
 ## 2026-12-19: opportunity sizing
 
