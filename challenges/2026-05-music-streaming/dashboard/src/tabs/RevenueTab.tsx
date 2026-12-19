@@ -7,7 +7,7 @@ import { selectionFrom } from '../lib/cubes';
 import { cancellations, cohortRows, countryMoney, mrrRows, revenueByTier } from '../lib/views';
 import { mergeCountryRevenue, lastN } from '../lib/shape';
 import { COLORS, PALETTE } from '../charts/echarts';
-import { GRID, dimStyle, fmtCurrency0, tipRows, yearTick } from '../charts/common';
+import { pctValue, GRID, dimStyle, fmtCurrency0, tipRows, yearTick } from '../charts/common';
 import { retentionHeatmap } from '../charts/options';
 import { formatCurrency, formatPercent } from '../lib/formatters';
 
@@ -78,7 +78,7 @@ export function RevenueTab() {
             },
             legend: { bottom: 0 },
             series: [{
-              type: 'pie', radius: ['48%', '72%'], center: ['50%', '45%'], avoidLabelOverlap: true,
+              type: 'pie', name: 'Revenue share', tooltip: { valueFormatter: pctValue }, radius: ['48%', '72%'], center: ['50%', '45%'], avoidLabelOverlap: true,
               label: { color: COLORS.body, formatter: '{b}\n{d}%' },
               itemStyle: { borderColor: COLORS.surface, borderWidth: 2 },
               data: tiers.map((t, i) => ({ name: t.subscription_tier, value: t.revenue_share_pct, itemStyle: dimStyle(state.tiers, t.subscription_tier, PALETTE[i]) })),

@@ -21,6 +21,8 @@ export function tipRows(title: string, rows: [string, string][]): string {
 }
 
 /** Tick label for year-month axes: show only January as "2021", others blank-ish. */
+/** Value formatter for series whose numbers are already percentages (0–100); also read by the table view. */
+export const pctValue = (v: unknown) => (typeof v === 'number' ? `${v.toFixed(1)}%` : String(v));
 export const yearTick = (v: string) => (v.endsWith('-01') ? v.slice(0, 4) : '');
 
 /** Dims a bar when a selection exists and this value is not selected. */

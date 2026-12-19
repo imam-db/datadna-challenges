@@ -8,6 +8,7 @@
 | [`specs/2026-05-non-fraud-view.md`](specs/2026-05-non-fraud-view.md) | May 2026 dashboard: the switch that excludes fraud-flagged users |
 | [`specs/2026-05-filters.md`](specs/2026-05-filters.md) | May 2026 dashboard: filters that change the numbers, from aggregate cubes |
 | [`specs/2026-05-opportunities.md`](specs/2026-05-opportunities.md) | May 2026 dashboard: the Opportunities tab, levers sized with adjustable assumptions |
+| [`specs/2026-05-chart-tables.md`](specs/2026-05-chart-tables.md) | May 2026 dashboard: a "Table" switch on every chart, for screen readers and copying numbers |
 | [`roadmap.md`](roadmap.md) | Plan and status |
 
 The decision to give these challenges their own repo was made in the portfolio repo: vvizh ADR 0013, `docs/adr/0013-challenge-data-di-repo-dan-subdomain-sendiri.md` (in Indonesian).

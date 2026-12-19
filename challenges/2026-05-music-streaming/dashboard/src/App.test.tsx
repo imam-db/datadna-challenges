@@ -349,3 +349,56 @@ describe('quick fixes', () => {
     expect(panel).toHaveTextContent('One other rule flags no users at these thresholds, so it is not in the table: more than 500 sessions with a skip rate under 5%.');
   });
 });
+
+describe('charts as tables', () => {
+  const real = async () => (await import('./generated/data.json')).default as unknown as typeof FIXTURE;
+
+  it('switches a chart to a table with a caption and back', async () => {
+    window.history.replaceState(null, '', '/#executive');
+    render(<App data={await real()} />);
+    const card = screen.getByRole('region', { name: 'Monthly recurring revenue' });
+    fireEvent.click(within(card).getByRole('button', { name: 'Show Monthly recurring revenue as a table' }));
+    const table = within(card).getByRole('table', { name: 'Monthly recurring revenue' });
+    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Month', 'MRR']);
+    expect(within(table).getAllByRole('row')).toHaveLength(49);
+    fireEvent.click(within(card).getByRole('button', { name: 'Show Monthly recurring revenue as a chart', pressed: true }));
+    expect(within(card).queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('follows the filters', async () => {
+    window.history.replaceState(null, '', '/?country=FR#executive');
+    render(<App data={await real()} />);
+    const card = screen.getByRole('region', { name: 'Monthly recurring revenue' });
+    fireEvent.click(within(card).getByRole('button', { name: /as a table/ }));
+    const last = within(card).getAllByRole('row').at(-1)!;
+    expect(last).toHaveTextContent('2024-12');
+    expect(last).toHaveTextContent('$944');
+  });
+
+  it('has no switch where data is missing', () => {
+    window.history.replaceState(null, '', '/#fraud');
+    render(<App data={FIXTURE} />);
+    const card = screen.getByRole('region', { name: 'Royalty leakage on the top tracks' });
+    expect(within(card).queryByRole('button', { name: /as a table/ })).not.toBeInTheDocument();
+  });
+
+  it('every chart card on every tab gives a table with rows', async () => {
+    const data = await real();
+    let charts = 0;
+    for (const tab of TAB_IDS) {
+      window.history.replaceState(null, '', `/#${tab}`);
+      const { unmount } = render(<App data={data} />);
+      for (const region of screen.getAllByRole('region')) {
+        const name = region.getAttribute('aria-label')!;
+        const button = within(region).queryByRole('button', { name: `Show ${name} as a table` });
+        if (!region.querySelector('[role=img]') && !button) continue;
+        expect(button, `${tab}: ${name}`).not.toBeNull();
+        fireEvent.click(button!);
+        expect(within(region).getByRole('table', { name }).querySelectorAll('tbody tr').length, `${tab}: ${name}`).toBeGreaterThan(0);
+        charts++;
+      }
+      unmount();
+    }
+    expect(charts).toBe(29); // every ChartCard on the seven tabs
+  });
+});

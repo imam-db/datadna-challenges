@@ -1,5 +1,5 @@
 import { COLORS, type EChartsCoreOption } from './echarts';
-import { GRID, esc } from './common';
+import { pctValue, GRID, esc } from './common';
 import type { CohortRow } from '../lib/types';
 
 const WINDOWS = ['30d', '90d', '180d', '365d', '730d'] as const;
@@ -38,7 +38,7 @@ export function retentionHeatmap(rows: CohortRow[], dataEnd?: string): EChartsCo
       inRange: { color: ['#12261c', '#1f6b45', COLORS.accent] },
     },
     series: [{
-      type: 'heatmap', data: cells,
+      type: 'heatmap', data: cells, name: 'Retained', tooltip: { valueFormatter: pctValue },
       label: { show: true, formatter: (p: { value: [number, number, number] }) => `${Math.round(p.value[2])}`, color: '#06100b', fontSize: 10 },
       itemStyle: { borderColor: COLORS.surface, borderWidth: 2 },
     }],

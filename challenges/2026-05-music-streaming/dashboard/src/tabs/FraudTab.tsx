@@ -8,7 +8,7 @@ import { selectionFrom } from '../lib/cubes';
 import { deviceFraud, fraudRates, hourlyFraud } from '../lib/views';
 import { fraudShareInHours, indexAgainst } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
-import { GRID, dimStyle, tipRows } from '../charts/common';
+import { GRID, dimStyle, pctValue, tipRows } from '../charts/common';
 import { formatCurrency, formatPercent } from '../lib/formatters';
 import { artistLeakSummary, artistLeakage, flaggedShareOf, trackLeakage } from '../lib/leakage';
 
@@ -150,10 +150,10 @@ export function FraudTab() {
               },
             },
             xAxis: { type: 'category', data: hourly.map((r) => String(r.hour)), splitArea: { show: false } },
-            yAxis: { type: 'category', data: ['Fraud'], show: false },
+            yAxis: { type: 'category', data: ['Fraud share'], show: false },
             visualMap: { min: 0, max: 100, orient: 'horizontal', left: 'center', bottom: 0, itemWidth: 10, itemHeight: 140, text: ['100%', '0%'], textStyle: { color: COLORS.muted }, inRange: { color: ['#12261c', '#7a5b2a', COLORS.bad] } },
             series: [{
-              type: 'heatmap', data: hourly.map((r, i) => [i, 0, r.fraud_pct]),
+              type: 'heatmap', data: hourly.map((r, i) => [i, 0, r.fraud_pct]), tooltip: { valueFormatter: pctValue },
               // 24 cells do not leave room for labels on a phone; the colour scale and tooltip still carry the value.
               label: { show: wideScreen(), formatter: (p: { value: [number, number, number] }) => `${Math.round(p.value[2])}`, color: '#fff', fontSize: 10 },
               itemStyle: { borderColor: COLORS.surface, borderWidth: 2 },

@@ -3,6 +3,7 @@ import { EChart, type ChartClick } from './EChart';
 import type { EChartsCoreOption } from '../charts/echarts';
 import { useFilters } from '../store';
 import { activeDimensions, type FilterDimension } from '../lib/filters';
+import { chartTable, type ChartTable } from '../lib/chartTable';
 
 const DIM_LABEL: Record<FilterDimension, string> = { country: 'country', tier: 'tier', dateRange: 'date range' };
 
@@ -70,9 +71,44 @@ function Placeholder({ children, height }: { children: ReactNode; height: number
   );
 }
 
-/** Chart frame: title, why-this-matters tooltip, filter-awareness note, and empty / missing / error states. */
+/** The chart's numbers as a table (spec docs/specs/2026-05-chart-tables.md). */
+function DataTable({ table, title, height }: { table: ChartTable; title: string; height: number }) {
+  return (
+    <div className="overflow-auto rounded-lg border border-line" style={{ maxHeight: height }}>
+      <table className="w-full border-collapse text-xs">
+        <caption className="sr-only">{title}</caption>
+        <thead className="sticky top-0 bg-surface">
+          <tr>
+            {table.columns.map((c, i) => (
+              <th key={i} scope="col" className={`border-b border-line px-2 py-1.5 font-mono text-[10px] font-normal uppercase tracking-wider text-muted ${i ? 'text-right' : 'text-left'}`}>
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map((r, i) => (
+            <tr key={i} className="border-b border-line/50 last:border-0">
+              {r.map((v, j) =>
+                j === 0 ? (
+                  <th key={j} scope="row" className="px-2 py-1 text-left font-normal text-body">{v}</th>
+                ) : (
+                  <td key={j} className="px-2 py-1 text-right tabular-nums text-body">{v}</td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Chart frame: title, why-this-matters tooltip, filter-awareness note, table switch, and empty / missing / error states. */
 export function ChartCard({ title, why, raw, rows, supports = [], height = 260, build, onClick, note, className = '' }: Props) {
+  const [asTable, setAsTable] = useState(false);
   let body: ReactNode;
+  let table: ChartTable | null = null;
   const missing = raw === undefined || raw === null || (Array.isArray(raw) && raw.length === 0 && rows === undefined);
   if (missing) {
     body = <Placeholder height={height}>Data not available</Placeholder>;
@@ -80,7 +116,11 @@ export function ChartCard({ title, why, raw, rows, supports = [], height = 260, 
     body = <Placeholder height={height}>No data for current filter selection</Placeholder>;
   } else {
     try {
-      body = <EChart option={build()} height={height} onClick={onClick} label={title} />;
+      const option = build();
+      table = chartTable(option);
+      body = asTable && table
+        ? <DataTable table={table} title={title} height={height} />
+        : <EChart option={option} height={height} onClick={onClick} label={title} />;
     } catch (err) {
       console.error(`Chart "${title}" failed`, err);
       body = (
@@ -92,13 +132,27 @@ export function ChartCard({ title, why, raw, rows, supports = [], height = 260, 
   }
 
   return (
-    <section className={`rounded-xl border border-line bg-surface p-4 ${className}`} aria-label={title}>
+    // min-w-0: a grid item may shrink below a wide table, which then scrolls inside the card.
+    <section className={`min-w-0 rounded-xl border border-line bg-surface p-4 ${className}`} aria-label={title}>
       <header className="mb-2 flex items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-medium text-body">{title}</h3>
           {!missing && <FilterNote supports={supports} />}
         </div>
-        <WhyThisMatters text={why} />
+        <div className="flex shrink-0 items-center gap-2">
+          {table && (
+            <button
+              type="button"
+              aria-pressed={asTable}
+              aria-label={asTable ? `Show ${title} as a chart` : `Show ${title} as a table`}
+              onClick={() => setAsTable((v) => !v)}
+              className="rounded border border-line px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted hover:border-accent hover:text-accent focus:outline-none focus-visible:border-accent focus-visible:text-accent"
+            >
+              {asTable ? 'Chart' : 'Table'}
+            </button>
+          )}
+          <WhyThisMatters text={why} />
+        </div>
       </header>
       {body}
       {note && <div className="mt-2 text-xs leading-relaxed text-muted">{note}</div>}
@@ -113,7 +167,7 @@ export function ChartCard({ title, why, raw, rows, supports = [], height = 260, 
  */
 export function Panel({ title, why, children, className = '', supports }: { title: string; why?: string; children: ReactNode; className?: string; supports?: FilterDimension[] }) {
   return (
-    <section className={`rounded-xl border border-line bg-surface p-4 ${className}`} aria-label={title}>
+    <section className={`min-w-0 rounded-xl border border-line bg-surface p-4 ${className}`} aria-label={title}>
       <header className="mb-3 flex items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-medium text-body">{title}</h3>

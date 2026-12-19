@@ -124,7 +124,7 @@ export function OpportunitiesTab() {
             xAxis: { type: 'value', axisLabel: { show: false } },
             yAxis: { type: 'category', data: rows.map((b) => b[0]), axisLabel: { width: 130, overflow: 'truncate' } },
             series: [{
-              type: 'bar', barWidth: 16,
+              type: 'bar', barWidth: 16, name: 'MRR / month', tooltip: { valueFormatter: (v: unknown) => (typeof v === 'number' ? `+${usd(v)}` : String(v)) },
               data: rows.map(([, v, color]) => ({ value: Math.round(v), itemStyle: { color } })),
               label: { show: true, position: 'right', color: COLORS.body, formatter: (p: { value: number }) => `+${usd(p.value)}` },
             }],

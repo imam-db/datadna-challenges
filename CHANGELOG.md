@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | charts as tables | May 2026 dashboard: a "Table" switch on every chart card shows the same numbers as an accessible table that follows the filters; wide tables and panels no longer widen the page on phones | [Spec](docs/specs/2026-05-chart-tables.md) |
 | 2026-12-19 | user-history filters | May 2026 dashboard: free-to-paid conversion, churn by early engagement, listening before a cancellation, tier migration and the upgrade lever now follow country and tier, from four new cubes; conversion tooltip no longer hard-codes 97 sessions | [Spec](docs/specs/2026-05-filters.md) |
 | 2026-12-19 | leakage by artist | May 2026 dashboard: Fraud tab card splitting each artist's revenue into flagged and other; flagged accounts bring 81.2% of the top 20 artists' revenue, and over half for 255 of 377 artists | [Spec](docs/specs/2026-05-non-fraud-view.md) |
 | 2026-12-19 | entry image | May 2026 entry image retaken: it now shows the seventh tab, Opportunities; alt text mentions the filters and the new tab | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
@@ -23,6 +24,18 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-19: charts as tables
+
+### Added
+- A "Table" / "Chart" switch (`aria-pressed`) in the header of all 29 chart cards. The table is a real `<table>` with a hidden caption, column and row headers, right-aligned tabular numbers and a sticky header, scrolling inside the chart's height.
+- `src/lib/chartTable.ts`: turns the ECharts option a card already builds into a table (bar and line charts on either axis, heatmaps, pie, sankey), so the table always matches the chart under every filter. Values use the series or chart tooltip formatter, else the unit of the value axis with exact values (dollars with cents, percentages with one decimal), else plain numbers.
+- `pctValue` in `charts/common.ts`, and series formatters for revenue share by tier, cohort retention, fraud share by hour and the Opportunities levers, so their tables carry units.
+- Tests: 9 unit tests for `chartTable` (one per chart shape, formatter order, a property test on row width) and 4 app tests (switching and back, following a country filter, no switch without data, every chart card on every tab gives a table).
+- `docs/specs/2026-05-chart-tables.md`.
+
+### Fixed
+- At 375 px the Content and Listening tabs were 423 and 479 px wide: the Top 20 artists and tracks and Engagement by tier tables stretched their grid column. Cards and panels now get `min-w-0`, so wide tables scroll inside the card.
 
 ## 2026-12-19: user-history filters
 
