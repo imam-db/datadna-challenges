@@ -4,7 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
-| 2026-12-19 | dashboard polish | May 2026 dashboard: readable on phones, empty fraud rules moved out of the table, scorecard thresholds on screen, links to the gallery entry, findings and source | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
+| 2026-12-19 | dashboard polish | May 2026 dashboard: readable on phones, empty fraud rules moved out of the table, scorecard thresholds on screen, links to the gallery entry, findings and source; entry image retaken | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
 | 2026-12-19 | royalty leakage | May 2026 dashboard: Fraud tab card showing how many plays of each top track come from fraud-flagged accounts; entry image retaken with the fraud switch | [Spec](docs/specs/2026-05-non-fraud-view.md) |
 | 2026-12-19 | findings without flagged users | May 2026 findings add what holds and what changes without fraud-flagged users; early heavy listening still predicts cancelling; top-track plays are 98.8% flagged | [Spec](docs/specs/2026-05-non-fraud-view.md) |
 | 2026-12-19 | non-fraud view | May 2026 dashboard: "Fraud-flagged users: Include / Exclude" switch shows every tab except Fraud for the 479 users without a fraud flag | [Spec](docs/specs/2026-05-non-fraud-view.md) |
@@ -25,6 +25,7 @@ All notable changes to datadna-challenges. Newest first.
 - Fraud rules: rules that flag no users are listed under the table with their thresholds instead of as empty rows. Rule names now state the thresholds from `05_fraud_risk.py`.
 - Health scorecard: each row shows its thresholds (e.g. "Healthy ≥ 20%, at risk < 0%"); the tooltip explains that Watch lies between them.
 - The Executive MRR chart is taller (330 px) so it fills its card next to the taller scorecard instead of leaving a gap.
+- The entry image is retaken from the live dashboard with these changes; it is now 1600 × 1150 (was 1600 × 1040) so the footer still fits.
 
 ### Added
 - Links under the dashboard title: back to the gallery entry, to `findings.md` and to the source on GitHub.
