@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | findings without flagged users | May 2026 findings add what holds and what changes without fraud-flagged users; early heavy listening still predicts cancelling; top-track plays are 98.8% flagged | [Spec](docs/specs/2026-05-non-fraud-view.md) |
 | 2026-12-19 | non-fraud view | May 2026 dashboard: "Fraud-flagged users: Include / Exclude" switch shows every tab except Fraud for the 479 users without a fraud flag | [Spec](docs/specs/2026-05-non-fraud-view.md) |
 | 2026-12-19 | dashboard copy | May 2026 findings and dashboard copy rewritten in plain language: tab headlines state findings, no overclaims, no false precision, churn cost corrected to about $60 a month; entry image retaken | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
 | 2026-12-19 | dashboard numbers | May 2026 dashboard: conflicting numbers fixed, unreached cohort windows blank, clipped axis labels, filter notes on tables, duplicate cohort chart removed | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
@@ -14,6 +15,19 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-19: findings without flagged users
+
+### Added
+- `analysis/findings.md`: a section "Users without a fraud flag" comparing all users with the 479 unflagged ones (MRR, revenue, skip and discovery rates, night sessions, cancellations, upgrades), and what holds or changes.
+
+### Changed
+- The finding on early listening and churn: the pattern holds without fraud-flagged users (32.4% to 60.9% from low to high), so they do not cause it. The dashboard note on that chart says so.
+- The content headline: only 34 of the 2,893 plays of "Always Be My Baby" come from users without a flag, and flagged accounts make up 76.5% of top-20 track plays. Without them the top track is "It Wasn't Me". The Top 20 tracks tooltip points to the switch.
+- The pre-churn finding, the recommendations and the churn sizing add the figures without flagged users; next steps drop the two analyses now done.
+
+### Fixed
+- Sessions starting 3:00–5:59 AM are 31% of all sessions (69,931 of 224,078), not 30%.
 
 ## 2026-12-19: non-fraud view
 

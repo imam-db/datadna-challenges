@@ -52,7 +52,7 @@ export function ContentTab() {
         />
         <Leaderboard
           title="Top 20 tracks"
-          why="Most-played tracks. Several have thousands of plays from a few dozen listeners, the heavy, low-skip pattern of fraud-flagged accounts; plays are not split by fraud flag here."
+          why="Most-played tracks. With all users, several have thousands of plays from a few dozen listeners, almost all from fraud-flagged accounts. Switch fraud-flagged users to Exclude to see what other users play."
           rows={data.track_performance}
           columns={[
             { key: 'title', label: 'Track' },

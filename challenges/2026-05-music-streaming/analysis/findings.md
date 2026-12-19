@@ -27,13 +27,13 @@ All data is synthetic, from the DataDNA May 2026 challenge. The first sentence u
 
 1. **Half the users are flagged as fraud.** 482 of 961 users (50.2%) carry the flag. They account for 67.7% of session revenue and 49.5% of current MRR, and for 97.5% of sessions that start between 3:00 and 5:59 AM.
 2. **Premium earns the most; Family is worth the most per customer.** Premium has 43% of sessions and 42% of session revenue, and its cancellations cost $1,548 of the $2,433 lost to churn (64%). Family costs more per account ($14.99 against $9.99) and has the highest lifetime value ($258 against $201), but brings fewer sessions than Premium.
-3. **Users listen less before they cancel.** In the 90 days before cancelling, their sessions are 20% shorter (77 s against 96 s) and they skip 20% more often (15.1% against 12.6%) than users who stay.
+3. **Users listen less before they cancel.** In the 90 days before cancelling, their sessions are 20% shorter (77 s against 96 s) and they skip 20% more often (15.1% against 12.6%) than users who stay. The signal is as clear without fraud-flagged users: 115 s against 140 s, and 26.8% against 20.7% skips.
 
 ### Top 3 recommendations
 
-1. **Report every number with and without fraud-flagged users.** Revenue, retention and royalties all change when the flagged half is taken out, and half of MRR comes from those accounts. Review the flagged accounts before acting on growth numbers; removing them is a business decision, not a cleanup.
-2. **Act on falling listening before a cancellation.** Flag paying users whose 30-day average session drops below 80 seconds while their skip rate rises above 15%, and test a retention offer on them. In 2024 cancellations cost about $60 of MRR a month, so test the offer's cost against that.
-3. **Aim upgrade offers at heavy Free listeners, starting in the UK and Japan.** Heavy Free listeners upgrade 74.7% of the time, against 49.6% for light ones. The UK (60%) and Japan (63%) have the lowest paid share of the ten markets.
+1. **Report every number with and without fraud-flagged users.** Revenue, retention and royalties all change when the flagged half is taken out: 98.8% of the plays of the most-played track come from flagged accounts, and so does half of MRR. Review the flagged accounts before acting on growth numbers; removing them is a business decision, not a cleanup. The dashboard's "Fraud-flagged users" switch shows both.
+2. **Act on falling listening before a cancellation.** Flag paying users whose 30-day average session drops below 80 seconds while their skip rate rises above 15%, and test a retention offer on them. In 2024 cancellations cost about $60 of MRR a month, about $14 of it from users without a fraud flag, so test the offer's cost against that.
+3. **Aim upgrade offers at heavy Free listeners, starting in the UK and Japan.** Heavy Free listeners upgrade 74.7% of the time, against 49.6% for light ones. The UK (60%) and Japan (63%) have the lowest paid share of the ten markets, and stay lowest without flagged users (59% and 53%).
 
 ---
 
@@ -84,7 +84,7 @@ Free earns slightly more per session than the paid tiers ($0.0039 against $0.003
 
 - Friday, Saturday and Sunday each have about 17.5% of sessions; weekdays about 11.8% each.
 - Daytime listening peaks from 7 to 9 AM and from 6 to 10 PM.
-- Sessions from 3:00 to 5:59 AM make up 30% of all sessions, and almost all of them come from fraud-flagged accounts (see the fraud section).
+- Sessions from 3:00 to 5:59 AM make up 31% of all sessions, and almost all of them come from fraud-flagged accounts (see the fraud section).
 - December is the highest session-revenue month every year (Dec 2024: $55.40).
 
 ### Heavy Free listeners upgrade more
@@ -104,7 +104,7 @@ Users grouped by sessions in their first 90 days, against the share who later ca
 | Medium-high (Q3) | 25.7 | 52.2% |
 | **High (Q4)** | **108.8** | **62.6%** |
 
-The users who listened most early on cancelled most often. Fraud-flagged accounts both listen the most and cancel the most, so they may cause this. The same cut without fraud-flagged users has not been made yet.
+The users who listened most early on cancelled most often. Fraud-flagged accounts both listen the most and cancel the most, but they do not cause this: without them the pattern holds (32.4%, 27.6%, 43.3%, 60.9% from low to high). Early heavy listening is not a sign that a user will stay.
 
 ### Listening before a cancellation
 
@@ -124,7 +124,8 @@ Shorter sessions and more skips over 30 days are an early sign that a paying use
 
 ### Most-played tracks and artists
 
-- **The most-played tracks come from few listeners: "Always Be My Baby" has 2,893 plays from 51 people, about 57 each.** This matches the heavy, low-skip listening of fraud-flagged accounts, but plays have not yet been split by fraud flag per track.
+- **The most-played tracks are mostly played by fraud-flagged accounts: "Always Be My Baby" has 2,893 plays from 51 people, and only 34 of those plays come from users without a flag.** Flagged accounts make up 76.5% of the plays of the top 20 tracks, against 70.2% of all plays, so royalties on the biggest hits go mostly to flagged listening.
+- Without flagged users the most-played track is "It Wasn't Me" by Shaggy (1,314 plays from 278 listeners), and Mariah Carey drops from first to 75 plays.
 - The most-played artist is Mariah Carey (3,316 plays, $12.67 of session revenue, 7.7% skip rate).
 - Artists with similar play counts have very different audiences: Shaggy has 504 listeners for 2,267 plays, Otis Redding 86 listeners for 2,305 plays.
 
@@ -270,11 +271,32 @@ A rule that flags users with more than half their sessions between 3:00 and 5:59
 
 ---
 
+## Users without a fraud flag
+
+The dashboard's "Fraud-flagged users: Exclude" switch shows every tab except Fraud for the 479 users without a flag. The main differences:
+
+| Measure | All users | Without flagged users |
+|---|---|---|
+| Users | 961 | 479 |
+| Current MRR | $8,139 | $4,107 |
+| Session revenue, 2021–2024 | $852 | $276 |
+| Skip rate | 12.9% | 22.0% |
+| New-artist discovery | 7.8% | 15.0% |
+| Sessions starting 3:00–5:59 AM | 31% | 2.7% |
+| Cancellations, 2024 average | about 15 a month, $60 of MRR | about 5 a month, $14 of MRR |
+| Heavy Free listeners who upgrade | 74.7% (97+ sessions) | 71.8% (60+ sessions) |
+| Light Free listeners who upgrade | 49.6% | 42.5% |
+
+- What holds for both: weekends carry the most sessions, paid listeners skip far less than Free ones (16-18% against 36%), users skip more and listen for shorter stretches before cancelling, heavy early listeners cancel more often, and heavy Free listeners upgrade far more often than light ones.
+- What changes: the overnight spike disappears, skip and discovery rates roughly double, and the top tracks and artists are different.
+- Family and Premium are still worth the most over a lifetime ($272 and $211).
+- "Heavy" means the top quarter of Free listeners in each run, so the threshold differs.
+
 ## Rough sizes of the opportunities
 
 ### Fewer cancellations
 - In 2024 about 15 users cancelled a month, costing about $60 of MRR a month.
-- Keeping a quarter of them would save about $15 of MRR a month at this dataset's size.
+- Keeping a quarter of them would save about $15 of MRR a month at this dataset's size; counting only users without a fraud flag, about $3.
 
 ### More upgrades from Free
 - About 80 heavy Free listeners already upgrade at 74.7%.
@@ -291,7 +313,7 @@ A rule that flags users with more than half their sessions between 3:00 and 5:59
 
 ## Next steps
 
-1. Repeat the early-listening and churn analysis without fraud-flagged users.
-2. Split track and artist plays by fraud flag, to see how much royalty goes to flagged listening.
-3. Find what separates heavy Free listeners who upgrade from those who do not.
-4. Check whether the December upgrade spikes come from renewals or from campaigns.
+1. Find what separates heavy Free listeners who upgrade from those who do not.
+2. Check whether the December upgrade spikes come from renewals or from campaigns.
+3. Find why heavy early listeners cancel more often; it is not caused by fraud-flagged accounts.
+4. Estimate the royalty paid on flagged listening, track by track.

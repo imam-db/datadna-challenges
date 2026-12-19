@@ -140,7 +140,7 @@ export function SegmentsTab() {
             yAxis: { type: 'value', axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` } },
             series: [{ type: 'bar', barWidth: 28, data: churn.map((r) => n(r.churn_rate)), itemStyle: { color: COLORS.warn }, label: { show: true, position: 'top', color: COLORS.body, formatter: (p: { value: number }) => `${(p.value * 100).toFixed(0)}%` } }],
           })}
-          note="Fraud-flagged accounts listen the most and cancel the most, so they may cause this pattern. It has not been checked without them."
+          note="The pattern holds without fraud-flagged users: switch them to Exclude to see it."
         />
       </div>
 
