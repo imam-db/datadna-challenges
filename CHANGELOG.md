@@ -15,6 +15,7 @@ All notable changes to datadna-challenges. Newest first.
 
 ### Changed
 - Cloudflare Workers Builds is connected to this repo: pushes to `main` run `npm run build` and `npx wrangler deploy`; other branches get preview builds. README and roadmap no longer describe manual deploys.
+- README notes that builds need the Cloudflare GitHub App to have access to this repo; the first push after connecting started no build until the repo was added there.
 
 ## 2026-12-19: go live
 
