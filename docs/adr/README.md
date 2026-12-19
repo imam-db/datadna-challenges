@@ -6,4 +6,5 @@ Why big decisions were made. Accepted ADRs are not edited; when a decision chang
 | --- | --- | --- | --- |
 | [0001](0001-static-site-on-workers.md) | Static Vite + React site on Cloudflare Workers, styled like vvizh.com | Accepted | 2026-12-19 |
 | [0002](0002-no-datasets-in-repo.md) | Challenge datasets are never committed | Accepted | 2026-12-19 |
-| [0003](0003-challenge-dashboards-in-react.md) | Challenge dashboards use the gallery's stack: React, Vite, TypeScript, Tailwind 4 | Accepted | 2026-12-19 |
+| [0003](0003-challenge-dashboards-in-react.md) | Challenge dashboards use the gallery's stack: React, Vite, TypeScript, Tailwind 4 | Accepted (data and publishing superseded by 0004) | 2026-12-19 |
+| [0004](0004-published-dashboards-in-the-gallery.md) | Interactive dashboards are built into the gallery site | Accepted | 2026-12-19 |

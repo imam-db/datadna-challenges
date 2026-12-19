@@ -41,6 +41,7 @@ export function validateEntry(e: Entry): string[] {
   if (!(e.image.width > 0 && e.image.height > 0)) errors.push('image size must be positive');
   if (!e.links.challenge.startsWith('https://datadna.onyxdata.co.uk/')) errors.push('links.challenge must be the DataDNA challenge page');
   if (e.kind === 'entry' && !e.links.post && !e.links.datadna) errors.push('an entry needs links.post or links.datadna');
+  if (e.links.dashboard !== undefined && e.links.dashboard !== `/${e.id}/dashboard/`) errors.push('links.dashboard must be /<id>/dashboard/');
   if (e.score && (e.kind !== 'entry' || !e.links.datadna)) errors.push('a score needs kind "entry" and links.datadna');
   if (e.score && Object.values(e.score).some((s) => !Number.isInteger(s) || s < 1 || s > 5)) errors.push('scores must be whole numbers 1–5');
   return errors;

@@ -1,5 +1,5 @@
 // Reads ../analysis/outputs/*.csv|json and ../analysis/findings.md and writes
-// src/generated/data.json (git-ignored). Exits non-zero when a required file is missing.
+// src/generated/data.json, which is committed (ADR 0004). Exits non-zero when a required file is missing.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -60,8 +60,13 @@ function readCsv(name) {
 
 const data = {};
 const manifest = {};
+// The generated file is committed and published (ADR 0004): user ID columns are dropped, the dashboard never needs them.
+const USER_ID_COLUMNS = ['creator_user_id', 'user_id'];
 for (const n of REQUIRED_CSV) {
-  data[n] = readCsv(n);
+  data[n] = readCsv(n).map((row) => {
+    for (const c of USER_ID_COLUMNS) delete row[c];
+    return row;
+  });
   manifest[`${n}.csv`] = data[n].length;
 }
 for (const n of REQUIRED_JSON) {

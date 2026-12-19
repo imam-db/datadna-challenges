@@ -38,7 +38,7 @@ export default function EntryPage({ entry }: { entry: Entry }) {
         </div>
       </dl>
 
-      <a href={entry.image.src} className="mt-10 block">
+      <a href={entry.links.dashboard ?? entry.image.src} className="mt-10 block">
         <img
           src={entry.image.src}
           alt={entry.image.alt}
@@ -47,6 +47,15 @@ export default function EntryPage({ entry }: { entry: Entry }) {
           className="h-auto w-full rounded-lg border border-white/10"
         />
       </a>
+
+      {entry.links.dashboard && (
+        <a
+          href={entry.links.dashboard}
+          className="mt-6 inline-block rounded-md bg-accent px-4 py-2 font-medium text-background hover:opacity-90"
+        >
+          Open the dashboard →
+        </a>
+      )}
 
       <Tools tools={entry.tools} className="mt-6" />
 

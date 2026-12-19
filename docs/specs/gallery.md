@@ -26,9 +26,13 @@ Show each monthly DataDNA challenge as evidence of analysis: the business questi
 
 - Back link, month, label, title.
 - The question and "What the data said" side by side.
-- Full-width image, linking to the image file.
+- Full-width image, linking to the interactive dashboard when there is one, otherwise to the image file.
 - Tools; the DataDNA score only when allowed (see rules).
-- Links, those present only: LinkedIn post, DataDNA entry, Open the report, How it was built (the `challenges/<id>` folder on GitHub), The challenge.
+- Links, those present only: Open the dashboard (same tab), LinkedIn post, DataDNA entry, Open the report, How it was built (the `challenges/<id>` folder on GitHub), The challenge.
+
+### Dashboard `/<id>/dashboard/`
+
+The challenge's React dashboard, built into `dist/<id>/dashboard/` by `scripts/build-dashboards.mjs`; tabs use the URL hash.
 
 ### Not found
 
@@ -55,6 +59,7 @@ Footer: all data is synthetic, from DataDNA challenges by Onyx Data, with links 
 | `image` | `src` under `/entries/` and the file exists; `alt` says "synthetic"; positive `width`/`height` |
 | `links.challenge` | Required, on `datadna.onyxdata.co.uk` |
 | `links.post`, `links.datadna`, `links.report` | Optional; an `entry` needs `post` or `datadna` |
+| `links.dashboard` | Optional; exactly `/<id>/dashboard/`, served from this site ([ADR 0004](../adr/0004-published-dashboards-in-the-gallery.md)) |
 | `score` | Optional; only with `kind: 'entry'` and `links.datadna`; whole numbers 1–5 |
 
 ## Content rules
@@ -69,12 +74,14 @@ Footer: all data is synthetic, from DataDNA challenges by Onyx Data, with links 
 ## Tests
 
 - `entries.test.ts`: `validateEntry` returns no errors for each real entry; ids unique; image files exist; no dataset files under `challenges/` (outside `data/`) or `public/`.
-- `lib.property.test.ts` (fast-check): every generated valid entry passes; removing post and DataDNA links from an `entry` fails; scores on practice fail; alt without "synthetic" fails; long questions fail; sorting is newest first and keeps every entry.
-- `App.test.tsx`: routing, empty state, card content and label, entry page links and no score on practice, not found, synthetic footer.
+- `lib.property.test.ts` (fast-check): every generated valid entry passes; removing post and DataDNA links from an `entry` fails; scores on practice fail; alt without "synthetic" fails; long questions fail; a dashboard path other than `/<id>/dashboard/` fails; sorting is newest first and keeps every entry.
+- `App.test.tsx`: routing, empty state, card content and label, entry page links and no score on practice, dashboard button only when there is a dashboard, not found, synthetic footer.
+- `entries.test.ts`: real entries follow the rules, images exist, a published dashboard has committed data without user IDs, no dataset files in the repo.
 
 ## Done when
 
 - [x] Pages, data model, rules and tests; `npm test` and `npm run build` pass; CI on GitHub
-- [ ] At least one entry with its image
-- [ ] Live at `datadna.vvizh.com`
-- [ ] Linked from vvizh.com Series
+- [x] At least one entry with its image (May 2026)
+- [x] Live at `datadna.vvizh.com`
+- [x] Linked from vvizh.com Series
+- [x] May 2026 dashboard live at `/2026-05-music-streaming/dashboard/` (ADR 0004)

@@ -20,6 +20,7 @@ Each month DataDNA publishes a fictional company, a synthetic dataset, and the q
 1. Put the work in `challenges/YYYY-MM-<company>/`; keep the dataset in its `data/` folder (ignored by git).
 2. Export the dashboard image as WebP, at most 1600 px wide, with the "Synthetic data, DataDNA …" footer, into `public/entries/`.
 3. Add the entry to `src/data/entries.ts`. Use `kind: 'practice'` if it was not submitted before the deadline.
+   To publish an interactive dashboard, commit its `dashboard/src/generated/data.json` (aggregates only, no user IDs) and set `links.dashboard: '/<id>/dashboard/'`; `npm run build` builds it into `dist/<id>/dashboard/` ([ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md)).
 4. `npm test` checks the content rules; then update `CHANGELOG.md`.
 
 ## Commands

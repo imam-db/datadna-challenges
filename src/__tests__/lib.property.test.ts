@@ -21,6 +21,16 @@ describe('validateEntry', () => {
     expect(validateEntry(bad)).toContain('a score needs kind "entry" and links.datadna');
   });
 
+  it('accepts a dashboard only at /<id>/dashboard/', () => {
+    fc.assert(
+      fc.property(validEntry, fc.string(), (e, path) => {
+        const ok = validateEntry({ ...e, links: { ...e.links, dashboard: `/${e.id}/dashboard/` } }).length === 0;
+        const other = validateEntry({ ...e, links: { ...e.links, dashboard: path } });
+        return ok && (path === `/${e.id}/dashboard/` || other.includes('links.dashboard must be /<id>/dashboard/'));
+      }),
+    );
+  });
+
   it('rejects alt text that hides the synthetic data', () => {
     const bad = { ...sample, image: { ...sample.image, alt: 'People dashboard' } };
     expect(validateEntry(bad)).toContain('image.alt must say the data is synthetic');

@@ -43,4 +43,6 @@ export interface EntryLinks {
   datadna?: string;
   /** A report that opens in the browser (Power BI publish-to-web, Tableau Public, …). */
   report?: string;
+  /** The interactive dashboard built into this site: exactly '/<id>/dashboard/' (ADR 0004). */
+  dashboard?: string;
 }

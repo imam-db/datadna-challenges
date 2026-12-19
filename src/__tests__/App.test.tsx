@@ -33,6 +33,18 @@ describe('App', () => {
     expect(screen.queryByText(/DataDNA score/)).not.toBeInTheDocument();
   });
 
+  it('links the image and a button to the dashboard when there is one', () => {
+    const withDashboard = { ...sample, links: { ...sample.links, dashboard: '/2026-12-wealdmere/dashboard/' } };
+    render(<App entries={[withDashboard]} pathname="/2026-12-wealdmere/" />);
+    expect(screen.getByRole('link', { name: /Open the dashboard/ })).toHaveAttribute('href', '/2026-12-wealdmere/dashboard/');
+    expect(screen.getByRole('img').closest('a')).toHaveAttribute('href', '/2026-12-wealdmere/dashboard/');
+  });
+
+  it('has no dashboard button without a dashboard', () => {
+    render(<App entries={[sample]} pathname="/2026-12-wealdmere/" />);
+    expect(screen.queryByRole('link', { name: /Open the dashboard/ })).not.toBeInTheDocument();
+  });
+
   it('says so when no entry matches', () => {
     render(<App entries={[sample]} pathname="/nope/" />);
     expect(screen.getByRole('heading', { name: 'Not found' })).toBeInTheDocument();

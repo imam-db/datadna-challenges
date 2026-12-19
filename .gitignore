@@ -8,7 +8,6 @@ dist/
 challenges/*/data/
 # Script outputs are regenerated from the data and may hold row-level derived data.
 challenges/*/analysis/outputs/
-# Data generated from those outputs for a dashboard; built dashboards go to dist/, ignored above.
-challenges/*/dashboard/src/generated/
+# Data generated for a dashboard (src/generated/data.json) is committed: aggregates only, no user IDs (ADR 0004).
 *.zip
 *.pbix

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { entries } from '../data/entries';
 import { validateEntry } from '../lib/entries';
@@ -19,6 +19,15 @@ describe('entries.ts', () => {
   it.each(entries.map((e) => [e.id, e.image.src] as const))('%s image exists in public/', (_id, src) => {
     expect(existsSync(resolve(root, 'public', `.${src}`))).toBe(true);
   });
+
+  it.each(entries.filter((e) => e.links.dashboard).map((e) => [e.id] as const))(
+    '%s dashboard has committed data and no user IDs (ADR 0004)',
+    (id) => {
+      const data = resolve(root, 'challenges', id, 'dashboard', 'src', 'generated', 'data.json');
+      expect(existsSync(data)).toBe(true);
+      expect(readFileSync(data, 'utf8')).not.toMatch(/"(creator_)?user_id"/);
+    },
+  );
 });
 
 describe('repository', () => {

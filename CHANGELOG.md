@@ -4,12 +4,24 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | live dashboard | May 2026 dashboard live at `/2026-05-music-streaming/dashboard/`, built into the gallery site from committed aggregate data; the entry page links to it | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md), [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | Workers Builds | Workers Builds connected: every push to `main` builds and deploys, other branches get previews | [ADR 0001](docs/adr/0001-static-site-on-workers.md) |
 | 2026-12-19 | go live | Live at `datadna.vvizh.com`: custom domain in `wrangler.jsonc`, first deploy with wrangler. History rewritten to drop co-author trailers | [ADR 0001](docs/adr/0001-static-site-on-workers.md) |
 | 2026-12-19 | May 2026 dashboard | May 2026 dashboard rebuilt and finished in React like the gallery; first gallery entry: May 2026 as practice | [ADR 0003](docs/adr/0003-challenge-dashboards-in-react.md), [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-19: live dashboard
+
+### Added
+- `scripts/build-dashboards.mjs`: `npm run build` now also builds every dashboard with committed data into `dist/<id>/dashboard/`.
+- `links.dashboard` on entries (must be `/<id>/dashboard/`); the entry page shows an "Open the dashboard" button and its image links there.
+- ADR 0004; tests for the dashboard path rule, the button, and committed data without user IDs.
+
+### Changed
+- The May 2026 dashboard's `src/generated/data.json` is committed (aggregates only); `build-data.mjs` drops user ID columns such as `creator_user_id`, and the dashboard has `npm run build:published`, which skips the data step.
+- ADR 0003 marked as partly superseded by 0004; BRIEF, README, roadmap and spec updated.
 
 ## 2026-12-19: Workers Builds
 

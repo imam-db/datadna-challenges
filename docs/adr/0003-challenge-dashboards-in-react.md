@@ -1,6 +1,6 @@
 # 0003. Challenge dashboards use the gallery's stack: React, Vite, TypeScript, Tailwind 4
 
-- Status: Accepted
+- Status: Accepted; the part on data and publishing is superseded by [0004](0004-published-dashboards-in-the-gallery.md)
 - Date: 2026-12-19
 
 ## Context

@@ -25,6 +25,7 @@ export const entries: Entry[] = [
     links: {
       challenge:
         'https://datadna.onyxdata.co.uk/challenges/may-2026-datadna-engagement-subscription-churn-content-performance-analytics-challenge/',
+      dashboard: '/2026-05-music-streaming/dashboard/',
     },
   },
 ];

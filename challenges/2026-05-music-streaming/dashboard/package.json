@@ -8,6 +8,7 @@
     "data": "node scripts/build-data.mjs",
     "dev": "npm run data && vite",
     "build": "npm run data && tsc -b && vite build",
+    "build:published": "tsc -b && vite build",
     "test": "vitest --run",
     "preview": "vite preview"
   },
