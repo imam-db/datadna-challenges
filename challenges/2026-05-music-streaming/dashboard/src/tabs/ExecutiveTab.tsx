@@ -50,7 +50,7 @@ export function ExecutiveTab() {
           raw={data.mrr_decomposition}
           rows={mrr}
           supports={['dateRange']}
-          height={236}
+          height={330}
           build={() => ({
             grid: { ...GRID, top: 12 },
             tooltip: { trigger: 'axis', valueFormatter: (v: number) => formatCurrency(v, { precision: 0 }) },

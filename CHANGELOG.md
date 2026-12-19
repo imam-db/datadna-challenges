@@ -24,6 +24,7 @@ All notable changes to datadna-challenges. Newest first.
 - Phones: the filter bar only stays pinned from 768 px up (on a phone it took a quarter of the screen), and the hour heatmap on the Fraud tab drops its cell labels below 768 px, where 24 labels overlapped.
 - Fraud rules: rules that flag no users are listed under the table with their thresholds instead of as empty rows. Rule names now state the thresholds from `05_fraud_risk.py`.
 - Health scorecard: each row shows its thresholds (e.g. "Healthy ≥ 20%, at risk < 0%"); the tooltip explains that Watch lies between them.
+- The Executive MRR chart is taller (330 px) so it fills its card next to the taller scorecard instead of leaving a gap.
 
 ### Added
 - Links under the dashboard title: back to the gallery entry, to `findings.md` and to the source on GitHub.
