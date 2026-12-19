@@ -294,6 +294,8 @@ The dashboard's "Fraud-flagged users: Exclude" switch shows every tab except Fra
 
 ## Rough sizes of the opportunities
 
+- **Upgrades are the biggest lever at this size: lifting light Free listeners from 49.6% to 60% adds about $300 of MRR a month, against about $180 kept after a year by saving a quarter of cancellations and about $116 from five more points of paid share in the UK and Japan.** Removing the fraud-flagged accounts would take away $4,032, half of MRR. The dashboard's Opportunities tab lets you change these assumptions.
+
 ### Fewer cancellations
 - In 2024 about 15 users cancelled a month, costing about $60 of MRR a month.
 - Keeping a quarter of them would save about $15 of MRR a month at this dataset's size; counting only users without a fraud flag, about $3.

@@ -1,6 +1,6 @@
 /** Tab identifiers and the pure part of hash routing. */
 
-export const TAB_IDS = ['executive', 'revenue', 'listening', 'content', 'segments', 'fraud'] as const;
+export const TAB_IDS = ['executive', 'revenue', 'listening', 'content', 'segments', 'opportunities', 'fraud'] as const;
 export type TabId = (typeof TAB_IDS)[number];
 
 export const TAB_LABELS: Record<TabId, string> = {
@@ -9,6 +9,7 @@ export const TAB_LABELS: Record<TabId, string> = {
   listening: 'Listening Behaviour',
   content: 'Content & Catalogue',
   segments: 'User Segments',
+  opportunities: 'Opportunities',
   fraud: 'Fraud & Risk',
 };
 

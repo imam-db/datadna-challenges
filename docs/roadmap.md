@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | Repo, gallery and entry pages, content rules and CI | Done (2026-12-19) | [Spec](specs/gallery.md) |
 | First entries: December 2026 (Wealdmere Group), May 2026 (music streaming) | Started | May 2026 done (2026-12-19): practice entry with its React dashboard (ADR 0003), live at `/2026-05-music-streaming/dashboard/` (ADR 0004). December: waiting for submission status (deadline 15 Dec 2026), post link and image |
+| May 2026 opportunity sizing | Done (2026-12-19) | [Spec](specs/2026-05-opportunities.md); Opportunities tab with four levers and sliders |
 | May 2026 dashboard filters that change the numbers | Done (2026-12-19) | [Spec](specs/2026-05-filters.md), [ADR 0005](adr/0005-filters-select-users-and-read-cubes.md); 27 of 38 cards and tiles follow country and tier, those with months also the date range; filters in the URL, headline label, small-group warning, KPI comparison |
 | May 2026 dashboard without fraud-flagged users | Done (2026-12-19) | [Spec](specs/2026-05-non-fraud-view.md); "Fraud-flagged users: Include / Exclude" switch, `?users=genuine`; royalty leakage card on the Fraud tab |
 | `datadna.vvizh.com` live | Done (2026-12-19) | Deployed with `wrangler deploy`; the custom domain is in `wrangler.jsonc` |

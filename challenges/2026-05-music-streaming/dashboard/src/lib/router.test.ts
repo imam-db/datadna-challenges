@@ -2,8 +2,8 @@ import * as fc from 'fast-check';
 import { TAB_IDS, TAB_LABELS, hashForTab, isTabId, tabFromHash } from './router';
 
 describe('tabs', () => {
-  it('has the six tabs in display order, each with a label', () => {
-    expect([...TAB_IDS]).toEqual(['executive', 'revenue', 'listening', 'content', 'segments', 'fraud']);
+  it('has the seven tabs in display order, each with a label', () => {
+    expect([...TAB_IDS]).toEqual(['executive', 'revenue', 'listening', 'content', 'segments', 'opportunities', 'fraud']);
     for (const id of TAB_IDS) expect(TAB_LABELS[id]).toBeTruthy();
   });
 

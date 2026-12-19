@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | opportunity sizing | May 2026 dashboard: new Opportunities tab sizing upgrades, retention, paid share in the weakest markets and the fraud downside, with sliders for the assumptions; findings lead on which lever is biggest | [Spec](docs/specs/2026-05-opportunities.md) |
 | 2026-12-19 | filter follow-ups | May 2026 dashboard: filters kept in the URL (shareable, survive a reload), tab headlines labelled when they describe more than the selection, a warning below 50 users, "Without filters" comparison on the Executive KPIs | [Spec](docs/specs/2026-05-filters.md) |
 | 2026-12-19 | filters | May 2026 dashboard: country, tier and month filters now change the numbers: 27 of 38 cards and tiles follow country and tier (13 followed any filter before), and those with months also the date range; computed from aggregate cubes by user segment | [ADR 0005](docs/adr/0005-filters-select-users-and-read-cubes.md), [Spec](docs/specs/2026-05-filters.md) |
 | 2026-12-19 | dashboard polish | May 2026 dashboard: readable on phones, empty fraud rules moved out of the table, scorecard thresholds on screen, links to the gallery entry, findings and source; entry image retaken | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
@@ -19,6 +20,21 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-19: opportunity sizing
+
+### Added
+- [Spec](docs/specs/2026-05-opportunities.md) and an **Opportunities** tab between User Segments and Fraud & Risk. Four levers in MRR per month at this dataset's size, each with its baseline and assumption:
+  - Upgrade light Free listeners: from 49.6% to a target (default 60%) adds about 24 paying users, $302 a month. Follows the fraud switch only.
+  - Keep cancelling subscribers: saving a share (default 25%) of the 12 months' cancellations before the end month keeps $181 after a year.
+  - Raise paid share in the two weakest markets (UK 60%, Japan 63%) by some points (default 5): $116.
+  - Fraud-flagged accounts: $4,032 of MRR that goes if they are removed, shown as a downside.
+- A chart of the three gains with their total, and a note on how many times larger the fraud downside is. With a country or tier filter, the upgrade lever is labelled "all markets" and left out of the total.
+- `src/lib/opportunities.ts` (pure lever functions on the filter cubes), 6 tests that reproduce the findings' numbers and check the levers grow with their assumptions, and 2 tab tests.
+
+### Changed
+- `analysis/findings.md`: "Rough sizes of the opportunities" opens with which lever is biggest; it is the tab's headline. `findings-parser.mjs` maps that section to the new tab.
+- The dashboard has seven tabs; the original requirement of six (`dashboard/spec/requirements.md`) is replaced by the spec above.
 
 ## 2026-12-19: filter follow-ups
 

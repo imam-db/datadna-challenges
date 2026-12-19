@@ -11,6 +11,7 @@ import { ListeningTab } from './tabs/ListeningTab';
 import { ContentTab } from './tabs/ContentTab';
 import { SegmentsTab } from './tabs/SegmentsTab';
 import { FraudTab } from './tabs/FraudTab';
+import { OpportunitiesTab } from './tabs/OpportunitiesTab';
 
 const REPO = 'https://github.com/imam-db/datadna-challenges';
 const LINKS: [string, string][] = [
@@ -25,6 +26,7 @@ const TABS: Record<TabId, () => ReactNode> = {
   listening: () => <ListeningTab />,
   content: () => <ContentTab />,
   segments: () => <SegmentsTab />,
+  opportunities: () => <OpportunitiesTab />,
   fraud: () => <FraudTab />,
 };
 

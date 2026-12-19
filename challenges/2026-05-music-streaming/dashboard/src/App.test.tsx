@@ -12,7 +12,7 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('App shell', () => {
-  it('renders the six tabs in order', () => {
+  it('renders the seven tabs in order', () => {
     render(<App data={FIXTURE} />);
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map((t) => t.textContent)).toEqual(TAB_IDS.map((id) => TAB_LABELS[id]));
@@ -102,6 +102,30 @@ describe('Executive tab', () => {
     render(<App data={rest} />);
     const card = screen.getByRole('region', { name: 'Monthly recurring revenue' });
     expect(within(card).getByText('Data not available')).toBeInTheDocument();
+  });
+});
+
+describe('opportunities tab', () => {
+  it('shows the four levers, and a slider changes its result', async () => {
+    const real = (await import('./generated/data.json')).default as unknown as typeof FIXTURE;
+    window.history.replaceState(null, '', '/#opportunities');
+    render(<App data={real} />);
+    const results = () => screen.getAllByTestId('lever-result').map((r) => r.textContent);
+    expect(results()).toHaveLength(4);
+    expect(results()[0]).toMatch(/^\+\$30\d/); // light Free listeners at 60%
+    const before = results()[1];
+    fireEvent.change(screen.getByLabelText(/Cancellations saved/), { target: { value: '50' } });
+    expect(results()[1]).not.toBe(before);
+    expect(results()[3]).toMatch(/^−\$4,032/);
+  });
+
+  it('the upgrade lever says it ignores country and tier', async () => {
+    const real = (await import('./generated/data.json')).default as unknown as typeof FIXTURE;
+    window.history.replaceState(null, '', '/?country=FR#opportunities');
+    render(<App data={real} />);
+    const card = screen.getByRole('region', { name: 'Upgrade light Free listeners' });
+    expect(within(card).getByText(/Not filtered by country/)).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Keep cancelling subscribers' })).queryByText(/Not filtered/)).not.toBeInTheDocument();
   });
 });
 

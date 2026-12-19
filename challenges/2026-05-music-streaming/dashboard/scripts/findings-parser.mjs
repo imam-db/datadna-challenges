@@ -6,6 +6,7 @@ const SECTION_KEYS = [
   ['listening', /customer behaviou?r/i],
   ['content', /content/i],
   ['segments', /segmentation/i],
+  ['opportunities', /opportunit/i],
   ['fraud', /fraud/i],
 ];
 
