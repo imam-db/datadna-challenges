@@ -31,4 +31,4 @@ npm test        # Vitest: content rules, property tests, pages
 npm run build   # tsc, then vite build to ./dist
 ```
 
-Deployed to Cloudflare Workers with `npm run build && npx wrangler deploy`; `wrangler.jsonc` attaches the `datadna.vvizh.com` custom domain ([ADR 0001](docs/adr/0001-static-site-on-workers.md)). Workers Builds is not connected yet, so deploy after each merge to `main`.
+Deployed by Cloudflare Workers Builds on every push to `main` (`npm run build`, then `npx wrangler deploy`); pull request branches get preview builds. `wrangler.jsonc` attaches the `datadna.vvizh.com` custom domain ([ADR 0001](docs/adr/0001-static-site-on-workers.md)).
