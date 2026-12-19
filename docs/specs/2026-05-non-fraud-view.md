@@ -29,11 +29,18 @@ Half the users (482 of 961) carry a fraud flag, and they account for half of MRR
 - A banner under the filter bar while Exclude is on: it shows how many users remain and says that the written findings and tab headlines describe all users.
 - The setting is part of the URL (`?users=genuine`), so a link opens in the same view.
 
+### Royalty leakage card (added 2026-12-19)
+
+- The Fraud tab gets a card "Royalty leakage on the top tracks": the 15 most-played tracks, each split into plays from flagged accounts and plays from other users (all-user plays minus the non-fraud set's plays, in `src/lib/leakage.ts`). Royalties are paid per play, so flagged plays stand for royalties paid on flagged listening; the data has no royalty rate, so the card counts plays, not money.
+- A line under the chart compares the flagged share of the top 20 tracks' plays (76.5%) with the flagged share of all plays (70.2%).
+- Track plays are not split by country, tier or month, so the card ignores those filters and says so.
+
 ## Tests
 
 - Build: `non_fraud` exists, has no user ID columns, and its `headline_numbers.total_users` equals the full total minus the flagged users.
 - App: turning the switch on changes the Executive MRR KPI to the non-fraud value, shows the banner, keeps the Fraud tab on all users, and survives a tab switch; turning it off restores the original value.
 - URL: `?users=genuine` opens with the switch on.
+- Leakage: flagged plays are never negative and add up with other plays to the total; on the committed data the top track is "Always Be My Baby" with 34 unflagged plays and the top-20 flagged share is 76.5%; the card renders on the Fraud tab, also with Exclude on.
 
 ## Done when
 

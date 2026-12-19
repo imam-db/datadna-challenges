@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Repo, gallery and entry pages, content rules and CI | Done (2026-12-19) | [Spec](specs/gallery.md) |
 | First entries: December 2026 (Wealdmere Group), May 2026 (music streaming) | Started | May 2026 done (2026-12-19): practice entry with its React dashboard (ADR 0003), live at `/2026-05-music-streaming/dashboard/` (ADR 0004). December: waiting for submission status (deadline 15 Dec 2026), post link and image |
-| May 2026 dashboard without fraud-flagged users | Done (2026-12-19) | [Spec](specs/2026-05-non-fraud-view.md); "Fraud-flagged users: Include / Exclude" switch, `?users=genuine` |
+| May 2026 dashboard without fraud-flagged users | Done (2026-12-19) | [Spec](specs/2026-05-non-fraud-view.md); "Fraud-flagged users: Include / Exclude" switch, `?users=genuine`; royalty leakage card on the Fraud tab |
 | `datadna.vvizh.com` live | Done (2026-12-19) | Deployed with `wrangler deploy`; the custom domain is in `wrangler.jsonc` |
 | Connect Workers Builds (deploy on push to `main`) | Done (2026-12-19) | Build `npm run build`, deploy `npx wrangler deploy`, preview builds for other branches |
 | Link from vvizh.com Series | Done (2026-12-19) | Card with the May 2026 image links to datadna.vvizh.com |

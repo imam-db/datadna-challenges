@@ -8,6 +8,7 @@ import { fraudShareInHours, indexAgainst } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
 import { GRID, dimStyle, tipRows } from '../charts/common';
 import { formatPercent } from '../lib/formatters';
+import { flaggedShareOf, trackLeakage } from '../lib/leakage';
 
 const n = (v: unknown) => (typeof v === 'number' ? v : 0);
 
@@ -30,6 +31,13 @@ export function FraudTab() {
   const night = fraudShareInHours(hourly, 3, 5);
   const flags = (data.red_flag_summary ?? []).map((r) => ({ ...r, flag: FLAG_LABEL[String(r.flag)] ?? String(r.flag) }));
   const nightRule = (data.red_flag_summary ?? []).find((r) => r.flag === 'red_flag_night_heavy');
+  // Royalty leakage (spec 2026-05-non-fraud-view): top tracks split into flagged and other plays.
+  const leaks = trackLeakage(data.track_performance, data.non_fraud?.track_performance, 15);
+  const leaksShown = [...leaks].reverse(); // most-played at the top of a horizontal bar chart
+  const top20Share = flaggedShareOf(trackLeakage(data.track_performance, data.non_fraud?.track_performance, 20));
+  const allSessions = data.headline_numbers?.total_sessions;
+  const otherSessions = data.non_fraud?.headline_numbers?.total_sessions;
+  const overallShare = allSessions && otherSessions != null ? (1 - otherSessions / allSessions) * 100 : null;
 
   const rateBars = (rows: Row[], key: string) => ({
     grid: { ...GRID, top: 20 },
@@ -130,6 +138,49 @@ export function FraudTab() {
               label: { show: true, formatter: (p: { value: [number, number, number] }) => `${Math.round(p.value[2])}`, color: '#fff', fontSize: 10 },
               itemStyle: { borderColor: COLORS.surface, borderWidth: 2 },
             }],
+          })}
+        />
+      </div>
+
+      <div className="mt-3">
+        <ChartCard
+          title="Royalty leakage on the top tracks"
+          why="Royalties are paid per play. For the 15 most-played tracks, plays from fraud-flagged accounts against plays from other users. The biggest hits are played almost only by flagged accounts, so most of their royalties go to flagged listening."
+          raw={data.non_fraud?.track_performance}
+          rows={leaks}
+          supports={[]}
+          height={400}
+          note={
+            top20Share != null && overallShare != null ? (
+              <>
+                Flagged accounts make up <span className="text-bad">{formatPercent(top20Share, { inputRange: '0-100', precision: 1 })}</span> of the plays of the top 20 tracks, against {formatPercent(overallShare, { inputRange: '0-100', precision: 1 })} of all plays.
+              </>
+            ) : undefined
+          }
+          build={() => ({
+            grid: { ...GRID, top: 32, right: 48 },
+            legend: { top: 0, left: 0 },
+            tooltip: {
+              trigger: 'axis', axisPointer: { type: 'shadow' },
+              formatter: (ps: { dataIndex: number }[]) => {
+                const l = leaksShown[ps[0].dataIndex];
+                return tipRows(`${l.title} · ${l.artist}`, [
+                  ['Plays', l.plays.toLocaleString('en-US')],
+                  ['From flagged accounts', `${l.flaggedPlays.toLocaleString('en-US')} (${l.flaggedPct.toFixed(1)}%)`],
+                  ['From other users', l.otherPlays.toLocaleString('en-US')],
+                  ['Listeners, all users', l.listeners.toLocaleString('en-US')],
+                ]);
+              },
+            },
+            xAxis: { type: 'value', axisLabel: { formatter: (v: number) => v.toLocaleString('en-US') } },
+            yAxis: { type: 'category', data: leaksShown.map((l) => l.title), axisLabel: { width: 180, overflow: 'truncate' } },
+            series: [
+              { name: 'From flagged accounts', type: 'bar', stack: 'plays', barWidth: 14, data: leaksShown.map((l) => l.flaggedPlays), itemStyle: { color: COLORS.bad } },
+              {
+                name: 'From other users', type: 'bar', stack: 'plays', data: leaksShown.map((l) => l.otherPlays), itemStyle: { color: COLORS.slate },
+                label: { show: true, position: 'right', color: COLORS.muted, fontSize: 10, formatter: (p: { dataIndex: number }) => `${Math.round(leaksShown[p.dataIndex].flaggedPct)}%` },
+              },
+            ],
           })}
         />
       </div>

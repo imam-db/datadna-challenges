@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | royalty leakage | May 2026 dashboard: Fraud tab card showing how many plays of each top track come from fraud-flagged accounts | [Spec](docs/specs/2026-05-non-fraud-view.md) |
 | 2026-12-19 | findings without flagged users | May 2026 findings add what holds and what changes without fraud-flagged users; early heavy listening still predicts cancelling; top-track plays are 98.8% flagged | [Spec](docs/specs/2026-05-non-fraud-view.md) |
 | 2026-12-19 | non-fraud view | May 2026 dashboard: "Fraud-flagged users: Include / Exclude" switch shows every tab except Fraud for the 479 users without a fraud flag | [Spec](docs/specs/2026-05-non-fraud-view.md) |
 | 2026-12-19 | dashboard copy | May 2026 findings and dashboard copy rewritten in plain language: tab headlines state findings, no overclaims, no false precision, churn cost corrected to about $60 a month; entry image retaken | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
@@ -15,6 +16,12 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-19: royalty leakage
+
+### Added
+- A "Royalty leakage on the top tracks" card on the May 2026 Fraud tab: the 15 most-played tracks split into plays from fraud-flagged accounts and from other users, with each track's flagged share. A line under it compares the top 20 tracks (76.5% flagged) with all plays (70.2%). It counts plays, because the data has no royalty rate.
+- `src/lib/leakage.ts` with unit and property tests, and App tests for the card. The spec gains a section on the card.
 
 ## 2026-12-19: findings without flagged users
 

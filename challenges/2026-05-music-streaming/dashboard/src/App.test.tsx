@@ -210,3 +210,27 @@ describe('fraud-flagged users switch', () => {
     expect(screen.getAllByTestId('kpi-tile').map((t) => t.textContent).join('|')).toContain('$4,107');
   });
 });
+
+describe('royalty leakage card', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('shows on the Fraud tab when the non-fraud set is there, also with flagged users excluded', () => {
+    window.history.replaceState(null, '', '/?users=genuine#fraud');
+    const data = {
+      ...FIXTURE,
+      track_performance: [{ track_id: 1, title: 'A', artist_name: 'X', plays: 100, unique_listeners: 5 }],
+      non_fraud: { headline_numbers: { ...FIXTURE.headline_numbers!, total_sessions: 300 }, track_performance: [{ track_id: 1, plays: 10 }] },
+    };
+    render(<App data={data} />);
+    const card = screen.getByRole('region', { name: 'Royalty leakage on the top tracks' });
+    expect(within(card).queryByText('Data not available')).not.toBeInTheDocument();
+    expect(card).toHaveTextContent('90.0% of the plays of the top 20 tracks, against 70.0% of all plays');
+  });
+
+  it('says data is not available without the non-fraud set', () => {
+    window.history.replaceState(null, '', '/#fraud');
+    render(<App data={FIXTURE} />);
+    const card = screen.getByRole('region', { name: 'Royalty leakage on the top tracks' });
+    expect(within(card).getByText('Data not available')).toBeInTheDocument();
+  });
+});
