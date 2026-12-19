@@ -5,9 +5,15 @@ One folder per challenge: `challenges/YYYY-MM-<company>/`, for example `challeng
 ```
 challenges/2026-12-wealdmere/
   BRIEF.md        the brief in my own words, with a link to the challenge page
-  analysis/       SQL, Python or notebooks, and their small outputs
+  analysis/       SQL, Python or notebooks; analysis/outputs/ is ignored by git
   report/         export or link notes for the report (no .pbix files)
   data/           the downloaded dataset; ignored by git (ADR 0002)
 ```
+
+A folder may hold its own project (for example `dashboard/` with its own `package.json` and tests); the site's build and tests ignore it.
+
+| Folder | Status |
+| --- | --- |
+| [`2026-05-music-streaming`](2026-05-music-streaming/BRIEF.md) | Analysis done, dashboard unfinished, not in the gallery yet |
 
 The gallery itself reads only `src/data/entries.ts` and images in `public/entries/`.

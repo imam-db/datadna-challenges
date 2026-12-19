@@ -26,7 +26,7 @@ describe('repository', () => {
     const offending: string[] = [];
     const walk = (dir: string) => {
       for (const d of readdirSync(dir, { withFileTypes: true })) {
-        if (d.name === 'data' && d.isDirectory()) continue; // ignored by git
+        if (d.isDirectory() && ['data', 'outputs', 'node_modules'].includes(d.name)) continue; // ignored by git
         const p = resolve(dir, d.name);
         if (d.isDirectory()) walk(p);
         else if (/\.(csv|xlsx|zip|pbix|parquet)$/i.test(d.name)) offending.push(p);

@@ -6,5 +6,7 @@ dist/
 
 # Challenge datasets are never committed (ADR 0002). Download them from each challenge page.
 challenges/*/data/
+# Script outputs are regenerated from the data and may hold row-level derived data.
+challenges/*/analysis/outputs/
 *.zip
 *.pbix
