@@ -44,3 +44,65 @@ export function flaggedShareOf(leaks: TrackLeak[]): number | null {
   const plays = leaks.reduce((s, l) => s + l.plays, 0);
   return plays ? (leaks.reduce((s, l) => s + l.flaggedPlays, 0) / plays) * 100 : null;
 }
+
+export interface ArtistLeak {
+  artist: string;
+  genre: string;
+  revenue: number;
+  flaggedRevenue: number;
+  otherRevenue: number;
+  plays: number;
+  /** Share of revenue from flagged accounts, 0–100. */
+  flaggedPct: number;
+}
+
+/**
+ * Every artist's session revenue (the royalty base) split into flagged and other, highest revenue first.
+ * Flagged revenue = revenue from all users minus revenue from users without a flag.
+ */
+export function artistLeakage(all: Row[] | undefined, genuine: Row[] | undefined): ArtistLeak[] {
+  if (!all?.length || !genuine) return [];
+  const otherById = new Map(genuine.map((r) => [r.artist_id, num(r.total_revenue)]));
+  return all
+    .map((r) => {
+      const revenue = num(r.total_revenue);
+      const otherRevenue = Math.min(revenue, otherById.get(r.artist_id) ?? 0);
+      const flaggedRevenue = revenue - otherRevenue;
+      return {
+        artist: String(r.artist_name ?? r.artist_id),
+        genre: String(r.genre ?? ''),
+        revenue,
+        flaggedRevenue,
+        otherRevenue,
+        plays: num(r.plays),
+        flaggedPct: revenue ? (flaggedRevenue / revenue) * 100 : 0,
+      };
+    })
+    .sort((a, b) => b.revenue - a.revenue || a.artist.localeCompare(b.artist));
+}
+
+export interface ArtistLeakSummary {
+  artists: number;
+  /** Artists with more than half / more than 90% of their revenue from flagged accounts. */
+  overHalf: number;
+  overNinety: number;
+  /** Flagged share (0–100) of all revenue, and of the `top` highest-earning artists' revenue. */
+  allShare: number | null;
+  topShare: number | null;
+  top: number;
+}
+
+export function artistLeakSummary(leaks: ArtistLeak[], top = 20): ArtistLeakSummary {
+  const share = (ls: ArtistLeak[]) => {
+    const rev = ls.reduce((s, l) => s + l.revenue, 0);
+    return rev ? (ls.reduce((s, l) => s + l.flaggedRevenue, 0) / rev) * 100 : null;
+  };
+  return {
+    artists: leaks.length,
+    overHalf: leaks.filter((l) => l.flaggedPct > 50).length,
+    overNinety: leaks.filter((l) => l.flaggedPct > 90).length,
+    allShare: share(leaks),
+    topShare: share(leaks.slice(0, top)),
+    top,
+  };
+}

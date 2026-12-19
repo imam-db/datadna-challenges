@@ -291,6 +291,19 @@ describe('royalty leakage card', () => {
     expect(card).toHaveTextContent('90.0% of the plays of the top 20 tracks, against 70.0% of all plays');
   });
 
+  it('shows royalty leakage by artist next to the tracks', () => {
+    window.history.replaceState(null, '', '/#fraud');
+    const data = {
+      ...FIXTURE,
+      artist_performance: [{ artist_id: 1, artist_name: 'Solo', plays: 100, total_revenue: 10 }],
+      non_fraud: { headline_numbers: FIXTURE.headline_numbers!, artist_performance: [{ artist_id: 1, total_revenue: 4 }] },
+    };
+    render(<App data={data} />);
+    const card = screen.getByRole('region', { name: 'Royalty leakage by artist' });
+    expect(card).toHaveTextContent('60.0% of the revenue of the 20 highest-earning artists');
+    expect(card).toHaveTextContent('1 of 1 artists get more than half');
+  });
+
   it('says data is not available without the non-fraud set', () => {
     window.history.replaceState(null, '', '/#fraud');
     render(<App data={FIXTURE} />);

@@ -128,6 +128,7 @@ Shorter sessions and more skips over 30 days are an early sign that a paying use
 - Without flagged users the most-played track is "It Wasn't Me" by Shaggy (1,314 plays from 278 listeners), and Mariah Carey drops from first to 75 plays.
 - The most-played artist is Mariah Carey (3,316 plays, $12.67 of session revenue, 7.7% skip rate).
 - Artists with similar play counts have very different audiences: Shaggy has 504 listeners for 2,267 plays, Otis Redding 86 listeners for 2,305 plays.
+- By artist, flagged accounts bring 81.2% of the session revenue of the 20 highest-earning artists, against 67.7% of all revenue. 255 of 377 artists get more than half their revenue from flagged accounts, and 30 more than 90%. Mariah Carey earns $12.35 of her $12.67 from flagged accounts (97.5%); Shaggy, with a similar total, only 38%. Royalties are paid out of this revenue, so the artists flagged listening favours would lose most if it were taken out.
 
 ### Recommended tracks
 
@@ -318,4 +319,4 @@ The dashboard's "Fraud-flagged users: Exclude" switch shows every tab except Fra
 1. Find what separates heavy Free listeners who upgrade from those who do not.
 2. Check whether the December upgrade spikes come from renewals or from campaigns.
 3. Find why heavy early listeners cancel more often; it is not caused by fraud-flagged accounts.
-4. Estimate the royalty paid on flagged listening, track by track.
+4. Get the royalty rate per play, to turn the flagged share of each artist's revenue (on the dashboard's Fraud tab) into money paid out.

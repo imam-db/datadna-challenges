@@ -9,8 +9,8 @@ import { deviceFraud, fraudRates, hourlyFraud } from '../lib/views';
 import { fraudShareInHours, indexAgainst } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
 import { GRID, dimStyle, tipRows } from '../charts/common';
-import { formatPercent } from '../lib/formatters';
-import { flaggedShareOf, trackLeakage } from '../lib/leakage';
+import { formatCurrency, formatPercent } from '../lib/formatters';
+import { artistLeakSummary, artistLeakage, flaggedShareOf, trackLeakage } from '../lib/leakage';
 
 const n = (v: unknown) => (typeof v === 'number' ? v : 0);
 const wideScreen = () => typeof window === 'undefined' || typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 768px)').matches;
@@ -46,6 +46,10 @@ export function FraudTab() {
   const leaks = trackLeakage(data.track_performance, data.non_fraud?.track_performance, 15);
   const leaksShown = [...leaks].reverse(); // most-played at the top of a horizontal bar chart
   const top20Share = flaggedShareOf(trackLeakage(data.track_performance, data.non_fraud?.track_performance, 20));
+  // The same split by artist, on session revenue (the royalty base), for every artist.
+  const artistLeaks = artistLeakage(data.artist_performance, data.non_fraud?.artist_performance);
+  const artistSummary = artistLeakSummary(artistLeaks, 20);
+  const artistsShown = artistLeaks.slice(0, 15).reverse();
   const allSessions = data.headline_numbers?.total_sessions;
   const otherSessions = data.non_fraud?.headline_numbers?.total_sessions;
   const overallShare = allSessions && otherSessions != null ? (1 - otherSessions / allSessions) * 100 : null;
@@ -158,7 +162,7 @@ export function FraudTab() {
         />
       </div>
 
-      <div className="mt-3">
+      <div className="mt-3 grid gap-3 xl:grid-cols-2">
         <ChartCard
           title="Royalty leakage on the top tracks"
           why="Royalties are paid per play. For the 15 most-played tracks, plays from fraud-flagged accounts against plays from other users. The biggest hits are played almost only by flagged accounts, so most of their royalties go to flagged listening."
@@ -195,6 +199,46 @@ export function FraudTab() {
               {
                 name: 'From other users', type: 'bar', stack: 'plays', data: leaksShown.map((l) => l.otherPlays), itemStyle: { color: COLORS.slate },
                 label: { show: true, position: 'right', color: COLORS.muted, fontSize: 10, formatter: (p: { dataIndex: number }) => `${Math.round(leaksShown[p.dataIndex].flaggedPct)}%` },
+              },
+            ],
+          })}
+        />
+        <ChartCard
+          title="Royalty leakage by artist"
+          why="The 15 highest-earning artists, their session revenue split into revenue from fraud-flagged accounts and from other users. Royalties are paid out of this revenue; the data has no royalty rate, so the card shows revenue, not payouts. The note counts every artist, not only these 15."
+          raw={data.non_fraud?.artist_performance}
+          rows={artistsShown}
+          supports={[]}
+          height={400}
+          note={
+            artistSummary.topShare != null && artistSummary.allShare != null ? (
+              <>
+                Flagged accounts bring <span className="text-bad">{formatPercent(artistSummary.topShare, { inputRange: '0-100', precision: 1 })}</span> of the revenue of the {artistSummary.top} highest-earning artists, against {formatPercent(artistSummary.allShare, { inputRange: '0-100', precision: 1 })} of all revenue. {artistSummary.overHalf} of {artistSummary.artists} artists get more than half their revenue from flagged accounts, {artistSummary.overNinety} more than 90%.
+              </>
+            ) : undefined
+          }
+          build={() => ({
+            grid: { ...GRID, top: 32, right: 48 },
+            legend: { top: 0, left: 0 },
+            tooltip: {
+              trigger: 'axis', axisPointer: { type: 'shadow' },
+              formatter: (ps: { dataIndex: number }[]) => {
+                const l = artistsShown[ps[0].dataIndex];
+                return tipRows(`${l.artist}${l.genre ? ` · ${l.genre}` : ''}`, [
+                  ['Revenue', formatCurrency(l.revenue)],
+                  ['From flagged accounts', `${formatCurrency(l.flaggedRevenue)} (${l.flaggedPct.toFixed(1)}%)`],
+                  ['From other users', formatCurrency(l.otherRevenue)],
+                  ['Plays, all users', l.plays.toLocaleString('en-US')],
+                ]);
+              },
+            },
+            xAxis: { type: 'value', axisLabel: { formatter: (v: number) => formatCurrency(v, { precision: 0 }) } },
+            yAxis: { type: 'category', data: artistsShown.map((l) => l.artist), axisLabel: { width: 150, overflow: 'truncate' } },
+            series: [
+              { name: 'From flagged accounts', type: 'bar', stack: 'revenue', barWidth: 14, data: artistsShown.map((l) => Number(l.flaggedRevenue.toFixed(2))), itemStyle: { color: COLORS.bad } },
+              {
+                name: 'From other users', type: 'bar', stack: 'revenue', data: artistsShown.map((l) => Number(l.otherRevenue.toFixed(2))), itemStyle: { color: COLORS.slate },
+                label: { show: true, position: 'right', color: COLORS.muted, fontSize: 10, formatter: (p: { dataIndex: number }) => `${Math.round(artistsShown[p.dataIndex].flaggedPct)}%` },
               },
             ],
           })}

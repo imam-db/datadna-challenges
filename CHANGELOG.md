@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | leakage by artist | May 2026 dashboard: Fraud tab card splitting each artist's revenue into flagged and other; flagged accounts bring 81.2% of the top 20 artists' revenue, and over half for 255 of 377 artists | [Spec](docs/specs/2026-05-non-fraud-view.md) |
 | 2026-12-19 | entry image | May 2026 entry image retaken: it now shows the seventh tab, Opportunities; alt text mentions the filters and the new tab | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
 | 2026-12-19 | opportunity sizing | May 2026 dashboard: new Opportunities tab sizing upgrades, retention, paid share in the weakest markets and the fraud downside, with sliders for the assumptions; findings lead on which lever is biggest | [Spec](docs/specs/2026-05-opportunities.md) |
 | 2026-12-19 | filter follow-ups | May 2026 dashboard: filters kept in the URL (shareable, survive a reload), tab headlines labelled when they describe more than the selection, a warning below 50 users, "Without filters" comparison on the Executive KPIs | [Spec](docs/specs/2026-05-filters.md) |
@@ -21,6 +22,15 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-19: leakage by artist
+
+### Added
+- Fraud tab: "Royalty leakage by artist", beside the track card (side by side from 1280 px). The 15 highest-earning artists, each artist's session revenue split into revenue from flagged accounts and from other users, with the flagged share on each bar. The note covers all 377 artists: flagged accounts bring 81.2% of the revenue of the top 20 artists against 67.7% of all revenue; 255 artists get more than half their revenue from flagged accounts, 30 more than 90%.
+- `artistLeakage` and `artistLeakSummary` in `src/lib/leakage.ts`, with 4 tests (a worked example, an empty case, a property test that flagged and other revenue add up, and the generated data's numbers) and a tab test.
+
+### Changed
+- `analysis/findings.md`: per-artist leakage under "Most-played tracks and artists"; next step 4 now asks for the royalty rate per play, since the split by artist is done.
 
 ## 2026-12-19: entry image
 

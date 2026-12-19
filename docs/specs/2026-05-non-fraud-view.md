@@ -35,6 +35,12 @@ Half the users (482 of 961) carry a fraud flag, and they account for half of MRR
 - A line under the chart compares the flagged share of the top 20 tracks' plays (76.5%) with the flagged share of all plays (70.2%).
 - Track plays are not split by country, tier or month, so the card ignores those filters and says so.
 
+### Royalty leakage by artist (added 2026-12-19)
+
+- A second card beside the track card, "Royalty leakage by artist", splits each artist's session revenue into revenue from flagged accounts and from other users (`artistLeakage` in `src/lib/leakage.ts`, from `artist_performance` in both sets). It shows the 15 highest-earning artists; the note counts all 377: the flagged share of the top 20 artists' revenue against all revenue, and how many artists get more than half and more than 90% of their revenue from flagged accounts.
+- It counts revenue, not plays, because royalties are paid out of revenue; the data still has no royalty rate, so the card does not claim payouts.
+- Like the track card, it does not follow the filters (the artist tables have no country or tier).
+
 ## Tests
 
 - Build: `non_fraud` exists, has no user ID columns, and its `headline_numbers.total_users` equals the full total minus the flagged users.
