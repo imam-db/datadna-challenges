@@ -1,6 +1,6 @@
 # DataDNA challenges
 
-My entries to the monthly [DataDNA](https://datadna.onyxdata.co.uk/) data challenges by Onyx Data, shown at **[datadna.vvizh.com](https://datadna.vvizh.com/)** (not live yet) and linked from the Series section of [vvizh.com](https://vvizh.com/).
+My entries to the monthly [DataDNA](https://datadna.onyxdata.co.uk/) data challenges by Onyx Data, shown at **[datadna.vvizh.com](https://datadna.vvizh.com/)** and linked from the Series section of [vvizh.com](https://vvizh.com/).
 
 Each month DataDNA publishes a fictional company, a synthetic dataset, and the questions its leaders want answered. Each entry here has the question, the dashboard, the main finding, and the work behind it.
 
@@ -31,4 +31,4 @@ npm test        # Vitest: content rules, property tests, pages
 npm run build   # tsc, then vite build to ./dist
 ```
 
-Deployed by Cloudflare Workers Builds from `main` ([ADR 0001](docs/adr/0001-static-site-on-workers.md)).
+Deployed to Cloudflare Workers with `npm run build && npx wrangler deploy`; `wrangler.jsonc` attaches the `datadna.vvizh.com` custom domain ([ADR 0001](docs/adr/0001-static-site-on-workers.md)). Workers Builds is not connected yet, so deploy after each merge to `main`.

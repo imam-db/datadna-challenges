@@ -4,10 +4,20 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | go live | Live at `datadna.vvizh.com`: custom domain in `wrangler.jsonc`, first deploy with wrangler. History rewritten to drop co-author trailers | [ADR 0001](docs/adr/0001-static-site-on-workers.md) |
 | 2026-12-19 | May 2026 dashboard | May 2026 dashboard rebuilt and finished in React like the gallery; first gallery entry: May 2026 as practice | [ADR 0003](docs/adr/0003-challenge-dashboards-in-react.md), [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-19: go live
+
+### Added
+- `wrangler.jsonc` routes `datadna.vvizh.com` as a custom domain; the site was deployed with `npx wrangler deploy` and is live.
+
+### Changed
+- README and roadmap: how to deploy by hand until Workers Builds is connected.
+- Commit history rewritten to remove `Co-Authored-By` trailers, so the repo lists only its owner as contributor. File contents are unchanged.
 
 ## 2026-12-19: May 2026 dashboard and first entry
 
