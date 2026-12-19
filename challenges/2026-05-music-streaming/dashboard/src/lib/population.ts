@@ -38,5 +38,6 @@ export function dataForPopulation(data: DashboardData, population: Population, t
     ...data,
     ...nf,
     headline_numbers: { ...data.headline_numbers, ...nf.headline_numbers } as DashboardData['headline_numbers'],
+    _population: 'genuine',
   };
 }

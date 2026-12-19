@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { ChartCard, Panel } from '../components/ChartCard';
 import { TabShell } from '../components/TabShell';
 import { useData, useFilters } from '../store';
-import { applyFilters, type Row } from '../lib/filters';
+import { applyFilters, type FilterDimension, type Row } from '../lib/filters';
+import { selectionFrom } from '../lib/cubes';
+import { ltvRows as ltvView, tierMix } from '../lib/views';
 import { TIERS, migrationSankey, visibleTiers } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
 import { GRID, fmtCurrency0, tipRows } from '../charts/common';
@@ -19,8 +21,12 @@ export function SegmentsTab() {
   const [segment, setSegment] = useState<Segment>('tier');
   const tiers = visibleTiers(state.tiers);
 
-  const byCountry = applyFilters(data.tier_by_country, state, ['country']);
-  const byAge = (data.tier_by_age ?? []) as Row[];
+  // Filter cubes (ADR 0005); the fixed tables when the data has none.
+  const sel = selectionFrom(state, data);
+  const mixV = tierMix(data, sel, 'c');
+  const users: FilterDimension[] | undefined = mixV ? ['country', 'tier'] : undefined;
+  const byCountry = mixV ?? applyFilters(data.tier_by_country, state, ['country']);
+  const byAge = tierMix(data, sel, 'age') ?? ((data.tier_by_age ?? []) as Row[]);
 
   const ltvSource: Record<Segment, { rows: Row[] | undefined; key: string; label: string }> = {
     tier: { rows: data.ltv_by_tier, key: 'subscription_tier', label: 'Tier' },
@@ -28,7 +34,8 @@ export function SegmentsTab() {
     age: { rows: data.ltv_by_age, key: 'age_group', label: 'Age group' },
   };
   const ltv = ltvSource[segment];
-  const ltvRows = segment === 'tier' ? applyFilters(ltv.rows, state, ['tier']) : segment === 'country' ? applyFilters(ltv.rows, state, ['country']) : (ltv.rows ?? []);
+  const ltvRows = ltvView(data, sel, segment === 'tier' ? 't' : segment === 'country' ? 'c' : 'age')
+    ?? (segment === 'tier' ? applyFilters(ltv.rows, state, ['tier']) : segment === 'country' ? applyFilters(ltv.rows, state, ['country']) : (ltv.rows ?? []));
 
   const sankey = migrationSankey(data.tier_migration_matrix);
   const churn = data.churn_by_engagement ?? [];
@@ -60,7 +67,7 @@ export function SegmentsTab() {
           why="How each age group splits across Free, Premium and Family."
           raw={data.tier_by_age}
           rows={byAge}
-          supports={['tier']}
+          supports={users ?? ['tier']}
           height={300}
           build={() => stackOption(byAge, 'age_group')}
         />
@@ -72,7 +79,7 @@ export function SegmentsTab() {
           why="Average lifetime value per user (subscription plus session revenue), by the segment you pick."
           raw={ltv.rows}
           rows={ltvRows}
-          supports={segment === 'tier' ? ['tier'] : segment === 'country' ? ['country'] : []}
+          supports={users ?? (segment === 'tier' ? ['tier'] : segment === 'country' ? ['country'] : [])}
           height={250}
           build={() => ({
             grid: { ...GRID, top: 8 },
@@ -104,7 +111,7 @@ export function SegmentsTab() {
             </div>
           }
         />
-        <Panel title="Free-to-paid conversion" why="Share of Free listeners who later upgraded. Heavy listeners (97 or more sessions) upgrade far more often than light ones.">
+        <Panel title="Free-to-paid conversion" supports={[]} why="Share of Free listeners who later upgraded. Heavy listeners (97 or more sessions) upgrade far more often than light ones.">
           {fc ? (
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-lg border border-line p-3">

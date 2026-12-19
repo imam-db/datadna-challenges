@@ -142,5 +142,9 @@ export interface DashboardData {
   _narratives?: Narratives;
   _manifest?: Record<string, number>;
   /** The same datasets without fraud-flagged users; no fraud datasets and no fraud_* headline fields. */
-  non_fraud?: Omit<DashboardData, 'non_fraud' | '_narratives' | '_manifest'>;
+  non_fraud?: Omit<DashboardData, 'non_fraud' | '_narratives' | '_manifest' | 'cubes' | '_population'>;
+  /** Filter cubes (ADR 0005). */
+  cubes?: Partial<Record<import('./cubes').CubeName, import('./cubes').CubeData>> & { _meta?: { data_end?: string } };
+  /** Set by the app: 'genuine' when this view excludes fraud-flagged users. */
+  _population?: 'all' | 'genuine';
 }

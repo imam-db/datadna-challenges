@@ -1,0 +1,172 @@
+// Filter cubes (spec docs/specs/2026-05-filters.md): with no filter the cube views must give the
+// numbers of the fixed tables; with filters they must split those numbers without losing any.
+import { describe, expect, it } from 'vitest';
+import * as fc from 'fast-check';
+import raw from '../generated/data.json';
+import type { DashboardData } from './types';
+import { cubeRows, select, total, type Selection } from './cubes';
+import { dataForPopulation } from './population';
+import {
+  cancellations, cohortRows, countryMoney, deviceFraud, engagementByTier, fraudRates, genreRows,
+  hourlyFraud, hourlyRows, kpis, ltvRows, mrrRows, revenueByTier, scorecardValues, tierMix, weekdayRows,
+} from './views';
+
+const data = raw as unknown as DashboardData;
+const none: Selection = { countries: [], tiers: [], dateRange: null, population: 'all' };
+const h = data.headline_numbers!;
+const close = (a: number, b: number, eps = 0.011) => expect(Math.abs(a - b)).toBeLessThanOrEqual(eps);
+const COUNTRIES = [...new Set(cubeRows(data.cubes?.users).map((r) => String(r.c)))];
+const TIERS = ['Free', 'Premium', 'Family'];
+
+describe('cube views without filters match the fixed tables', () => {
+  it('KPIs', () => {
+    const k = kpis(data, none)!;
+    close(k.mrr, h.latest_total_mrr_usd!);
+    close(k.revenuePerUser!, h.arpu_session_revenue_usd!, 0.006);
+    close(k.hours, h.total_listening_hours!, 0.06);
+    close(k.skipPct!, h.skip_rate_pct!, 0.051);
+    expect(k.allUsers).toBe(h.total_users);
+    expect(k.flaggedUsers).toBe(data.fraud_impact!.fraud_users);
+    close(k.flaggedMrr, data.fraud_impact!.fraud_current_mrr, 0.51);
+  });
+
+  it('MRR changes per month', () => {
+    const rows = mrrRows(data, none)!;
+    const fixed = new Map(data.mrr_decomposition!.map((r) => [r.year_month, r]));
+    for (const r of rows) {
+      const f = fixed.get(r.year_month);
+      if (!f) continue;
+      close(r.net_new, f.net_new);
+      close(r.churned, f.churned);
+      close(r.net_change, f.net_change);
+    }
+    close(rows[rows.length - 1].cumulative_mrr, h.latest_total_mrr_usd!);
+  });
+
+  it('revenue by tier, engagement by tier, hours, weekdays, genres', () => {
+    for (const r of revenueByTier(data, none)!) {
+      const f = data.revenue_by_tier!.find((t) => t.subscription_tier === r.subscription_tier)!;
+      expect(r.sessions).toBe(f.sessions);
+      expect(r.unique_users).toBe(f.unique_users);
+      close(r.arpu, f.arpu, 0.0001);
+    }
+    for (const r of engagementByTier(data, none)!) {
+      const f = data.engagement_by_tier!.find((t) => t.subscription_tier === r.subscription_tier)!;
+      close(Number(r.sessions_per_user), Number(f.sessions_per_user), 0.06);
+    }
+    for (const r of hourlyRows(data, none)!) {
+      expect(r.sessions).toBe(data.hourly_patterns!.find((x) => x.hour === r.hour)!.sessions);
+    }
+    for (const r of weekdayRows(data, none)!) {
+      expect(r.sessions).toBe(data.daily_patterns!.find((x) => x.session_weekday === r.session_weekday)!.sessions);
+    }
+    for (const r of genreRows(data, none)!) {
+      const f = data.genre_performance!.find((g) => g.genre === r.genre)!;
+      expect(r.plays).toBe(f.plays);
+      expect(r.unique_listeners).toBe(f.unique_listeners);
+    }
+  });
+
+  it('cohorts, cancellations, MRR by country', () => {
+    for (const r of cohortRows(data, none)!) {
+      const f = data.cohort_retention!.find((c) => c.signup_quarter === r.signup_quarter)!;
+      expect(r.cohort_size).toBe(f.cohort_size);
+      expect(r.retention_90d).toBe(f.retention_90d);
+    }
+    for (const r of cancellations(data, none)!) {
+      expect(r.churn_count).toBe(data.monthly_churn!.find((m) => m.year_month === r.year_month)!.churn_count);
+    }
+    // The fixed table splits by the country on each user's last subscription event, the cubes by home
+    // country. The total is the same; 9 paying users ($109.91 of MRR) last subscribed from another country.
+    const rows = countryMoney(data, none)!;
+    close(rows.reduce((a, r) => a + r.total_mrr, 0), data.mrr_by_country!.reduce((a, r) => a + r.total_mrr, 0));
+    const moved = rows.reduce((a, r) => a + Math.abs(r.total_mrr - data.mrr_by_country!.find((m) => m.country_code === r.country_code)!.total_mrr), 0);
+    expect(moved).toBeLessThanOrEqual(2 * 109.91 + 0.01);
+  });
+
+  it('fraud rates, devices, hours; LTV and tier mix', () => {
+    for (const r of fraudRates(data, none, 'c')!) {
+      const f = data.fraud_by_country!.find((x) => x.country_code === r.country_code)!;
+      expect(r.fraud).toBe(f.fraud);
+    }
+    for (const r of fraudRates(data, none, 'age')!) expect(r.fraud).toBe(data.fraud_by_age!.find((x) => x.age_group === r.age_group)!.fraud);
+    for (const r of deviceFraud(data, none)!) expect(r.fraud).toBe(data.device_fraud!.find((x) => x.device_type === r.device_type)!.fraud);
+    for (const r of hourlyFraud(data, none)!) expect(r.fraud).toBe(data.hourly_fraud!.find((x) => x.hour === r.hour)!.fraud);
+    for (const r of ltvRows(data, none, 't')!) close(Number(r.avg_ltv), Number(data.ltv_by_tier!.find((x) => x.subscription_tier === r.subscription_tier)!.avg_total_ltv), 0.01);
+    for (const r of tierMix(data, none, 'age')!) close(Number(r.Free), Number(data.tier_by_age!.find((x) => x.age_group === r.age_group)!.Free), 0.01);
+  });
+
+  it('Exclude: users without a fraud flag match the non-fraud headline', () => {
+    const genuine = dataForPopulation(data, 'genuine', 'executive');
+    const k = kpis(genuine, { ...none, population: 'genuine' })!;
+    close(k.mrr, data.non_fraud!.headline_numbers!.latest_total_mrr_usd!);
+    expect(k.users).toBe(data.non_fraud!.headline_numbers!.total_users);
+  });
+});
+
+describe('cube views with filters', () => {
+  const arbSel = fc.record({
+    countries: fc.subarray(COUNTRIES),
+    tiers: fc.subarray(TIERS),
+    population: fc.constantFrom<'all' | 'genuine'>('all', 'genuine'),
+  });
+
+  it('sessions of the selected segments add up to the sessions of each part (property)', () => {
+    fc.assert(fc.property(arbSel, (s) => {
+      const sel: Selection = { ...s, dateRange: null };
+      const whole = total(select(data, 'sessions_month', sel), ['sessions'] as const).sessions;
+      const countries = sel.countries.length ? sel.countries : COUNTRIES;
+      const parts = countries.reduce((a, c) => a + total(select(data, 'sessions_month', { ...sel, countries: [c] }), ['sessions'] as const).sessions, 0);
+      expect(parts).toBe(whole);
+    }), { numRuns: 40 });
+  });
+
+  it('every view returns finite numbers for any selection, and no NaN on an empty one (property)', () => {
+    fc.assert(fc.property(arbSel, (s) => {
+      const sel: Selection = { ...s, dateRange: ['2023-03', '2023-08'] };
+      const k = kpis(data, sel)!;
+      expect(Number.isFinite(k.mrr)).toBe(true);
+      expect(Number.isFinite(k.hours)).toBe(true);
+      for (const r of mrrRows(data, sel)!) expect(Number.isFinite(r.cumulative_mrr)).toBe(true);
+      const sc = scorecardValues(data, sel)!;
+      expect(Number.isNaN(sc.skip) || Number.isFinite(sc.skip)).toBe(true);
+    }), { numRuns: 30 });
+  });
+
+  it('a country filter changes the numbers', () => {
+    const fr = { ...none, countries: ['FR'] };
+    expect(kpis(data, fr)!.mrr).toBeLessThan(kpis(data, none)!.mrr);
+    expect(hourlyRows(data, fr)![3].sessions).toBeLessThan(hourlyRows(data, none)![3].sessions as number);
+  });
+
+  it('a date range limits the months and moves the MRR to the range end', () => {
+    const sel = { ...none, dateRange: ['2023-01', '2023-12'] as const };
+    const rows = mrrRows(data, sel)!;
+    expect(rows[0].year_month).toBe('2023-01');
+    expect(rows[rows.length - 1].year_month).toBe('2023-12');
+    expect(kpis(data, sel)!.mrr).toBe(rows[rows.length - 1].cumulative_mrr);
+  });
+
+  it('charts split by country ignore the country filter, so other markets stay visible', () => {
+    expect(countryMoney(data, { ...none, countries: ['FR'] })!.length).toBe(COUNTRIES.length);
+    expect(fraudRates(data, { ...none, countries: ['FR'] }, 'c')!.length).toBe(COUNTRIES.length);
+  });
+
+  it('a selection with no users gives empty rows, not NaN', () => {
+    const sel = { ...none, countries: ['XX'] };
+    expect(hourlyRows(data, sel)).toEqual([]);
+    expect(kpis(data, sel)!.revenuePerUser).toBeNull();
+    expect(kpis(data, sel)!.skipPct).toBeNull();
+  });
+});
+
+describe('committed cubes', () => {
+  it('hold no user IDs and nothing finer than a month', () => {
+    for (const [name, cube] of Object.entries(data.cubes ?? {})) {
+      if (name === '_meta') continue;
+      const cols = (cube as { cols: string[] }).cols;
+      expect(cols).not.toContain('user_id');
+      expect(cols.some((c) => /date|_ts$|day/.test(c))).toBe(false);
+    }
+  });
+});

@@ -124,6 +124,18 @@ describe('global filters', () => {
     expect(screen.queryByText(/Filters are on/)).not.toBeInTheDocument();
   });
 
+  it('with filter cubes, a country changes the Executive numbers and the notice is not shown', async () => {
+    const real = (await import('./generated/data.json')).default as unknown as typeof FIXTURE;
+    render(<App data={real} />);
+    const mrr = () => screen.getByText('Current MRR').closest('div')!.parentElement!.textContent;
+    const before = mrr();
+    await userEvent.click(screen.getByRole('button', { name: /Country/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'France' }));
+    expect(mrr()).not.toBe(before);
+    expect(screen.queryByText(/Filters are on/)).not.toBeInTheDocument();
+    expect(screen.queryAllByText(/Not filtered by country/)).toHaveLength(0);
+  });
+
   it('removes a single filter from its chip', async () => {
     render(<App data={FIXTURE} />);
     await userEvent.click(screen.getByRole('button', { name: /Country/ }));

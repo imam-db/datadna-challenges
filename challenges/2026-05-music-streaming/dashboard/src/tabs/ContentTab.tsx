@@ -3,6 +3,8 @@ import { TabShell } from '../components/TabShell';
 import { SortableTable } from '../components/SortableTable';
 import { useData, useFilters } from '../store';
 import { applyFilters, type Row } from '../lib/filters';
+import { selectionFrom } from '../lib/cubes';
+import { genreRows } from '../lib/views';
 import { aggregatePlaylists, overindexRows, topN } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
 import { GRID, fmtCompact, tipRows } from '../charts/common';
@@ -25,7 +27,8 @@ function Leaderboard({ title, why, rows, columns }: { title: string; why: string
 export function ContentTab() {
   const data = useData();
   const { state, actions } = useFilters();
-  const genres = [...(data.genre_performance ?? [])].sort((a, b) => n(a.plays) - n(b.plays));
+  const genreV = genreRows(data, selectionFrom(state, data));
+  const genres = [...(genreV ?? data.genre_performance ?? [])].sort((a, b) => n(a.plays) - n(b.plays));
   const algo = data.algo_vs_nonalgo ?? [];
   const cells = applyFilters(overindexRows(data.genre_country_overindex, data.engagement_by_country), state, ['country']);
   const playlists = aggregatePlaylists(data.playlist_performance);
@@ -70,6 +73,8 @@ export function ContentTab() {
           title="Genre performance"
           why="Plays by genre. Genre is not one of the filters."
           raw={data.genre_performance}
+          rows={genres}
+          supports={genreV ? ['country', 'tier'] : undefined}
           height={280}
           build={() => ({
             grid: { ...GRID, top: 8 },

@@ -3,9 +3,11 @@ import { KpiTile } from '../components/KpiTile';
 import { TabShell } from '../components/TabShell';
 import { Inline } from '../components/Inline';
 import { useData, useFilters } from '../store';
-import { applyFilters } from '../lib/filters';
-import { activeDimensions } from '../lib/filters';
+import { activeDimensions, applyFilters } from '../lib/filters';
 import { buildScorecard, type Status } from '../lib/health';
+import { selectionFrom } from '../lib/cubes';
+import { kpis, mrrRows, scorecardValues } from '../lib/views';
+import { monthLabel, rangeLabel } from '../lib/periods';
 import { COLORS } from '../charts/echarts';
 import { GRID, fmtCurrency0, yearTick } from '../charts/common';
 import { formatCurrency } from '../lib/formatters';
@@ -23,16 +25,31 @@ export function ExecutiveTab() {
   const h = data.headline_numbers;
   const f = data.fraud_impact;
   const n = data._narratives;
-  const mrr = applyFilters(data.mrr_decomposition, state, ['dateRange']);
-  const scorecard = buildScorecard(data);
+  // With filter cubes (ADR 0005) every number here follows the filters; without them, the fixed tables.
+  const sel = selectionFrom(state, data);
+  const k = kpis(data, sel);
+  const mrr = mrrRows(data, sel) ?? applyFilters(data.mrr_decomposition, state, ['dateRange']);
+  const scorecard = buildScorecard(data, scorecardValues(data, sel) ?? undefined);
+  const period = rangeLabel(state.dateRange, mrr[0]?.year_month, k?.endMonth);
 
   return (
     <TabShell tab="executive">
-      {activeDimensions(state).length > 0 && (
+      {!k && activeDimensions(state).length > 0 && (
         <p role="status" className="mb-3 rounded-md border border-warn/40 bg-warn/10 px-3 py-1.5 text-xs text-warn">
           Filters are on; the numbers below cover the full dataset.
         </p>
       )}
+      {k ? (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <KpiTile label={state.dateRange ? 'MRR' : 'Current MRR'} value={k.mrr} format="currency0" caption={`per month, ${monthLabel(k.endMonth)}`} />
+          <KpiTile label="Revenue per user" value={k.revenuePerUser ?? undefined} format="currency" caption={`session revenue, ${period}`} />
+          <KpiTile label="Listening hours" value={k.hours} format="integer" caption={period} />
+          <KpiTile label="Skip rate" value={k.skipPct ?? undefined} format="percent100" caption="of sessions" />
+          {/* The fraud numbers count flagged users, also when they are excluded from the other numbers. */}
+          <KpiTile label="Fraud-flagged users" value={k.allUsers ? (k.flaggedUsers / k.allUsers) * 100 : undefined} format="percent100" tone="bad" caption={`${k.flaggedUsers} of ${k.allUsers} users`} />
+          <KpiTile label="MRR from flagged users" value={k.flaggedMrr} format="currency0" tone="bad" caption={k.allMrr ? `${((k.flaggedMrr / k.allMrr) * 100).toFixed(1)}% of MRR, ${monthLabel(k.endMonth)}` : undefined} />
+        </div>
+      ) : (
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <KpiTile label="Current MRR" value={h?.latest_total_mrr_usd} format="currency0" caption="per month, Dec 2024" />
         <KpiTile label="Revenue per user" value={h?.arpu_session_revenue_usd} format="currency" caption="session revenue, 2021–2024" />
@@ -42,6 +59,7 @@ export function ExecutiveTab() {
         <KpiTile label="Fraud-flagged users" value={f?.fraud_rate_pct ?? h?.fraud_pct} format="percent100" tone="bad" caption={f ? `${f.fraud_users} of ${f.total_users} users` : h ? `${h.fraud_flagged_users} of ${h.total_users} users` : undefined} />
         <KpiTile label="MRR from flagged users" value={f?.fraud_current_mrr} format="currency0" tone="bad" caption={f ? `${f.fraud_mrr_pct}% of current MRR` : undefined} />
       </div>
+      )}
 
       <div className="mt-3 grid gap-3 xl:grid-cols-[2fr_1fr]">
         <ChartCard
@@ -49,7 +67,7 @@ export function ExecutiveTab() {
           why="Subscription revenue per month. It rose every month for four years, but half of today's MRR comes from fraud-flagged users."
           raw={data.mrr_decomposition}
           rows={mrr}
-          supports={['dateRange']}
+          supports={k ? ['country', 'tier', 'dateRange'] : ['dateRange']}
           height={330}
           build={() => ({
             grid: { ...GRID, top: 12 },
@@ -63,7 +81,7 @@ export function ExecutiveTab() {
             }],
           })}
         />
-        <Panel title="Health scorecard" why="Five measures, each rated against the thresholds under its name; between the two is Watch. The fraud and retention thresholds come from the challenge brief; the other three were set for this dashboard.">
+        <Panel title="Health scorecard" supports={k ? ['country', 'tier', 'dateRange'] : undefined} why="Five measures, each rated against the thresholds under its name; between the two is Watch. The fraud and retention thresholds come from the challenge brief; the other three were set for this dashboard.">
           <ul className="divide-y divide-line">
             {scorecard.map((s) => (
               <li key={s.key} data-status={s.status} className="flex items-center gap-3 py-[7px]">

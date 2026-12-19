@@ -137,6 +137,21 @@ if (existsSync(join(nonFraudDir, 'headline_numbers.json'))) {
   manifest['non_fraud (datasets)'] = Object.keys(nf).length;
 }
 
+// Filter cubes (ADR 0005): counts and sums by user segment, stored as columns to keep the file small.
+const cubesFile = join(outputs, 'cubes.json');
+if (existsSync(cubesFile)) {
+  const raw = JSON.parse(readFileSync(cubesFile, 'utf8'));
+  const cubes = { _meta: raw._meta };
+  for (const [name, rows] of Object.entries(raw)) {
+    if (name === '_meta' || !Array.isArray(rows) || rows.length === 0) continue;
+    const cols = Object.keys(rows[0]);
+    if (cols.some((c) => USER_ID_COLUMNS.includes(c))) throw new Error(`cube ${name} has a user ID column`);
+    cubes[name] = { cols, rows: rows.map((r) => cols.map((c) => r[c])) };
+  }
+  data.cubes = cubes;
+  manifest['cubes'] = Object.keys(cubes).length - 1;
+}
+
 data._narratives = parseFindings(readFileSync(findingsPath, 'utf8'));
 data._manifest = manifest;
 

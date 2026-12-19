@@ -3,7 +3,9 @@ import { KpiTile } from '../components/KpiTile';
 import { TabShell } from '../components/TabShell';
 import { SortableTable } from '../components/SortableTable';
 import { useData, useFilters } from '../store';
-import { applyFilters, type Row } from '../lib/filters';
+import { applyFilters, type FilterDimension, type Row } from '../lib/filters';
+import { selectionFrom } from '../lib/cubes';
+import { deviceFraud, fraudRates, hourlyFraud } from '../lib/views';
 import { fraudShareInHours, indexAgainst } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
 import { GRID, dimStyle, tipRows } from '../charts/common';
@@ -24,13 +26,18 @@ export function FraudTab() {
   const data = useData();
   const { state, actions } = useFilters();
   const behavior = data.fraud_behavior_comparison ?? [];
-  const hourly = data.hourly_fraud ?? [];
-  const byCountry = [...(data.fraud_by_country ?? [])].sort((a, b) => n(a.fraud_rate) - n(b.fraud_rate));
-  const byTier = applyFilters(data.fraud_by_tier, state, ['tier']);
-  const byAge = (data.fraud_by_age ?? []) as Row[];
-  const devices = [...(data.device_fraud ?? [])].sort((a, b) => n(a.fraud_pct) - n(b.fraud_pct));
+  // Filter cubes (ADR 0005); the fixed tables when the data has none.
+  const sel = selectionFrom(state, data);
+  const hourlyV = hourlyFraud(data, sel);
+  const users: FilterDimension[] | undefined = hourlyV ? ['country', 'tier'] : undefined;
+  const hourly = hourlyV ?? data.hourly_fraud ?? [];
+  const byCountry = [...(fraudRates(data, sel, 'c') ?? data.fraud_by_country ?? [])].sort((a, b) => n(a.fraud_rate) - n(b.fraud_rate));
+  const byTier = fraudRates(data, sel, 't') ?? applyFilters(data.fraud_by_tier, state, ['tier']);
+  const byAge = fraudRates(data, sel, 'age') ?? ((data.fraud_by_age ?? []) as Row[]);
+  const devices = [...(deviceFraud(data, sel) ?? data.device_fraud ?? [])].sort((a, b) => n(a.fraud_pct) - n(b.fraud_pct));
   const impact = data.fraud_impact;
-  const night = fraudShareInHours(hourly, 3, 5);
+  // The rule panel describes the whole dataset, like the rule counts beside it.
+  const night = fraudShareInHours(data.hourly_fraud ?? [], 3, 5);
   const allFlags: Row[] = (data.red_flag_summary ?? []).map((r) => ({ ...r, flag: FLAG_LABEL[String(r.flag)] ?? String(r.flag) }));
   const flags = allFlags.filter((r) => n(r.users_flagged) > 0);
   const emptyFlags = allFlags.filter((r) => n(r.users_flagged) === 0);
@@ -91,7 +98,7 @@ export function FraudTab() {
           why="Share of users flagged in each market; highest in Japan and Sweden. Click a bar to filter the dashboard to that market."
           raw={data.fraud_by_country}
           rows={byCountry}
-          supports={['country']}
+          supports={users ?? ['country']}
           height={270}
           onClick={(p) => {
             const c = byCountry.find((r) => r.country_name === p.name);
@@ -109,6 +116,8 @@ export function FraudTab() {
           title="Device fraud risk"
           why="Share of sessions from flagged accounts, by device. Smart speakers and smart TVs are highest."
           raw={data.device_fraud}
+          rows={devices}
+          supports={users}
           height={270}
           build={() => ({
             grid: { ...GRID, top: 8 },
@@ -125,6 +134,8 @@ export function FraudTab() {
           title="Fraud share of sessions by hour"
           why="Share of each hour's sessions from flagged accounts. Almost every session between midnight and 6 AM is flagged."
           raw={data.hourly_fraud}
+          rows={hourly}
+          supports={users}
           height={120}
           build={() => ({
             grid: { left: 8, right: 8, top: 4, bottom: 40, containLabel: true },
@@ -196,7 +207,7 @@ export function FraudTab() {
           why="Share of users flagged in each tier: about half in every tier."
           raw={data.fraud_by_tier}
           rows={byTier}
-          supports={['tier']}
+          supports={users ?? ['tier']}
           height={200}
           build={() => rateBars(byTier, 'subscription_tier')}
         />
@@ -204,6 +215,8 @@ export function FraudTab() {
           title="Fraud rate by age group"
           why="Share of users flagged in each age group: between 43% and 53%."
           raw={data.fraud_by_age}
+          rows={byAge}
+          supports={users}
           height={200}
           build={() => rateBars(byAge, 'age_group')}
         />

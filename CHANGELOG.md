@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | filters | May 2026 dashboard: country, tier and month filters now change the numbers: 27 of 38 cards and tiles follow country and tier (13 followed any filter before), and those with months also the date range; computed from aggregate cubes by user segment | [ADR 0005](docs/adr/0005-filters-select-users-and-read-cubes.md), [Spec](docs/specs/2026-05-filters.md) |
 | 2026-12-19 | dashboard polish | May 2026 dashboard: readable on phones, empty fraud rules moved out of the table, scorecard thresholds on screen, links to the gallery entry, findings and source; entry image retaken | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
 | 2026-12-19 | royalty leakage | May 2026 dashboard: Fraud tab card showing how many plays of each top track come from fraud-flagged accounts; entry image retaken with the fraud switch | [Spec](docs/specs/2026-05-non-fraud-view.md) |
 | 2026-12-19 | findings without flagged users | May 2026 findings add what holds and what changes without fraud-flagged users; early heavy listening still predicts cancelling; top-track plays are 98.8% flagged | [Spec](docs/specs/2026-05-non-fraud-view.md) |
@@ -17,6 +18,23 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-19: filters
+
+### Added
+- [ADR 0005](docs/adr/0005-filters-select-users-and-read-cubes.md) and [spec](docs/specs/2026-05-filters.md): filters select users (home country, current tier, fraud flag) and months of activity; cards read additive aggregates ("cubes") and compute rates from the sums.
+- `analysis/scripts/06_filter_cubes.py`: writes `analysis/outputs/cubes.json`, counts and sums by user segment and by month, hour, weekday, genre, device, age group or signup quarter. No user IDs. It checks its totals against the other outputs (sessions, revenue, users, MRR, churn events, listeners per tier) and stops if they differ.
+- `build-data.mjs` copies the cubes into `data.json` as columns (520 KB, 79 KB gzipped) and refuses a cube with a user ID column.
+- `src/lib/cubes.ts` (select and sum cells) and `src/lib/views.ts` (card rows from the cubes, in the shapes the cards already used); 13 tests in `views.test.ts`: with no filter every view matches the fixed tables, two property tests for sums and empty selections, and the committed cubes hold no user IDs.
+
+### Changed
+- Cards that now follow country and tier (and the date range where they show months): all six Executive KPIs, the MRR chart and the health scorecard; MRR decomposition, revenue by tier, MRR by country, cohort retention, cancellations; sessions by hour and weekday, monthly trend, skip rate by genre, engagement by tier; genre performance; tier mix by country and age group, lifetime value; fraud share by country, tier, age, device and hour. Cards built on per-track, per-user or rule data (top artists and tracks, playlists, pre-churn listening, conversion, tier migration, fraud rules and leakage) keep their "Not filtered by" note.
+- Charts split by a filter dimension (MRR by country, revenue by tier, fraud by country) ignore that one filter and highlight the selection, so the other bars stay visible.
+- MRR by country is now by home country: 9 paying users ($109.91 of MRR) last subscribed from another country, so a few markets move by up to $40. Revenue share and paid share are by home country too.
+- The MRR line is MRR at each month end (the sum of subscriptions), so with a date range the Executive KPI shows MRR at the end of the range. Over all users it ends at $8,138.50, as the KPI always did.
+- The "Filters are on; the numbers below cover the full dataset" notice on the Executive tab only shows when the data has no cubes.
+- The night-time rule panel on the Fraud tab keeps the whole-dataset share, like the rule counts beside it; free-to-paid conversion now says which filters it ignores.
+- The dashboard bundle grows from 1.9 MB to 2.4 MB (585 KB gzipped).
 
 ## 2026-12-19: dashboard polish
 

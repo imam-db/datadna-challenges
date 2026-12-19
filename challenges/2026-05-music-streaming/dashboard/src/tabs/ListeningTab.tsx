@@ -2,7 +2,9 @@ import { ChartCard, Panel } from '../components/ChartCard';
 import { TabShell } from '../components/TabShell';
 import { SortableTable } from '../components/SortableTable';
 import { useData, useFilters } from '../store';
-import { applyFilters, type Row } from '../lib/filters';
+import { applyFilters, type FilterDimension, type Row } from '../lib/filters';
+import { selectionFrom } from '../lib/cubes';
+import { engagementByTier, genreRows, hourlyRows, monthlyTrendRows, weekdayRows } from '../lib/views';
 import { indexAgainst } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
 import { GRID, fmtCompact, tipRows, yearTick } from '../charts/common';
@@ -13,11 +15,15 @@ const n = (v: unknown) => (typeof v === 'number' ? v : 0);
 export function ListeningTab() {
   const data = useData();
   const { state } = useFilters();
-  const hourly = (data.hourly_patterns ?? []) as Row[];
-  const daily = (data.daily_patterns ?? []) as Row[];
-  const trends = applyFilters(data.monthly_trends, state, ['dateRange']);
-  const genres = [...(data.skip_by_genre ?? [])].sort((a, b) => n(a.skip_rate) - n(b.skip_rate));
-  const tiers = applyFilters(data.engagement_by_tier, state, ['tier']);
+  // Filter cubes (ADR 0005); the fixed tables when the data has none.
+  const sel = selectionFrom(state, data);
+  const hourlyV = hourlyRows(data, sel);
+  const users: FilterDimension[] | undefined = hourlyV ? ['country', 'tier'] : undefined;
+  const hourly = hourlyV ?? ((data.hourly_patterns ?? []) as Row[]);
+  const daily = weekdayRows(data, sel) ?? ((data.daily_patterns ?? []) as Row[]);
+  const trends = monthlyTrendRows(data, sel) ?? applyFilters(data.monthly_trends, state, ['dateRange']);
+  const genres = [...(genreRows(data, sel) ?? data.skip_by_genre ?? [])].sort((a, b) => n(a.skip_rate) - n(b.skip_rate));
+  const tiers = engagementByTier(data, sel) ?? applyFilters(data.engagement_by_tier, state, ['tier']);
   const pre = data.pre_churn_behavior;
 
   const sessionBar = (rows: Row[], key: string, highlight?: (r: Row) => boolean) => ({
@@ -53,6 +59,8 @@ export function ListeningTab() {
           title="Sessions by hour of day"
           why="Share of sessions by starting hour; the line is skip rate. The highlighted 3–6 AM block comes almost entirely from fraud-flagged accounts."
           raw={data.hourly_patterns}
+          rows={hourly}
+          supports={users}
           height={260}
           build={() => sessionBar(hourly, 'hour', (r) => n(r.hour) >= 3 && n(r.hour) <= 5)}
         />
@@ -60,6 +68,8 @@ export function ListeningTab() {
           title="Sessions by day of week"
           why="Share of sessions by weekday; the line is skip rate. Friday to Sunday each have about half again the sessions of a weekday."
           raw={data.daily_patterns}
+          rows={daily}
+          supports={users}
           height={260}
           build={() => sessionBar(daily, 'session_weekday')}
         />
@@ -72,7 +82,7 @@ export function ListeningTab() {
           why="Sessions per month and average session length. Sessions grow with the user base; session length shows whether people listen for longer."
           raw={data.monthly_trends}
           rows={trends}
-          supports={['dateRange']}
+          supports={hourlyV ? ['country', 'tier', 'dateRange'] : ['dateRange']}
           height={260}
           build={() => ({
             grid: { ...GRID, top: 32 },
@@ -93,6 +103,8 @@ export function ListeningTab() {
           title="Skip rate by genre"
           why="Share of plays skipped, by genre."
           raw={data.skip_by_genre}
+          rows={genres}
+          supports={users}
           height={260}
           build={() => ({
             grid: { ...GRID, top: 8 },
@@ -136,7 +148,7 @@ export function ListeningTab() {
           }}
           note="Users who did not cancel = 100."
         />
-        <Panel title="Engagement by tier" supports={['tier']} why="Paid listeners have about twice the sessions of Free listeners and skip half as often.">
+        <Panel title="Engagement by tier" supports={users ?? ['tier']} why="Listening by the tier each session was played on. Paid listeners have about twice the sessions of Free listeners and skip half as often.">
           {tiers.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted">{data.engagement_by_tier ? 'No data for current filter selection' : 'Data not available'}</p>
           ) : (

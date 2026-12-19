@@ -69,12 +69,15 @@ export interface ScorecardEntry {
   thresholds: string;
 }
 
-export function buildScorecard(data: DashboardData): ScorecardEntry[] {
-  const growth = mrrGrowthYoY(data.mrr_decomposition);
-  const retention = meanRetention90(data.cohort_retention);
-  const skip = data.headline_numbers?.skip_rate_pct ?? NaN;
-  const discovery = data.headline_numbers?.new_artist_discovery_rate_pct ?? NaN;
-  const fraud = data.headline_numbers?.fraud_pct ?? data.fraud_impact?.fraud_rate_pct ?? NaN;
+export interface ScorecardValues { growth: number; retention: number; skip: number; discovery: number; fraud: number }
+
+/** The five entries; `values` (from the filter cubes) replaces the whole-dataset numbers when given. */
+export function buildScorecard(data: DashboardData, values?: ScorecardValues): ScorecardEntry[] {
+  const growth = values?.growth ?? mrrGrowthYoY(data.mrr_decomposition);
+  const retention = values?.retention ?? meanRetention90(data.cohort_retention);
+  const skip = values?.skip ?? data.headline_numbers?.skip_rate_pct ?? NaN;
+  const discovery = values?.discovery ?? data.headline_numbers?.new_artist_discovery_rate_pct ?? NaN;
+  const fraud = values?.fraud ?? data.headline_numbers?.fraud_pct ?? data.fraud_impact?.fraud_rate_pct ?? NaN;
   const fmt = (v: number) => (finite(v) ? `${v.toFixed(1)}%` : '—');
   return [
     { key: 'growth', label: 'Revenue growth', status: classifyGrowth(growth), value: fmt(growth), detail: 'MRR, last 12 months', thresholds: 'Healthy ≥ 20%, at risk < 0%' },
