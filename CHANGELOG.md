@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | dashboard numbers | May 2026 dashboard: conflicting numbers fixed, unreached cohort windows blank, clipped axis labels, filter notes on tables, duplicate cohort chart removed | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
 | 2026-12-19 | live dashboard | May 2026 dashboard live at `/2026-05-music-streaming/dashboard/`, built into the gallery site from committed aggregate data; the entry page links to it | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md), [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | Workers Builds | Workers Builds connected: every push to `main` builds and deploys, other branches get previews | [ADR 0001](docs/adr/0001-static-site-on-workers.md) |
 | 2026-12-19 | go live | Live at `datadna.vvizh.com`: custom domain in `wrangler.jsonc`, first deploy with wrangler. History rewritten to drop co-author trailers | [ADR 0001](docs/adr/0001-static-site-on-workers.md) |
@@ -11,6 +12,21 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-19: dashboard numbers
+
+### Fixed
+- Findings and tab headlines no longer contradict the cards: 97.5% (not "95–99%") of sessions from 3:00 to 5:59 AM are fraud-flagged; Premium churn is 64% (not 67%) of the $2,433 lost; MRR is "about $8,140" in the headline, and the MRR chart explains the $5 gap between the running total ($8,143.50) and current subscriptions ($8,138.50).
+- "Family … higher price point per head" corrected: Family costs more per account ($14.99 vs $9.99) and less per listener.
+- "ARPU" renamed: the overall figure is session revenue per user (2021–2024); the per-tier figure is revenue per listener in that tier. Tables say that listeners who changed tier count in each tier (which is why tiers add up to more than 961 users).
+- The 3–6 AM rule now states its recall (31 of 482 fraud-flagged users), not only its 100% precision.
+- Cohort retention: windows a cohort has not reached are blank instead of 0 (2023Q1 at 730 days).
+- Horizontal bar charts no longer cut off the last axis label.
+- Tables and number panels that ignore an active filter now say "Not filtered by …", like the charts.
+- Track titles get their apostrophes back ("I'd Rather Go Blind").
+
+### Changed
+- "Cumulative MRR" renamed to MRR; the duplicate cohort chart on User Segments removed (it stays on Revenue).
 
 ## 2026-12-19: live dashboard
 

@@ -100,7 +100,7 @@ describe('Executive tab', () => {
     const { mrr_decomposition: _omit, ...rest } = FIXTURE;
     void _omit;
     render(<App data={rest} />);
-    const card = screen.getByRole('region', { name: 'Cumulative MRR' });
+    const card = screen.getByRole('region', { name: 'Monthly recurring revenue' });
     expect(within(card).getByText('Data not available')).toBeInTheDocument();
   });
 });
@@ -151,7 +151,17 @@ describe('global filters', () => {
     render(<App data={FIXTURE} />);
     await userEvent.click(screen.getByRole('button', { name: /Country/ }));
     await userEvent.click(screen.getByRole('checkbox', { name: 'France' }));
-    const card = screen.getByRole('region', { name: 'Cumulative MRR' });
+    const card = screen.getByRole('region', { name: 'Monthly recurring revenue' });
     expect(within(card).getByText(/Not filtered by country/)).toBeInTheDocument();
+  });
+
+  it('flags data tables that ignore an active filter', async () => {
+    window.location.hash = '#listening';
+    render(<App data={FIXTURE} />);
+    await userEvent.click(screen.getByRole('button', { name: /Country/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'France' }));
+    const table = screen.getByRole('region', { name: 'Engagement by tier' });
+    expect(within(table).getByText(/Not filtered by country/)).toBeInTheDocument();
+    window.location.hash = '';
   });
 });

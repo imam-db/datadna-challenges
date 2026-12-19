@@ -23,7 +23,7 @@ export function RevenueTab() {
         <ChartCard
           className="xl:col-span-2"
           title="MRR decomposition"
-          why="Shows where monthly recurring revenue comes from and leaks: new subscribers and upgrades add, downgrades and cancellations subtract. The line is the running total."
+          why="Shows where monthly recurring revenue comes from and leaks: new subscribers and upgrades add, downgrades and cancellations subtract. The line is MRR, the running total of those changes. It ends at $8,143.50, $5 above the $8,138.50 that current subscriptions add up to: a small gap in the source data."
           raw={data.mrr_decomposition}
           rows={mrr}
           supports={['dateRange']}
@@ -42,7 +42,7 @@ export function RevenueTab() {
               { name: 'Expansion', type: 'bar', stack: 'delta', data: mrr.map((r) => r.expansion), itemStyle: { color: COLORS.blue } },
               { name: 'Contraction', type: 'bar', stack: 'delta', data: mrr.map((r) => r.contraction), itemStyle: { color: COLORS.warn } },
               { name: 'Churned', type: 'bar', stack: 'delta', data: mrr.map((r) => r.churned), itemStyle: { color: COLORS.bad } },
-              { name: 'Cumulative MRR', type: 'line', yAxisIndex: 1, showSymbol: false, data: mrr.map((r) => r.cumulative_mrr), lineStyle: { color: COLORS.body, width: 2 }, itemStyle: { color: COLORS.body } },
+              { name: 'MRR', type: 'line', yAxisIndex: 1, showSymbol: false, data: mrr.map((r) => r.cumulative_mrr), lineStyle: { color: COLORS.body, width: 2 }, itemStyle: { color: COLORS.body } },
             ],
           })}
         />
@@ -61,7 +61,7 @@ export function RevenueTab() {
                 return tipRows(p.name, [
                   ['Session share', formatPercent(r.session_share_pct, { inputRange: '0-100' })],
                   ['Revenue share', formatPercent(r.revenue_share_pct, { inputRange: '0-100' })],
-                  ['ARPU', formatCurrency(r.arpu)],
+                  ['Revenue / listener', formatCurrency(r.arpu)],
                 ]);
               },
             },
@@ -75,7 +75,7 @@ export function RevenueTab() {
           })}
           note={
             <table className="w-full text-[11px]">
-              <thead><tr className="text-left text-muted"><th className="font-normal">Tier</th><th className="text-right font-normal">Session share</th><th className="text-right font-normal">Revenue share</th><th className="text-right font-normal">ARPU</th></tr></thead>
+              <thead><tr className="text-left text-muted"><th className="font-normal">Tier</th><th className="text-right font-normal">Session share</th><th className="text-right font-normal">Revenue share</th><th className="text-right font-normal">Revenue / listener</th></tr></thead>
               <tbody>
                 {tiers.map((t) => (
                   <tr key={t.subscription_tier}><td>{t.subscription_tier}</td><td className="text-right">{formatPercent(t.session_share_pct, { inputRange: '0-100' })}</td><td className="text-right">{formatPercent(t.revenue_share_pct, { inputRange: '0-100' })}</td><td className="text-right">{formatCurrency(t.arpu)}</td></tr>
@@ -125,9 +125,9 @@ export function RevenueTab() {
           why="Share of each signup cohort still subscribed after 30 days to two years. Blank cells are windows the cohort is too young to have reached."
           raw={data.cohort_retention}
           height={290}
-          build={() => retentionHeatmap(data.cohort_retention!)}
+          build={() => retentionHeatmap(data.cohort_retention!, data.headline_numbers?.data_end)}
         />
-        <Panel title="Monthly churn leaderboard" why="The last 12 months ranked by cancellations, with the revenue each cancellation took with it. Click a column header to re-sort.">
+        <Panel title="Monthly churn leaderboard" supports={['dateRange']} why="The last 12 months ranked by cancellations, with the revenue each cancellation took with it. Click a column header to re-sort.">
           {churn.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted">{data.monthly_churn ? 'No data for current filter selection' : 'Data not available'}</p>
           ) : (

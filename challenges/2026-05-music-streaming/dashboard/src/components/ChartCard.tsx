@@ -50,6 +50,18 @@ interface Props {
   className?: string;
 }
 
+/** Warns that active filters do not apply to this card. */
+function FilterNote({ supports }: { supports: FilterDimension[] }) {
+  const { state } = useFilters();
+  const unsupported = activeDimensions(state).filter((d) => !supports.includes(d));
+  if (unsupported.length === 0) return null;
+  return (
+    <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-warn">
+      Not filtered by {unsupported.map((d) => DIM_LABEL[d]).join(', ')}
+    </p>
+  );
+}
+
 function Placeholder({ children, height }: { children: ReactNode; height: number }) {
   return (
     <div className="flex items-center justify-center text-center text-sm text-muted" style={{ minHeight: height }}>
@@ -60,9 +72,6 @@ function Placeholder({ children, height }: { children: ReactNode; height: number
 
 /** Chart frame: title, why-this-matters tooltip, filter-awareness note, and empty / missing / error states. */
 export function ChartCard({ title, why, raw, rows, supports = [], height = 260, build, onClick, note, className = '' }: Props) {
-  const { state } = useFilters();
-  const unsupported = activeDimensions(state).filter((d) => !supports.includes(d));
-
   let body: ReactNode;
   const missing = raw === undefined || raw === null || (Array.isArray(raw) && raw.length === 0 && rows === undefined);
   if (missing) {
@@ -87,11 +96,7 @@ export function ChartCard({ title, why, raw, rows, supports = [], height = 260, 
       <header className="mb-2 flex items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-medium text-body">{title}</h3>
-          {unsupported.length > 0 && !missing && (
-            <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-warn">
-              Not filtered by {unsupported.map((d) => DIM_LABEL[d]).join(', ')}
-            </p>
-          )}
+          {!missing && <FilterNote supports={supports} />}
         </div>
         <WhyThisMatters text={why} />
       </header>
@@ -101,12 +106,19 @@ export function ChartCard({ title, why, raw, rows, supports = [], height = 260, 
   );
 }
 
-/** Same frame for non-chart content (tables, panels). */
-export function Panel({ title, why, children, className = '' }: { title: string; why?: string; children: ReactNode; className?: string }) {
+/**
+ * Same frame for non-chart content (tables, panels).
+ * `supports`: filter dimensions the content responds to; when set, other active filters show a "Not filtered" note.
+ * Leave it out for text that does not depend on the data selection.
+ */
+export function Panel({ title, why, children, className = '', supports }: { title: string; why?: string; children: ReactNode; className?: string; supports?: FilterDimension[] }) {
   return (
     <section className={`rounded-xl border border-line bg-surface p-4 ${className}`} aria-label={title}>
       <header className="mb-3 flex items-start justify-between gap-3">
-        <h3 className="text-sm font-medium text-body">{title}</h3>
+        <div>
+          <h3 className="text-sm font-medium text-body">{title}</h3>
+          {supports && <FilterNote supports={supports} />}
+        </div>
         {why && <WhyThisMatters text={why} />}
       </header>
       {children}

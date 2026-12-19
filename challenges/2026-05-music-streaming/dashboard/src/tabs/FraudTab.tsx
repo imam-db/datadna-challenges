@@ -7,11 +7,12 @@ import { applyFilters, type Row } from '../lib/filters';
 import { fraudShareInHours, indexAgainst } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
 import { GRID, dimStyle, tipRows } from '../charts/common';
+import { formatPercent } from '../lib/formatters';
 
 const n = (v: unknown) => (typeof v === 'number' ? v : 0);
 
 const FLAG_LABEL: Record<string, string> = {
-  red_flag_night_heavy: 'More than half of sessions at 3-5 AM',
+  red_flag_night_heavy: 'More than half of sessions between 3:00 and 5:59 AM',
   red_flag_high_vol_low_skip: 'High volume with a very low skip rate',
   red_flag_single_country_high_vol: 'High volume from a single country',
 };
@@ -150,24 +151,25 @@ export function FraudTab() {
           height={200}
           build={() => rateBars(byAge, 'age_group')}
         />
-        <Panel title="Revenue at risk" why="Fraud-flagged users still pay real subscription dollars and generate most session revenue. Removing them cleans up the numbers but halves MRR.">
+        <Panel title="Revenue at risk" supports={[]} why="Fraud-flagged users still pay real subscription dollars and generate most session revenue. Removing them cleans up the numbers but halves MRR.">
           <div className="grid grid-cols-1 gap-2">
             <KpiTile label="Session revenue share" value={impact?.fraud_session_revenue_pct} format="percent100" tone="bad" />
             <KpiTile label="MRR share" value={impact?.fraud_mrr_pct} format="percent100" tone="bad" />
             <KpiTile label="MRR at risk" value={impact?.fraud_current_mrr} format="currency" tone="bad" />
           </div>
         </Panel>
-        <Panel title="3-5 AM heuristic" why="A simple rule, flagging users with over half their sessions between 3 and 5 AM, tests whether the fraud label matches visible bot behaviour.">
+        <Panel title="3–6 AM heuristic" supports={[]} why="A simple rule, flagging users with over half their sessions between 3:00 and 5:59 AM, tests whether the fraud label matches visible bot behaviour.">
           {Number.isFinite(night.pct) ? (
             <div className="space-y-3 text-sm text-muted">
               <p>
                 <span className="font-heading text-3xl text-bad">{night.pct.toFixed(1)}%</span>
-                <br />of sessions between 3 and 5 AM come from fraud-flagged users ({night.fraud.toLocaleString('en-US')} of {night.total.toLocaleString('en-US')}).
+                <br />of sessions starting between 3:00 and 5:59 AM come from fraud-flagged users ({night.fraud.toLocaleString('en-US')} of {night.total.toLocaleString('en-US')}).
               </p>
               {nightRule && (
                 <p>
                   The rule catches <strong className="text-body">{String(nightRule.users_flagged)} users</strong>, of which <strong className="text-body">{String(nightRule.fraud_among_flagged)}</strong> are labelled fraud
-                  {nightRule.precision_pct != null && <> ({String(nightRule.precision_pct)}% precision)</>}.
+                  {nightRule.precision_pct != null && <> ({String(nightRule.precision_pct)}% precision)</>}
+                  {impact?.fraud_users ? <>, but that is only {String(nightRule.fraud_among_flagged)} of {String(impact.fraud_users)} fraud-flagged users ({formatPercent(Number(nightRule.fraud_among_flagged) / impact.fraud_users, { precision: 0 })} recall)</> : null}.
                 </p>
               )}
             </div>
@@ -178,7 +180,7 @@ export function FraudTab() {
       </div>
 
       <div className="mt-3 grid gap-3 xl:grid-cols-2">
-        <Panel title="Red-flag rules (aggregate)" why="How many users each rule flags and how many of those are labelled fraud. Per-user rows are not shown; only these aggregates.">
+        <Panel title="Red-flag rules (aggregate)" supports={[]} why="How many users each rule flags and how many of those are labelled fraud. Per-user rows are not shown; only these aggregates.">
           {flags.length ? (
             <SortableTable
               caption="Red-flag rules"

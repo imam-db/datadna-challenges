@@ -51,7 +51,7 @@ export function ListeningTab() {
         <ChartCard
           className="xl:col-span-2"
           title="Sessions by hour of day"
-          why="The 3-5 AM spike (highlighted) is not human listening: it is almost entirely fraud-flagged accounts. Skip rate is the line."
+          why="The 3–6 AM spike (highlighted) is not human listening: it is almost entirely fraud-flagged accounts. Skip rate is the line."
           raw={data.hourly_patterns}
           height={260}
           build={() => sessionBar(hourly, 'hour', (r) => n(r.hour) >= 3 && n(r.hour) <= 5)}
@@ -136,7 +136,7 @@ export function ListeningTab() {
           }}
           note="Index: users who did not churn = 100."
         />
-        <Panel title="Engagement by tier" why="Premium and Family listeners are far more active than Free ones, and skip less: the paid tiers are where listening habits are formed.">
+        <Panel title="Engagement by tier" supports={['tier']} why="Premium and Family listeners are far more active than Free ones, and skip less: the paid tiers are where listening habits are formed.">
           {tiers.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted">{data.engagement_by_tier ? 'No data for current filter selection' : 'Data not available'}</p>
           ) : (
@@ -144,7 +144,7 @@ export function ListeningTab() {
               caption="Engagement by subscription tier"
               columns={[
                 { key: 'subscription_tier', label: 'Tier' },
-                { key: 'unique_users', label: 'Users', align: 'right' },
+                { key: 'unique_users', label: 'Listeners', align: 'right' },
                 { key: 'sessions_per_user', label: 'Sessions / user', align: 'right' },
                 { key: 'hours_per_user', label: 'Hours / user', format: 'decimal', align: 'right' },
                 { key: 'avg_duration', label: 'Avg duration (s)', format: 'decimal', align: 'right' },
@@ -155,7 +155,7 @@ export function ListeningTab() {
               defaultSort={{ key: 'sessions_per_user', dir: 'desc' }}
             />
           )}
-          <p className="mt-2 text-[11px] text-muted">Responds to the tier filter.</p>
+          <p className="mt-2 text-[11px] text-muted">Listeners who changed tier are counted in each tier they listened in, so the tiers add up to more than the {data.headline_numbers?.total_users ?? ''} users.</p>
         </Panel>
       </div>
     </TabShell>

@@ -12,7 +12,7 @@ const n = (v: unknown) => (typeof v === 'number' ? v : 0);
 
 function Leaderboard({ title, why, rows, columns }: { title: string; why: string; rows: Row[] | undefined; columns: Parameters<typeof SortableTable>[0]['columns'] }) {
   return (
-    <Panel title={title} why={why}>
+    <Panel title={title} why={why} supports={[]}>
       {!rows || rows.length === 0 ? (
         <p className="py-10 text-center text-sm text-muted">Data not available</p>
       ) : (

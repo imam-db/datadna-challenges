@@ -1,7 +1,8 @@
 import { COLORS } from './echarts';
 import { formatCurrency, formatCompactNumber, formatPercent } from '../lib/formatters';
 
-export const GRID = { left: 8, right: 12, top: 28, bottom: 8, containLabel: true };
+// right: room for the last value-axis label of horizontal bar charts, which ECharts centres on the edge.
+export const GRID = { left: 8, right: 28, top: 28, bottom: 8, containLabel: true };
 
 export const fmtCurrency0 = (v: number) => formatCurrency(v, { precision: 0 });
 export const fmtCompact = (v: number) => formatCompactNumber(v);

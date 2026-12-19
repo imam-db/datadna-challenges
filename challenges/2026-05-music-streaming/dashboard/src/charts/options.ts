@@ -5,12 +5,23 @@ import type { CohortRow } from '../lib/types';
 const WINDOWS = ['30d', '90d', '180d', '365d', '730d'] as const;
 
 /** Signup-quarter x retention-window heatmap. Windows a cohort is too young for stay blank (the triangle). */
-export function retentionHeatmap(rows: CohortRow[]): EChartsCoreOption {
+/**
+ * Whether every signup in a quarter ('2023Q1') has had `days` days before the data ends ('2024-12-31').
+ * The source writes 0 for windows a cohort has not reached yet; those must stay blank, not read as 0% retention.
+ */
+export function windowReached(quarter: string, days: number, dataEnd: string | undefined): boolean {
+  const m = /^(\d{4})Q([1-4])$/.exec(quarter);
+  if (!m || !dataEnd) return true;
+  const quarterEnd = Date.UTC(Number(m[1]), Number(m[2]) * 3, 0); // day 0 of the next month = last day of the quarter
+  return quarterEnd + days * 86_400_000 <= Date.parse(`${dataEnd}T00:00:00Z`);
+}
+
+export function retentionHeatmap(rows: CohortRow[], dataEnd?: string): EChartsCoreOption {
   const cells: [number, number, number][] = [];
   rows.forEach((r, y) => {
     WINDOWS.forEach((w, x) => {
       const v = r[`retention_${w}` as keyof CohortRow];
-      if (typeof v === 'number') cells.push([x, y, v]);
+      if (typeof v === 'number' && windowReached(r.signup_quarter, parseInt(w, 10), dataEnd)) cells.push([x, y, v]);
     });
   });
   return {

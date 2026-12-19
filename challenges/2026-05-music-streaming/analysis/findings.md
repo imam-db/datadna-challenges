@@ -15,7 +15,7 @@
 | Current MRR | **$8,139 / month** |
 | Total Session Revenue (4yr) | **$852** |
 | Total Listening Hours | **5,747 hours** |
-| ARPU (session rev, per user) | **$0.89** |
+| Session revenue per user, 2021–2024 | **$0.89** |
 | Overall Skip Rate | **12.9%** |
 | Signup → Churn rate (mature cohorts) | **~50-60%** |
 | **Fraud-flagged users** | **482 (50.2%)** |
@@ -23,8 +23,8 @@
 
 ### Top 3 Findings
 
-1. **Half the platform is bots.** 50.2% of users are flagged fraud, driving 67.7% of session revenue and 49.5% of current MRR. Fraud signature is unmistakable: 95–99% of sessions between 3–5 AM are from fraud-flagged users.
-2. **Premium tier is the economic engine.** 43% of sessions, 42% of session revenue, highest ARPU ($0.55), and Premium churn accounts for $1,548 lost MRR (67% of total churn $). Family underperforms relative to Premium despite higher price point per head.
+1. **Half the platform is bots.** 50.2% of users are flagged fraud, driving 67.7% of session revenue and 49.5% of current MRR. Fraud signature is unmistakable: 97.5% of sessions starting between 3:00 and 5:59 AM are from fraud-flagged users.
+2. **Premium tier is the economic engine.** 43% of sessions, 42% of session revenue, highest revenue per listener ($0.55), and Premium churn accounts for $1,548 lost MRR (64% of the $2,433 lost to churn). Family costs more per account ($14.99 vs $9.99) yet brings fewer sessions and less session revenue than Premium.
 3. **Pre-churn behaviour is detectable.** Churning users show **-20% duration** (77s vs 96s) and **+20% skip rate** (15.1% vs 12.6%) in the 90 days before cancellation. This is an actionable leading indicator.
 
 ### Top 3 Recommendations
@@ -39,20 +39,20 @@
 
 ### MRR Trajectory
 
-- **Cumulative MRR grew $45 → $8,144** over 48 months, positive net every month.
+- **MRR grew from $45 to about $8,140** over 48 months, with positive net change every month.
 - **Expansion dominant**: $13,809 expansion vs -$5,665 contraction (2.4x expansion-to-contraction ratio).
 - **December spikes recurring**: every Dec shows an outsized expansion month (Dec 2022: $205, Dec 2023: $355, **Dec 2024: $1,264**). Likely year-end campaign or auto-renewal reconciliation.
 - **Reconciliation is the single largest trigger context** for both upgrades (440) and downgrades (215) — suggests large share of tier movements are system-driven, not user-initiated.
 
 ### Revenue Mix (Session-Level, 4-year)
 
-| Tier | Sessions | Revenue | Share | ARPU | Skip Rate |
+| Tier | Sessions | Revenue | Share | Revenue / listener | Skip Rate |
 |---|---|---|---|---|---|
 | Premium | 96,613 | $360.71 | **42.3%** | $0.55 | 10.6% |
 | Free (ad) | 65,443 | $257.46 | 30.2% | $0.30 | 20.0% |
 | Family | 62,022 | $233.96 | 27.5% | $0.51 | 9.2% |
 
-**Insight:** Free tier punches above its weight on revenue per session. Premium and Family are close on ARPU despite Family being cheaper per account — because each Family account includes multiple listeners.
+**Insight:** Free tier punches above its weight on revenue per session. Premium and Family are close on revenue per listener although Family costs more per account ($14.99 vs $9.99): each Family account includes several listeners, so it is cheaper per head. Users who changed tier are counted in each tier they listened in.
 
 ### Geographic Revenue
 
@@ -250,7 +250,7 @@ Older tracks win cumulative plays (4-year effect), but skip rate is declining wi
 
 ### Heuristic Validation
 
-A simple heuristic — "user has >50% of sessions in 3-5 AM window" — catches **31 users, all 31 labeled fraud**. 100% precision on this narrow slice, suggesting the fraud flag is consistent with obvious bot behaviour and reusable for rule-based detection.
+A simple heuristic — "user has >50% of sessions in 3-5 AM window" — catches **31 users, all 31 labeled fraud**. 100% precision on this narrow slice, but only 31 of 482 fraud-flagged users (6% recall), suggesting the fraud flag is consistent with obvious bot behaviour and reusable for rule-based detection.
 
 ### Data Quality ✅
 

@@ -6,7 +6,6 @@ import { applyFilters, type Row } from '../lib/filters';
 import { TIERS, migrationSankey, visibleTiers } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
 import { GRID, fmtCurrency0, tipRows } from '../charts/common';
-import { retentionHeatmap } from '../charts/options';
 import { formatCurrency, formatPercent } from '../lib/formatters';
 
 const n = (v: unknown) => (typeof v === 'number' ? v : 0);
@@ -47,13 +46,6 @@ export function SegmentsTab() {
   return (
     <TabShell tab="segments">
       <div className="grid gap-3 xl:grid-cols-3">
-        <ChartCard
-          title="Cohort retention"
-          why="Share of each signup cohort still subscribed after 30 days to two years. Blank cells are windows the cohort is too young to have reached."
-          raw={data.cohort_retention}
-          height={300}
-          build={() => retentionHeatmap(data.cohort_retention!)}
-        />
         <ChartCard
           title="Tier mix by country"
           why="How each market splits across Free, Premium and Family. Markets with a large Free share have the most room for upgrades."

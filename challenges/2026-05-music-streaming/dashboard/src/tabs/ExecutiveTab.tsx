@@ -35,7 +35,7 @@ export function ExecutiveTab() {
       )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <KpiTile label="Current MRR" value={h?.latest_total_mrr_usd} format="currency" caption="per month, Dec 2024" />
-        <KpiTile label="ARPU" value={h?.arpu_session_revenue_usd} format="currency" caption="session revenue per user" />
+        <KpiTile label="Revenue per user" value={h?.arpu_session_revenue_usd} format="currency" caption="session revenue, 2021–2024" />
         <KpiTile label="Listening hours" value={h?.total_listening_hours} format="raw" caption="across four years" />
         <KpiTile label="Skip rate" value={h?.skip_rate_pct} format="percent100" caption="of all sessions" />
         <KpiTile label="Fraud-flagged users" value={h?.fraud_pct} format="percent100" tone="bad" caption={h ? `${h.fraud_flagged_users} of ${h.total_users} users` : undefined} />
@@ -44,7 +44,7 @@ export function ExecutiveTab() {
 
       <div className="mt-3 grid gap-3 xl:grid-cols-[2fr_1fr]">
         <ChartCard
-          title="Cumulative MRR"
+          title="Monthly recurring revenue"
           why="MRR is the recurring revenue the platform can plan on. A steady climb with no negative month says the subscription base is growing, but half of it is flagged as fraud."
           raw={data.mrr_decomposition}
           rows={mrr}
@@ -56,7 +56,7 @@ export function ExecutiveTab() {
             xAxis: { type: 'category', data: mrr.map((r) => r.year_month), axisLabel: { formatter: yearTick, interval: 0 } },
             yAxis: { type: 'value', axisLabel: { formatter: fmtCurrency0 } },
             series: [{
-              name: 'Cumulative MRR', type: 'line', showSymbol: false, smooth: true, data: mrr.map((r) => r.cumulative_mrr),
+              name: 'MRR', type: 'line', showSymbol: false, smooth: true, data: mrr.map((r) => r.cumulative_mrr),
               lineStyle: { color: COLORS.accent, width: 2 },
               areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(57,255,143,0.28)' }, { offset: 1, color: 'rgba(57,255,143,0)' }] } },
             }],

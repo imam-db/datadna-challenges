@@ -48,12 +48,20 @@ function coerce(raw) {
   return s;
 }
 
+// Titles in the source lost their apostrophes ("Id Rather Go Blind", "You Aint Woman Enough"); put the common ones back.
+const CONTRACTIONS = { Id: "I'd", Im: "I'm", Ive: "I've", Ill: "I'll", Aint: "Ain't", Dont: "Don't", Cant: "Can't", Wont: "Won't", Isnt: "Isn't", Didnt: "Didn't", Doesnt: "Doesn't", Youre: "You're", Its: "It's", Thats: "That's" };
+const TITLE_COLUMNS = new Set(['title', 'track_title', 'playlist_title']);
+const restoreApostrophes = (s) => s.replace(/\b[A-Z][a-z]+\b/g, (w) => CONTRACTIONS[w] ?? w);
+
 function readCsv(name) {
   const text = readFileSync(join(outputs, `${name}.csv`), 'utf8').replace(/^\uFEFF/, '');
   const res = Papa.parse(text, { header: true, skipEmptyLines: true });
   return res.data.map((row) => {
     const out = {};
-    for (const [k, v] of Object.entries(row)) out[k] = coerce(v);
+    for (const [k, v] of Object.entries(row)) {
+      const value = coerce(v);
+      out[k] = TITLE_COLUMNS.has(k) && typeof value === 'string' ? restoreApostrophes(value) : value;
+    }
     return out;
   });
 }
