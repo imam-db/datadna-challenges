@@ -12,6 +12,13 @@ import { ContentTab } from './tabs/ContentTab';
 import { SegmentsTab } from './tabs/SegmentsTab';
 import { FraudTab } from './tabs/FraudTab';
 
+const REPO = 'https://github.com/imam-db/datadna-challenges';
+const LINKS: [string, string][] = [
+  ['← Gallery entry', '/2026-05-music-streaming/'],
+  ['Findings', `${REPO}/blob/main/challenges/2026-05-music-streaming/analysis/findings.md`],
+  ['Source', `${REPO}/tree/main/challenges/2026-05-music-streaming`],
+];
+
 const TABS: Record<TabId, () => ReactNode> = {
   executive: () => <ExecutiveTab />,
   revenue: () => <RevenueTab />,
@@ -117,6 +124,13 @@ export function App({ data }: { data: DashboardData | null | undefined }) {
               <p className="font-mono text-[11px] uppercase tracking-wider text-accent">DataDNA · May 2026</p>
               <h1 className="font-heading text-3xl leading-tight text-body">Music streaming analytics</h1>
               {meta && <p className="mt-0.5 text-xs text-muted">{meta.period} · {meta.scope}</p>}
+              <nav aria-label="About this dashboard" className="mt-1 flex flex-wrap gap-x-4 text-xs">
+                {LINKS.map(([label, href]) => (
+                  <a key={label} href={href} className="text-muted underline decoration-line underline-offset-2 hover:text-accent">
+                    {label}
+                  </a>
+                ))}
+              </nav>
             </div>
             <nav role="tablist" aria-label="Dashboard sections" className="flex flex-wrap gap-1">
               {TAB_IDS.map((id) => (

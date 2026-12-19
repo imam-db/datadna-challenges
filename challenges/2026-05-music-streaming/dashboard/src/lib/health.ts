@@ -65,6 +65,8 @@ export interface ScorecardEntry {
   status: Status;
   value: string;
   detail: string;
+  /** The thresholds the status comes from, in words. */
+  thresholds: string;
 }
 
 export function buildScorecard(data: DashboardData): ScorecardEntry[] {
@@ -75,10 +77,10 @@ export function buildScorecard(data: DashboardData): ScorecardEntry[] {
   const fraud = data.headline_numbers?.fraud_pct ?? data.fraud_impact?.fraud_rate_pct ?? NaN;
   const fmt = (v: number) => (finite(v) ? `${v.toFixed(1)}%` : '—');
   return [
-    { key: 'growth', label: 'Revenue growth', status: classifyGrowth(growth), value: fmt(growth), detail: 'MRR, last 12 months' },
-    { key: 'retention', label: 'Retention', status: classifyRetention(retention), value: fmt(retention), detail: '90-day, mean of cohorts' },
-    { key: 'engagement', label: 'Engagement', status: classifyEngagement(skip), value: fmt(skip), detail: 'Skip rate' },
-    { key: 'content', label: 'Content health', status: classifyContent(discovery), value: fmt(discovery), detail: 'New-artist discovery' },
-    { key: 'fraud', label: 'Fraud risk', status: classifyFraudRisk(fraud), value: fmt(fraud), detail: 'Fraud-flagged users' },
+    { key: 'growth', label: 'Revenue growth', status: classifyGrowth(growth), value: fmt(growth), detail: 'MRR, last 12 months', thresholds: 'Healthy ≥ 20%, at risk < 0%' },
+    { key: 'retention', label: 'Retention', status: classifyRetention(retention), value: fmt(retention), detail: '90-day, mean of cohorts', thresholds: 'Healthy ≥ 85%, at risk < 70%' },
+    { key: 'engagement', label: 'Engagement', status: classifyEngagement(skip), value: fmt(skip), detail: 'Skip rate', thresholds: 'Healthy < 15%, at risk > 25%' },
+    { key: 'content', label: 'Content health', status: classifyContent(discovery), value: fmt(discovery), detail: 'New-artist discovery', thresholds: 'Healthy ≥ 10%, at risk < 5%' },
+    { key: 'fraud', label: 'Fraud risk', status: classifyFraudRisk(fraud), value: fmt(fraud), detail: 'Fraud-flagged users', thresholds: 'Healthy < 10%, at risk > 25%' },
   ];
 }

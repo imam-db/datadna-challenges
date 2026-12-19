@@ -11,11 +11,13 @@ import { formatPercent } from '../lib/formatters';
 import { flaggedShareOf, trackLeakage } from '../lib/leakage';
 
 const n = (v: unknown) => (typeof v === 'number' ? v : 0);
+const wideScreen = () => typeof window === 'undefined' || typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 768px)').matches;
 
+// Thresholds as set in analysis/scripts/05_fraud_risk.py.
 const FLAG_LABEL: Record<string, string> = {
   red_flag_night_heavy: 'More than half of sessions between 3:00 and 5:59 AM',
-  red_flag_high_vol_low_skip: 'High volume with a very low skip rate',
-  red_flag_single_country_high_vol: 'High volume from a single country',
+  red_flag_high_vol_low_skip: 'More than 500 sessions with a skip rate under 5%',
+  red_flag_single_country_high_vol: 'More than 300 sessions, all from one country',
 };
 
 export function FraudTab() {
@@ -29,7 +31,9 @@ export function FraudTab() {
   const devices = [...(data.device_fraud ?? [])].sort((a, b) => n(a.fraud_pct) - n(b.fraud_pct));
   const impact = data.fraud_impact;
   const night = fraudShareInHours(hourly, 3, 5);
-  const flags = (data.red_flag_summary ?? []).map((r) => ({ ...r, flag: FLAG_LABEL[String(r.flag)] ?? String(r.flag) }));
+  const allFlags: Row[] = (data.red_flag_summary ?? []).map((r) => ({ ...r, flag: FLAG_LABEL[String(r.flag)] ?? String(r.flag) }));
+  const flags = allFlags.filter((r) => n(r.users_flagged) > 0);
+  const emptyFlags = allFlags.filter((r) => n(r.users_flagged) === 0);
   const nightRule = (data.red_flag_summary ?? []).find((r) => r.flag === 'red_flag_night_heavy');
   // Royalty leakage (spec 2026-05-non-fraud-view): top tracks split into flagged and other plays.
   const leaks = trackLeakage(data.track_performance, data.non_fraud?.track_performance, 15);
@@ -135,7 +139,8 @@ export function FraudTab() {
             visualMap: { min: 0, max: 100, orient: 'horizontal', left: 'center', bottom: 0, itemWidth: 10, itemHeight: 140, text: ['100%', '0%'], textStyle: { color: COLORS.muted }, inRange: { color: ['#12261c', '#7a5b2a', COLORS.bad] } },
             series: [{
               type: 'heatmap', data: hourly.map((r, i) => [i, 0, r.fraud_pct]),
-              label: { show: true, formatter: (p: { value: [number, number, number] }) => `${Math.round(p.value[2])}`, color: '#fff', fontSize: 10 },
+              // 24 cells do not leave room for labels on a phone; the colour scale and tooltip still carry the value.
+              label: { show: wideScreen(), formatter: (p: { value: [number, number, number] }) => `${Math.round(p.value[2])}`, color: '#fff', fontSize: 10 },
               itemStyle: { borderColor: COLORS.surface, borderWidth: 2 },
             }],
           })}
@@ -243,7 +248,14 @@ export function FraudTab() {
               ]}
               rows={flags}
             />
-          ) : (
+          ) : null}
+          {emptyFlags.length > 0 && (
+            <p className="mt-2 text-[11px] leading-relaxed text-muted">
+              {emptyFlags.length === 1 ? 'One other rule flags' : `${emptyFlags.length} other rules flag`} no users at these thresholds, so {emptyFlags.length === 1 ? 'it is' : 'they are'} not in the table:{' '}
+              {emptyFlags.map((r) => String(r.flag).toLowerCase()).join('; ')}.
+            </p>
+          )}
+          {allFlags.length === 0 && (
             <p className="py-6 text-center text-sm text-muted">Data not available</p>
           )}
         </Panel>

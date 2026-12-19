@@ -69,6 +69,7 @@ describe('scorecard inputs', () => {
   });
   it('buildScorecard returns five entries in order with fraud red', () => {
     const card = buildScorecard(FIXTURE);
+    expect(card.every((c) => c.thresholds.startsWith('Healthy'))).toBe(true);
     expect(card.map((c) => c.key)).toEqual(['growth', 'retention', 'engagement', 'content', 'fraud']);
     expect(card.find((c) => c.key === 'fraud')!.status).toBe('red');
     expect(card.find((c) => c.key === 'retention')!.status).toBe('green'); // mean of 90 and 80 is 85

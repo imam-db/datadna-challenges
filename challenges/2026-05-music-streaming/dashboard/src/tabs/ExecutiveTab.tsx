@@ -63,7 +63,7 @@ export function ExecutiveTab() {
             }],
           })}
         />
-        <Panel title="Health scorecard" why="Five measures, each rated against a fixed threshold. The fraud and retention thresholds come from the challenge brief; the other three were set for this dashboard.">
+        <Panel title="Health scorecard" why="Five measures, each rated against the thresholds under its name; between the two is Watch. The fraud and retention thresholds come from the challenge brief; the other three were set for this dashboard.">
           <ul className="divide-y divide-line">
             {scorecard.map((s) => (
               <li key={s.key} data-status={s.status} className="flex items-center gap-3 py-[7px]">
@@ -71,6 +71,7 @@ export function ExecutiveTab() {
                 <div className="min-w-0 flex-1">
                   <div className="text-sm text-body">{s.label}</div>
                   <div className="text-[11px] text-muted">{s.detail}</div>
+                  <div className="text-[10px] text-muted/70">{s.thresholds}</div>
                 </div>
                 <div className="text-right">
                   <div className="font-mono text-sm text-body">{s.value}</div>

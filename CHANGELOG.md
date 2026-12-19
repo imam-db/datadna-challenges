@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | dashboard polish | May 2026 dashboard: readable on phones, empty fraud rules moved out of the table, scorecard thresholds on screen, links to the gallery entry, findings and source | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
 | 2026-12-19 | royalty leakage | May 2026 dashboard: Fraud tab card showing how many plays of each top track come from fraud-flagged accounts; entry image retaken with the fraud switch | [Spec](docs/specs/2026-05-non-fraud-view.md) |
 | 2026-12-19 | findings without flagged users | May 2026 findings add what holds and what changes without fraud-flagged users; early heavy listening still predicts cancelling; top-track plays are 98.8% flagged | [Spec](docs/specs/2026-05-non-fraud-view.md) |
 | 2026-12-19 | non-fraud view | May 2026 dashboard: "Fraud-flagged users: Include / Exclude" switch shows every tab except Fraud for the 479 users without a fraud flag | [Spec](docs/specs/2026-05-non-fraud-view.md) |
@@ -16,6 +17,16 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-19: dashboard polish
+
+### Changed
+- Phones: the filter bar only stays pinned from 768 px up (on a phone it took a quarter of the screen), and the hour heatmap on the Fraud tab drops its cell labels below 768 px, where 24 labels overlapped.
+- Fraud rules: rules that flag no users are listed under the table with their thresholds instead of as empty rows. Rule names now state the thresholds from `05_fraud_risk.py`.
+- Health scorecard: each row shows its thresholds (e.g. "Healthy ≥ 20%, at risk < 0%"); the tooltip explains that Watch lies between them.
+
+### Added
+- Links under the dashboard title: back to the gallery entry, to `findings.md` and to the source on GitHub.
 
 ## 2026-12-19: royalty leakage
 

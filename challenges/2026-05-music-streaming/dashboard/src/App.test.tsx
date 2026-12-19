@@ -234,3 +234,37 @@ describe('royalty leakage card', () => {
     expect(within(card).getByText('Data not available')).toBeInTheDocument();
   });
 });
+
+describe('quick fixes', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('links back to the gallery entry, the findings and the source', () => {
+    render(<App data={FIXTURE} />);
+    const nav = screen.getByRole('navigation', { name: 'About this dashboard' });
+    expect(within(nav).getByRole('link', { name: '← Gallery entry' })).toHaveAttribute('href', '/2026-05-music-streaming/');
+    expect(within(nav).getByRole('link', { name: 'Findings' }).getAttribute('href')).toMatch(/analysis\/findings\.md$/);
+    expect(within(nav).getByRole('link', { name: 'Source' }).getAttribute('href')).toMatch(/^https:\/\/github\.com\/imam-db\/datadna-challenges\//);
+  });
+
+  it('shows each scorecard threshold on screen', () => {
+    render(<App data={FIXTURE} />);
+    const card = screen.getByRole('region', { name: 'Health scorecard' });
+    expect(card).toHaveTextContent('Healthy ≥ 20%, at risk < 0%');
+    expect(card).toHaveTextContent('Healthy < 10%, at risk > 25%');
+  });
+
+  it('lists rules that flag nobody under the table, not as empty rows', () => {
+    window.history.replaceState(null, '', '/#fraud');
+    const data = {
+      ...FIXTURE,
+      red_flag_summary: [
+        { flag: 'red_flag_night_heavy', users_flagged: 31, fraud_among_flagged: 31, precision_pct: 100 },
+        { flag: 'red_flag_high_vol_low_skip', users_flagged: 0, fraud_among_flagged: 0, precision_pct: null },
+      ],
+    };
+    render(<App data={data} />);
+    const panel = screen.getByRole('region', { name: 'Fraud rules' });
+    expect(within(panel).getAllByRole('row')).toHaveLength(2); // header + one rule
+    expect(panel).toHaveTextContent('One other rule flags no users at these thresholds, so it is not in the table: more than 500 sessions with a skip rate under 5%.');
+  });
+});
