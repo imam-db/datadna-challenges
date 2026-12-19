@@ -4,7 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
-| 2026-12-19 | dashboard copy | May 2026 findings and dashboard copy rewritten in plain language: tab headlines state findings, no overclaims, no false precision, churn cost corrected to about $60 a month | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
+| 2026-12-19 | dashboard copy | May 2026 findings and dashboard copy rewritten in plain language: tab headlines state findings, no overclaims, no false precision, churn cost corrected to about $60 a month; entry image retaken | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
 | 2026-12-19 | dashboard numbers | May 2026 dashboard: conflicting numbers fixed, unreached cohort windows blank, clipped axis labels, filter notes on tables, duplicate cohort chart removed | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
 | 2026-12-19 | live dashboard | May 2026 dashboard live at `/2026-05-music-streaming/dashboard/`, built into the gallery site from committed aggregate data; the entry page links to it | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md), [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | Workers Builds | Workers Builds connected: every push to `main` builds and deploys, other branches get previews | [ADR 0001](docs/adr/0001-static-site-on-workers.md) |
@@ -22,6 +22,7 @@ All notable changes to datadna-challenges. Newest first.
 - Recommendations: report numbers with and without fraud-flagged users; test a retention offer against the real cost of cancellations; aim upgrade offers at heavy Free listeners in the UK and Japan.
 - Card titles and tooltips describe what each chart shows, with one grounded reading: "Monthly churn leaderboard" is "Cancellations by month" (sorted by month), "3–6 AM heuristic" is "Night-time rule", "Pre-churn leading indicator" is "Listening before a cancellation", "MRR at risk" is "MRR from flagged users". The tooltip button is "About this chart".
 - KPI tiles show MRR in whole dollars and listening hours rounded.
+- The entry image `public/entries/2026-05-music-streaming.webp` is retaken from the live dashboard so it shows the new copy; alt text updated.
 
 ### Fixed
 - The cost of cancellations was given as "~$200/month" in one place and "~$50" in another; in 2024 it was about $60 of MRR a month (about 15 cancellations).

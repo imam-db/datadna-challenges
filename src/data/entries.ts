@@ -18,7 +18,7 @@ export const entries: Entry[] = [
     kind: 'practice',
     image: {
       src: '/entries/2026-05-music-streaming.webp',
-      alt: 'Executive overview of a music streaming dashboard on synthetic data: current MRR $8,138.50, 50.2% of users flagged as fraud, cumulative MRR from 2021 to 2024, a health scorecard, and the top three findings and recommendations.',
+      alt: 'Executive overview of a music streaming dashboard on synthetic data: current MRR $8,139, 50.2% of users flagged as fraud, monthly recurring revenue from 2021 to 2024, a health scorecard, and the top three findings and recommendations.',
       width: 1600,
       height: 1040,
     },
