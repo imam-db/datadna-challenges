@@ -1,0 +1,11 @@
+// Cloudflare Workers Builds configuration (ADR 0001).
+// Static site: `npm run build` writes ./dist and the Worker only serves those files.
+// Entry pages (/<id>/) are routed in the browser, so unknown paths fall back to index.html.
+{
+  "name": "datadna-challenges",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

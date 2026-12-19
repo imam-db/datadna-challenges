@@ -1,0 +1,34 @@
+# DataDNA challenges
+
+My entries to the monthly [DataDNA](https://datadna.onyxdata.co.uk/) data challenges by Onyx Data, shown at **[datadna.vvizh.com](https://datadna.vvizh.com/)** (not live yet) and linked from the Series section of [vvizh.com](https://vvizh.com/).
+
+Each month DataDNA publishes a fictional company, a synthetic dataset, and the questions its leaders want answered. Each entry here has the question, the dashboard, the main finding, and the work behind it.
+
+**All data is synthetic.** The datasets are not in this repo (see [ADR 0002](docs/adr/0002-no-datasets-in-repo.md)); download them from each challenge page.
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| `src/data/entries.ts` | One object per challenge: the only content the site reads |
+| `public/entries/` | Dashboard images, `YYYY-MM-<company>.webp` |
+| `challenges/YYYY-MM-<company>/` | Brief, analysis and report notes per challenge ([layout](challenges/README.md)) |
+| `docs/` | [Spec](docs/specs/gallery.md), [ADRs](docs/adr/README.md), [roadmap](docs/roadmap.md) |
+
+## Adding an entry
+
+1. Put the work in `challenges/YYYY-MM-<company>/`; keep the dataset in its `data/` folder (ignored by git).
+2. Export the dashboard image as WebP, at most 1600 px wide, with the "Synthetic data, DataDNA …" footer, into `public/entries/`.
+3. Add the entry to `src/data/entries.ts`. Use `kind: 'practice'` if it was not submitted before the deadline.
+4. `npm test` checks the content rules; then update `CHANGELOG.md`.
+
+## Commands
+
+```sh
+npm install
+npm run dev     # http://localhost:5173
+npm test        # Vitest: content rules, property tests, pages
+npm run build   # tsc, then vite build to ./dist
+```
+
+Deployed by Cloudflare Workers Builds from `main` ([ADR 0001](docs/adr/0001-static-site-on-workers.md)).

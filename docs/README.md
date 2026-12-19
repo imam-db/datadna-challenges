@@ -1,0 +1,17 @@
+# Documentation
+
+| Document | What |
+| --- | --- |
+| [`../CHANGELOG.md`](../CHANGELOG.md) | What changed, per change |
+| [`adr/`](adr/README.md) | Why big decisions were made |
+| [`specs/gallery.md`](specs/gallery.md) | The gallery: pages, data model, content rules, tests |
+| [`roadmap.md`](roadmap.md) | Plan and status |
+
+The decision to give these challenges their own repo was made in the portfolio repo: vvizh ADR 0013, `docs/adr/0013-challenge-data-di-repo-dan-subdomain-sendiri.md` (in Indonesian).
+
+## Workflow
+
+1. Medium or larger features: write a spec in `specs/` first.
+2. Decisions that are hard to undo: a new ADR in `adr/`.
+3. Every commit updates `CHANGELOG.md`.
+4. Before committing: `npm test` and `npm run build`.

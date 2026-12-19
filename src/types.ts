@@ -1,0 +1,46 @@
+/** One DataDNA challenge, as shown in the gallery (docs/specs/gallery.md). */
+export interface Entry {
+  /** URL slug and stable id, e.g. '2026-12-wealdmere'. */
+  id: string;
+  program: 'datadna';
+  /** Month of the challenge, not of when the work was done: 'YYYY-MM'. */
+  month: string;
+  /** The fictional company from the brief. */
+  company: string;
+  /** e.g. 'People analytics'. */
+  topic: string;
+  /** The business question, one sentence, at most 140 characters. */
+  question: string;
+  /** The main finding, one sentence, at most 160 characters. Its numbers must be visible in the image. */
+  finding: string;
+  tools: string[];
+  /**
+   * 'entry': submitted before the deadline, with a public post or DataDNA entry.
+   * 'practice': done after the deadline; never shows a score.
+   */
+  kind: 'entry' | 'practice';
+  image: EntryImage;
+  links: EntryLinks;
+  /** DataDNA AI score, 1–5 per dimension. Only allowed when links.datadna is set. */
+  score?: { storytelling: number; design: number; technical: number; insights: number };
+}
+
+export interface EntryImage {
+  /** Under /entries/, e.g. '/entries/2026-12-wealdmere.webp'. */
+  src: string;
+  /** Must say the data is synthetic. */
+  alt: string;
+  width: number;
+  height: number;
+}
+
+export interface EntryLinks {
+  /** The challenge page on datadna.onyxdata.co.uk. Required. */
+  challenge: string;
+  /** The LinkedIn post where the image was published. */
+  post?: string;
+  /** The entry on the DataDNA portfolio. */
+  datadna?: string;
+  /** A report that opens in the browser (Power BI publish-to-web, Tableau Public, …). */
+  report?: string;
+}

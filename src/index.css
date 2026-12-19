@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+
+/* Same tokens as vvizh.com, so the subdomain reads as part of it. */
+@theme {
+  --color-background: #060d0a;
+  --color-accent: #39ff8f;
+  --color-body: #e8e8e8;
+  --color-muted: #8a8a8a;
+  --font-heading: 'DM Serif Display', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'DM Mono', 'Courier New', monospace;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-body);
+    font-family: var(--font-body);
+  }
+}

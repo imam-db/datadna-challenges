@@ -1,0 +1,45 @@
+import { render, screen } from '@testing-library/react';
+import App, { route } from '../App';
+import { sample } from './fixtures';
+
+describe('route', () => {
+  it('maps paths to pages', () => {
+    expect(route('/', [sample]).page).toBe('home');
+    expect(route('/2026-12-wealdmere/', [sample]).page).toBe('entry');
+    expect(route('/2026-12-wealdmere', [sample]).page).toBe('entry');
+    expect(route('/nope/', [sample]).page).toBe('not-found');
+  });
+});
+
+describe('App', () => {
+  it('shows an empty state with no entries', () => {
+    render(<App entries={[]} pathname="/" />);
+    expect(screen.getByText('No entries yet.')).toBeInTheDocument();
+  });
+
+  it('shows a card per entry on the home page, with its label', () => {
+    render(<App entries={[sample]} pathname="/" />);
+    expect(screen.getByRole('heading', { name: 'Wealdmere Group · People analytics' })).toBeInTheDocument();
+    expect(screen.getByText('Practice')).toBeInTheDocument();
+    expect(screen.getByText(sample.finding)).toBeInTheDocument();
+  });
+
+  it('shows the entry page with its question, finding and links', () => {
+    render(<App entries={[sample]} pathname="/2026-12-wealdmere/" />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Wealdmere Group · People analytics');
+    expect(screen.getByText(sample.question)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /The challenge/ })).toHaveAttribute('href', sample.links.challenge);
+    expect(screen.queryByRole('link', { name: /LinkedIn post/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/DataDNA score/)).not.toBeInTheDocument();
+  });
+
+  it('says so when no entry matches', () => {
+    render(<App entries={[sample]} pathname="/nope/" />);
+    expect(screen.getByRole('heading', { name: 'Not found' })).toBeInTheDocument();
+  });
+
+  it('always says the data is synthetic', () => {
+    render(<App entries={[]} pathname="/" />);
+    expect(screen.getByText(/All data on this site is synthetic/)).toBeInTheDocument();
+  });
+});
