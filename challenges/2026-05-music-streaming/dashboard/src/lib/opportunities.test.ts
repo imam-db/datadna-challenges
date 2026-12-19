@@ -61,10 +61,20 @@ describe('levers grow with their assumption (property)', () => {
       expect(marketLever(data, s, 0)!.gain).toBe(0);
       expect(retentionLever(data, s, lo)!.kept).toBeLessThanOrEqual(retentionLever(data, s, hi)!.kept + 1e-9);
       expect(marketLever(data, s, lo / 5)!.gain).toBeLessThanOrEqual(marketLever(data, s, hi / 5)!.gain + 1e-9);
-      expect(upgradeLever(data, s, 30)!.gain).toBe(0); // below today's rate adds nothing
+      const today = upgradeLever(data, s, 0)!.currentPct;
+      expect(upgradeLever(data, s, today)!.gain).toBe(0); // today's rate, or below, adds nothing
+      expect(upgradeLever(data, s, 40 + lo)!.gain).toBeLessThanOrEqual(upgradeLever(data, s, 40 + hi)!.gain + 1e-9);
       for (const v of [retentionLever(data, s, hi)!.kept, marketLever(data, s, hi / 5)!.gain, fraudLever(data, s)!.flaggedMrr]) {
         expect(Number.isFinite(v)).toBe(true);
       }
     }), { numRuns: 40 });
+  });
+
+  it("the upgrade lever narrows to a market and values upgrades at that market's paid MRR", () => {
+    const fr = upgradeLever(data, { ...none, countries: ['FR'] }, 60)!;
+    const all = upgradeLever(data, none, 60)!;
+    expect(fr.followsFilters).toBe(true);
+    expect(fr.lightFreeUsers).toBeLessThan(all.lightFreeUsers);
+    expect(fr.gain).toBeLessThan(all.gain);
   });
 });

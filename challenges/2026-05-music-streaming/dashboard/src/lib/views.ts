@@ -5,7 +5,7 @@
 // Charts that are themselves split by a filter dimension (MRR by country, revenue by tier, fraud by
 // country) ignore that one filter and highlight the selection instead, so a click on a bar does not
 // make the other bars disappear.
-import type { CohortRow, DashboardData, HourlyFraudRow, MrrRow, RevenueTierRow } from './types';
+import type { CohortRow, DashboardData, FreeConversion, HourlyFraudRow, MrrRow, PreChurnBehavior, RevenueTierRow } from './types';
 import type { Row } from './filters';
 import type { CountryMoney } from './shape';
 import { cubeRows, endMonth, hasCubes, mrrAt, ratio, select, sumBy, total, type Selection } from './cubes';
@@ -326,4 +326,89 @@ export function hourlyFraud(data: DashboardData, sel: Selection): HourlyFraudRow
     const f = flagged.get(h)?.sessions ?? 0;
     return { hour: Number(h), non_fraud: t - f, fraud: f, total: t, fraud_pct: round1(pct(f, t)) };
   });
+}
+
+// ---------- User histories (Segments, Listening, Opportunities) ----------
+// Each is about a user's whole history, so these ignore the date range. Thresholds and quartiles
+// are set on the population the view shows (keys h/e for all users, hg/eg for users without a
+// flag), so a country or tier filter only adds up users and never moves a threshold.
+
+const wholeHistory = (sel: Selection): Selection => ({ ...sel, dateRange: null });
+const isGenuine = (sel: Selection) => sel.population === 'genuine';
+
+/** Free-to-paid conversion, heavy against light Free listeners (current tier Free, with sessions). */
+export function freeConversion(data: DashboardData, sel: Selection): FreeConversion | null {
+  if (!data.cubes?.free_conv) return null;
+  const g = isGenuine(sel);
+  const by = sumBy(select(data, 'free_conv', wholeHistory(sel)), g ? 'hg' : 'h', ['users', 'upgraded'] as const);
+  const heavy = by.get('1') ?? { users: 0, upgraded: 0 };
+  const light = by.get('0') ?? { users: 0, upgraded: 0 };
+  return {
+    heavy_free_conversion_pct: round1(pct(heavy.upgraded, heavy.users)),
+    light_free_conversion_pct: round1(pct(light.upgraded, light.users)),
+    heavy_threshold_sessions: data.cubes._meta?.heavy_threshold?.[g ? 'genuine' : 'all'] ?? 0,
+    heavy_free_users: heavy.users,
+    light_free_users: light.users,
+  };
+}
+
+const ENGAGEMENT = ['Low (Q1)', 'Med-Low (Q2)', 'Med-High (Q3)', 'High (Q4)'];
+
+/** Churn by first-90-day sessions, in the population's quartiles. Empty quartiles are left out. */
+export function churnByEngagement(data: DashboardData, sel: Selection): Row[] | null {
+  if (!data.cubes?.early_churn) return null;
+  const names = data.cubes._meta?.engagement_buckets ?? ENGAGEMENT;
+  const by = sumBy(select(data, 'early_churn', wholeHistory(sel)), isGenuine(sel) ? 'eg' : 'e', ['users', 'sessions', 'seconds', 'churned'] as const);
+  return names.flatMap((name, i) => {
+    const r = by.get(String(i));
+    if (!r?.users) return [];
+    return [{
+      engagement_bucket: name,
+      user_count: r.users,
+      avg_sessions_90d: share(r.sessions, r.users),
+      avg_hours_90d: share(r.seconds / 3600, r.users),
+      churned_count: r.churned,
+      churn_rate: share(r.churned, r.users),
+    }];
+  });
+}
+
+/** Listening 0-90 and 90-180 days before a cancellation, and over the last 90 days for users who stayed. */
+export function preChurn(data: DashboardData, sel: Selection): PreChurnBehavior | null {
+  if (!data.cubes?.pre_churn) return null;
+  const by = sumBy(select(data, 'pre_churn', wholeHistory(sel)), 'w', ['sessions', 'users', 'seconds', 'skips', 'revenue'] as const);
+  const stats = (w: string) => {
+    const r = by.get(w);
+    if (!r?.users) return null;
+    return {
+      sessions_per_user: round1(r.sessions / r.users),
+      avg_duration_sec: round1(share(r.seconds, r.sessions)),
+      skip_rate_pct: round1(pct(r.skips, r.sessions)),
+      avg_revenue_per_user: Math.round((r.revenue / r.users) * 1e4) / 1e4,
+      unique_users: r.users,
+    };
+  };
+  const groups = {
+    '0_90_days_before_churn': stats('0_90'),
+    '90_180_days_before_churn': stats('90_180'),
+    non_churned_last_90_days: stats(isGenuine(sel) ? 'stay_g' : 'stay'),
+  };
+  // The card compares each window with users who stayed; without all three there is nothing to show.
+  return Object.values(groups).every(Boolean) ? (groups as PreChurnBehavior) : null;
+}
+
+/** Tier changes as a from-tier by to-tier table with totals, the shape of tier_migration_matrix. */
+export function migrationMatrix(data: DashboardData, sel: Selection): Row[] | null {
+  if (!data.cubes?.migration) return null;
+  const cells = select(data, 'migration', wholeHistory(sel));
+  const tiers = [...TIER_ORDER].sort();
+  const count = (fr: string | null, to: string | null) =>
+    total(cells.filter((c) => (fr === null || c.fr === fr) && (to === null || c.to === to)), ['events'] as const).events;
+  const row = (fr: string | null): Row => {
+    const r: Row = { from_tier: fr ?? 'All' };
+    for (const to of tiers) r[to] = count(fr, to);
+    r.All = count(fr, null);
+    return r;
+  };
+  return [...tiers.map(row), row(null)];
 }

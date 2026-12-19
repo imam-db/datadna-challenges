@@ -119,13 +119,17 @@ describe('opportunities tab', () => {
     expect(results()[3]).toMatch(/^−\$4,032/);
   });
 
-  it('the upgrade lever says it ignores country and tier', async () => {
+  it('the upgrade lever follows country and tier, and says so when a tier has no Free listeners', async () => {
     const real = (await import('./generated/data.json')).default as unknown as typeof FIXTURE;
     window.history.replaceState(null, '', '/?country=FR#opportunities');
-    render(<App data={real} />);
+    const { unmount } = render(<App data={real} />);
     const card = screen.getByRole('region', { name: 'Upgrade light Free listeners' });
-    expect(within(card).getByText(/Not filtered by country/)).toBeInTheDocument();
-    expect(within(screen.getByRole('region', { name: 'Keep cancelling subscribers' })).queryByText(/Not filtered/)).not.toBeInTheDocument();
+    expect(within(card).queryByText(/Not filtered/)).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Levers side by side' })).not.toHaveTextContent('upgrade lever covers all markets');
+    unmount();
+    window.history.replaceState(null, '', '/?tier=Premium#opportunities');
+    render(<App data={real} />);
+    expect(screen.getByRole('region', { name: 'Upgrade light Free listeners' })).toHaveTextContent('No light Free listeners in this selection.');
   });
 });
 

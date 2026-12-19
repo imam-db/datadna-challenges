@@ -61,7 +61,7 @@ Follow country, tier and the switch, and the date range where marked (D):
 - Segments: tier mix by country, tier mix by age group, lifetime value comparison.
 - Fraud: fraud share by country and by tier and by age group, device fraud risk, fraud share by hour.
 
-Stay as they are, with their "Not filtered by" note: top artists and tracks, algorithmic vs other tracks, playlists, genre over-index, release year, pre-churn behaviour, free-to-paid conversion, churn by early engagement, tier migration, fraud behaviour comparison, royalty leakage, revenue from flagged users, fraud rules, data quality.
+Stay as they are, with their "Not filtered by" note: top artists and tracks, algorithmic vs other tracks, playlists, genre over-index, release year, fraud behaviour comparison, royalty leakage, revenue from flagged users, fraud rules, data quality.
 
 The banner "Filters are on; the numbers below cover the full dataset" on the Executive tab goes, since its numbers now follow the filters.
 
@@ -71,6 +71,24 @@ The banner "Filters are on; the numbers below cover the full dataset" on the Exe
 - **Headline label.** The tab headlines come from `findings.md` and describe all users and months. When filters are on or flagged users are excluded, a line under the headline says so.
 - **Small groups.** Below 50 selected users (`SMALL_GROUP` in `TabShell.tsx`), a warning says the rates are rough; at 0 it says no users match.
 - **Comparison.** With filters on, each Executive KPI shows its value without country, tier and month filters, for the same users.
+
+## User-history cubes (added 2026-12-19)
+
+Four more cards now follow country and tier: free-to-paid conversion and churn by early engagement (Segments), listening before a cancellation (Listening), tier migration (Segments), and with them the upgrade lever on the Opportunities tab. `06_filter_cubes.py` writes four cubes keyed by segment:
+
+| Cube | Extra keys | Sums |
+| --- | --- | --- |
+| `free_conv` | `h`, `hg`: heavy Free listener (1/0) | users, upgraded |
+| `early_churn` | `e`, `eg`: first-90-day session quartile (0-3) | users, sessions, seconds, churned |
+| `pre_churn` | `w`: `0_90`, `90_180` days before a cancellation, `stay` / `stay_g` (users who never cancelled, last 90 days) | sessions, users, seconds, skips, revenue |
+| `migration` | `fr`, `to`: from and to tier | events |
+
+- **Thresholds stay with the population.** The heavy-listener threshold (top quarter of Free listeners by sessions: 97 for all users, 60 without flagged users) and the engagement quartiles are set on the population the view shows, not on the selection. Each user carries both bucket keys (`h` and `hg`, `e` and `eg`; -1 when not in the population without flags), so a filter only adds up users and never moves a threshold. Recomputing a quartile inside a filter would need per-user rows, which stay out of the data (ADR 0005).
+- **No date range.** These are about each user's whole history, so they ignore the month filter and say so.
+- **Pre-churn "stayed" window.** Users who never cancelled are measured over the last 90 days of their population's data (`stay` for all users, `stay_g` without flags), as in `01_revenue_subscription.py`. A selection without cancellations shows no chart.
+- **Empty selections.** A tier filter without Free (Premium, Family) has no Free listeners: the conversion card and the upgrade lever say so instead of showing 0%.
+- **Upgrade lever.** It uses the selection's light Free listeners and values each extra upgrade at the average MRR of a paying user in the selected markets, all tiers (a Free-only selection has no paying users). It is no longer labelled "all markets" or left out of the total. Data files without the cube keep the old behaviour.
+- **Checks.** The script checks each cube with no filter against `free_conversion.json`, `churn_by_engagement.csv`, `pre_churn_behavior.json` and `tier_migration_matrix.csv`, for all users and for the non-fraud outputs (70 checks in all). Unit tests check the same in the app, that countries add up to the whole, that a filter keeps the threshold, and that the date range is ignored.
 
 ## Tests
 

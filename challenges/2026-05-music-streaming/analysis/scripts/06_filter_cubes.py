@@ -149,7 +149,67 @@ for m in [30, 90, 180, 365, 730]:
     agg[f"k{m}"] = (f"k{m}", "sum")
 cubes["cohorts"] = records(co.groupby(SEG + ["q"]).agg(**agg).reset_index())
 
+# --- User-history cubes: Free-to-paid conversion, early-engagement churn, pre-churn listening,
+# tier migration (same rules as 04_user_segmentation.py and 01_revenue_subscription.py) ---
+# Thresholds and quartiles belong to the population a view shows: all users, or users without the
+# fraud flag (EXCLUDE_FRAUD=1 runs). Each user carries both bucket keys (h/hg, e/eg; -1 = not in
+# that population), so a country or tier filter only adds up users and never moves a threshold.
+GEN = seg["f"] == 0
+churned_ids = set(fse.loc[fse["event_type"] == "churn", "user_id"])
+upgraded_ids = set(fse.loc[fse["event_type"] == "upgrade", "user_id"])
+
+# Free-to-paid: users whose current tier is Free and who listened; heavy = top quarter by sessions.
+free_ids = set(users.loc[users["subscription_tier"] == "Free", "user_id"])
+fs = fls[fls["user_id"].isin(free_ids)].groupby("user_id").size().rename("n").reset_index().merge(seg, on="user_id")
+fs["up"] = fs["user_id"].isin(upgraded_ids).astype(int)
+thr_all = fs["n"].quantile(0.75)
+thr_gen = fs.loc[fs["f"] == 0, "n"].quantile(0.75)
+fs["h"] = (fs["n"] >= thr_all).astype(int)
+fs["hg"] = np.where(fs["f"] == 0, (fs["n"] >= thr_gen).astype(int), -1)
+cubes["free_conv"] = records(fs.groupby(SEG + ["h", "hg"]).agg(users=("user_id", "count"), upgraded=("up", "sum")).reset_index())
+
+# Early engagement: sessions in the first 90 days after signup, in quartiles, and later churn.
+signup_ev = fse.loc[fse["event_type"] == "signup", ["user_id", "event_ts"]].rename(columns={"event_ts": "signup_date"})
+x = fls[["user_id", "session_id", "listen_start_ts", "listen_seconds"]].merge(signup_ev, on="user_id", how="left")
+x["d"] = (x["listen_start_ts"] - x["signup_date"]).dt.days
+x = x[(x["d"] >= 0) & (x["d"] < 90)]
+e90 = x.groupby("user_id").agg(s=("session_id", "count"), sec=("listen_seconds", "sum")).reset_index().merge(seg, on="user_id")
+e90["ch"] = e90["user_id"].isin(churned_ids).astype(int)
+e90["e"] = pd.qcut(e90["s"], 4, labels=False).astype(int)
+e90["eg"] = -1
+g90 = e90["f"] == 0
+e90.loc[g90, "eg"] = pd.qcut(e90.loc[g90, "s"], 4, labels=False).astype(int)
+cubes["early_churn"] = records(
+    e90.groupby(SEG + ["e", "eg"]).agg(users=("user_id", "count"), sessions=("s", "sum"), seconds=("sec", "sum"), churned=("ch", "sum")).reset_index()
+)
+ENGAGEMENT_BUCKETS = ["Low (Q1)", "Med-Low (Q2)", "Med-High (Q3)", "High (Q4)"]
+
+# Listening before cancelling: 0-90 and 90-180 days before each churn event, and users who never
+# cancelled over the last 90 days of data. Each population uses its own last listening day.
+cd = fse.loc[fse["event_type"] == "churn", ["user_id", "event_ts"]].rename(columns={"event_ts": "churn_date"})
+cl = fls[["user_id", "listen_start_ts", "listen_seconds", "skips", "estimated_revenue_usd"] + SEG].merge(cd, on="user_id", how="inner")
+cl["d"] = (cl["churn_date"] - cl["listen_start_ts"]).dt.days
+windows = [cl[(cl["d"] >= 0) & (cl["d"] < 90)].assign(w="0_90"), cl[(cl["d"] >= 90) & (cl["d"] < 180)].assign(w="90_180")]
+stay = fls[~fls["user_id"].isin(churned_ids)]
+max_gen = fls.loc[fls["f"] == 0, "listen_start_ts"].max()
+recent_all = stay[stay["listen_start_ts"] >= max_date - pd.Timedelta(days=90)]
+recent_gen = stay[(stay["f"] == 0) & (stay["listen_start_ts"] >= max_gen - pd.Timedelta(days=90))]
+pre = pd.concat(windows + [recent_all.assign(w="stay"), recent_gen.assign(w="stay_g")], ignore_index=True)
+cubes["pre_churn"] = records(
+    pre.groupby(SEG + ["w"]).agg(
+        sessions=("listen_seconds", "size"), users=("user_id", "nunique"), seconds=("listen_seconds", "sum"),
+        skips=("skips", "sum"), revenue=("estimated_revenue_usd", "sum"),
+    ).reset_index(),
+    ["revenue"],
+)
+
+# Tier changes: every event with a from-tier, by from and to tier.
+mig = fse[fse["from_tier"].notna()].rename(columns={"from_tier": "fr", "to_tier": "to"})
+cubes["migration"] = records(mig.groupby(SEG + ["fr", "to"]).size().rename("events").reset_index())
+
 cubes["_meta"] = {"data_end": str(max_date.date()), "segment": "c = home country, t = current tier, f = fraud flag (1 = flagged)"}
+cubes["_meta"]["heavy_threshold"] = {"all": int(thr_all), "genuine": int(thr_gen)}
+cubes["_meta"]["engagement_buckets"] = ENGAGEMENT_BUCKETS
 
 # --- Checks against the other outputs ---
 def total(name, col):
@@ -169,6 +229,41 @@ checks.append(("hour 3 sessions", sum(x["sessions"] for x in cubes["sessions_hou
 rbt = pd.read_csv(OUTPUT_DIR / "revenue_by_tier.csv").set_index("subscription_tier")
 for tier in ["Free", "Premium", "Family"]:
     checks.append((f"{tier} listeners", sum(x["listeners"] for x in cubes["sessions_tier"] if x["st"] == tier), int(rbt.loc[tier, "unique_users"])))
+
+# User-history cubes against both runs' outputs (all users, and EXCLUDE_FRAUD=1 in non_fraud/).
+def pick(name, genuine, **keys):
+    rows = [x for x in cubes[name] if (not genuine or x["f"] == 0)]
+    return [x for x in rows if all(x[k] == v for k, v in keys.items())]
+
+for genuine, out in [(False, OUTPUT_DIR), (True, OUTPUT_DIR / "non_fraud")]:
+    tag = "genuine " if genuine else ""
+    hk = "hg" if genuine else "h"
+    ek = "eg" if genuine else "e"
+    fc = json.load(open(out / "free_conversion.json"))
+    heavy = pick("free_conv", genuine, **{hk: 1})
+    light = pick("free_conv", genuine, **{hk: 0})
+    checks.append((f"{tag}heavy free users", sum(x["users"] for x in heavy), fc["heavy_free_users"]))
+    checks.append((f"{tag}light free users", sum(x["users"] for x in light), fc["light_free_users"]))
+    checks.append((f"{tag}heavy free upgrade %", r(sum(x["upgraded"] for x in heavy) / sum(x["users"] for x in heavy) * 100, 1), fc["heavy_free_conversion_pct"]))
+    checks.append((f"{tag}heavy threshold", int(thr_gen if genuine else thr_all), fc["heavy_threshold_sessions"]))
+    cbe = pd.read_csv(out / "churn_by_engagement.csv")
+    for i, row in cbe.iterrows():
+        cells = pick("early_churn", genuine, **{ek: i})
+        checks.append((f"{tag}{row['engagement_bucket']} users", sum(x["users"] for x in cells), int(row["user_count"])))
+        checks.append((f"{tag}{row['engagement_bucket']} churned", sum(x["churned"] for x in cells), int(row["churned_count"])))
+    pcb = json.load(open(out / "pre_churn_behavior.json"))
+    for w, key in [("0_90", "0_90_days_before_churn"), ("90_180", "90_180_days_before_churn"), ("stay_g" if genuine else "stay", "non_churned_last_90_days")]:
+        cells = pick("pre_churn", genuine, w=w)
+        n, u_ = sum(x["sessions"] for x in cells), sum(x["users"] for x in cells)
+        checks.append((f"{tag}{w} users", u_, pcb[key]["unique_users"]))
+        checks.append((f"{tag}{w} sessions per user", r(n / u_, 1), pcb[key]["sessions_per_user"]))
+        checks.append((f"{tag}{w} skip %", r(sum(x["skips"] for x in cells) / n * 100, 1), pcb[key]["skip_rate_pct"]))
+
+    tmm = pd.read_csv(out / "tier_migration_matrix.csv", index_col=0)
+    for fr in ["Free", "Premium", "Family"]:
+        for to in ["Free", "Premium", "Family"]:
+            checks.append((f"{tag}{fr} to {to}", sum(x["events"] for x in pick("migration", genuine, fr=fr, to=to)), int(tmm.loc[fr, to])))
+
 failed = [c for c in checks if abs(float(c[1]) - float(c[2])) > 0.011]
 for name, got, want in checks:
     print(f"  {'OK ' if (name, got, want) not in failed else 'BAD'} {name}: {got} (outputs: {want})")

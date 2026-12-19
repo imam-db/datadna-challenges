@@ -3,8 +3,8 @@ import { TabShell } from '../components/TabShell';
 import { SortableTable } from '../components/SortableTable';
 import { useData, useFilters } from '../store';
 import { applyFilters, type FilterDimension, type Row } from '../lib/filters';
-import { selectionFrom } from '../lib/cubes';
-import { engagementByTier, genreRows, hourlyRows, monthlyTrendRows, weekdayRows } from '../lib/views';
+import { hasCubes, selectionFrom } from '../lib/cubes';
+import { engagementByTier, genreRows, hourlyRows, monthlyTrendRows, preChurn, weekdayRows } from '../lib/views';
 import { indexAgainst } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
 import { GRID, fmtCompact, tipRows, yearTick } from '../charts/common';
@@ -24,7 +24,9 @@ export function ListeningTab() {
   const trends = monthlyTrendRows(data, sel) ?? applyFilters(data.monthly_trends, state, ['dateRange']);
   const genres = [...(genreRows(data, sel) ?? data.skip_by_genre ?? [])].sort((a, b) => n(a.skip_rate) - n(b.skip_rate));
   const tiers = engagementByTier(data, sel) ?? applyFilters(data.engagement_by_tier, state, ['tier']);
-  const pre = data.pre_churn_behavior;
+  // With cubes the card follows country and tier; a selection without cancellations has nothing to compare.
+  const preV = hasCubes(data) && data.cubes?.pre_churn ? preChurn(data, sel) : undefined;
+  const pre = preV === undefined ? data.pre_churn_behavior : preV;
 
   const sessionBar = (rows: Row[], key: string, highlight?: (r: Row) => boolean) => ({
     grid: { ...GRID, top: 32 },
@@ -120,7 +122,8 @@ export function ListeningTab() {
         <ChartCard
           title="Listening before a cancellation"
           why="Users in the 90 and 180 days before they cancel, against users who stayed (100). Before cancelling, sessions get shorter and skips more frequent."
-          raw={pre}
+          raw={preV === null ? null : pre}
+          supports={preV !== undefined ? ['country', 'tier'] : []}
           height={250}
           build={() => {
             const base = pre!.non_churned_last_90_days;

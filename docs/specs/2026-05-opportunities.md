@@ -21,12 +21,12 @@ Four levers, each a card with its assumption (a slider where it makes sense), th
 | Raise paid share in the weakest markets | the two markets with the lowest share of paying users at the end month (`mrr_level`, `users`) | extra points of paid share, 0–15, default 5 | extra paying users × average MRR per paying user |
 | Fraud-flagged accounts | MRR from flagged users at the end month | none | MRR that goes if flagged accounts are removed: a downside, not a gain |
 
-A summary bar chart puts the three gains side by side, in MRR per month, with their total under it. The fraud downside ($4,032 against about $600 of gains with the defaults) would turn the gains into slivers on the same axis, so the note under the chart states it and how many times the gains it is. When a country or tier filter is on, the upgrade bar is labelled "all markets" and left out of the total, since it cannot narrow to the selection.
+A summary bar chart puts the three gains side by side, in MRR per month, with their total under it. The fraud downside ($4,032 against about $600 of gains with the defaults) would turn the gains into slivers on the same axis, so the note under the chart states it and how many times the gains it is. When a country or tier filter is on, the upgrade bar follows it like the others (since 2026-12-19, through the `free_conv` cube; see the filters spec). Data without that cube falls back to labelling the bar "all markets" and leaving it out of the total.
 
 ## Filters
 
 - Country, tier and the fraud switch narrow the users of the retention, market and fraud levers, and the average MRR per paying user. The date range sets the end month and the 12-month window.
-- The upgrade lever reads `free_conversion`, which exists for all users and for users without a flag, so it follows the fraud switch only and says "Not filtered by" for the rest.
+- The upgrade lever reads the `free_conv` cube, so it follows country, tier and the fraud switch; each extra upgrade is valued at the average MRR of a paying user in the selected markets, all tiers. Without the cube it reads `free_conversion` and follows the fraud switch only.
 - With the fraud switch on Exclude, the fraud card shows that flagged users are excluded and that the figure is from all users.
 - The slider values are not kept in the URL; they are what-if inputs, not a view to share.
 

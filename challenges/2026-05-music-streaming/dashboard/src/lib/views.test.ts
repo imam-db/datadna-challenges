@@ -7,8 +7,8 @@ import type { DashboardData } from './types';
 import { cubeRows, select, total, type Selection } from './cubes';
 import { dataForPopulation } from './population';
 import {
-  cancellations, cohortRows, countryMoney, deviceFraud, engagementByTier, fraudRates, genreRows,
-  hourlyFraud, hourlyRows, kpis, ltvRows, mrrRows, revenueByTier, scorecardValues, tierMix, weekdayRows,
+  cancellations, churnByEngagement, cohortRows, countryMoney, deviceFraud, engagementByTier, fraudRates, freeConversion, genreRows,
+  hourlyFraud, hourlyRows, kpis, ltvRows, migrationMatrix, mrrRows, preChurn, revenueByTier, scorecardValues, tierMix, weekdayRows,
 } from './views';
 
 const data = raw as unknown as DashboardData;
@@ -168,5 +168,59 @@ describe('committed cubes', () => {
       expect(cols).not.toContain('user_id');
       expect(cols.some((c) => /date|_ts$|day/.test(c))).toBe(false);
     }
+  });
+});
+
+describe('user-history views (free conversion, early churn, pre-churn, tier migration)', () => {
+  const genuine = dataForPopulation(data, 'genuine', 'segments');
+  const gsel: Selection = { ...none, population: 'genuine' };
+  const cases: [string, DashboardData, Selection, NonNullable<DashboardData['non_fraud']>][] = [
+    ['all users', data, none, data as NonNullable<DashboardData['non_fraud']>],
+    ['users without a flag', genuine, gsel, data.non_fraud!],
+  ];
+
+  for (const [name, d, s, fixed] of cases) {
+    it(`match the fixed tables without filters: ${name}`, () => {
+      expect(freeConversion(d, s)).toEqual(fixed.free_conversion);
+      const churn = churnByEngagement(d, s)!;
+      const want = fixed.churn_by_engagement!;
+      expect(churn.map((r) => [r.engagement_bucket, r.user_count, r.churned_count])).toEqual(want.map((r) => [r.engagement_bucket, r.user_count, r.churned_count]));
+      churn.forEach((r, i) => close(Number(r.churn_rate), Number(want[i].churn_rate), 1e-9));
+      const pre = preChurn(d, s)!;
+      for (const [k, v] of Object.entries(fixed.pre_churn_behavior!)) {
+        expect(pre[k].unique_users).toBe(v.unique_users);
+        close(pre[k].sessions_per_user, v.sessions_per_user, 0.051);
+        close(pre[k].skip_rate_pct, v.skip_rate_pct, 0.051);
+        close(pre[k].avg_duration_sec, v.avg_duration_sec, 0.051);
+      }
+      expect(migrationMatrix(d, s)).toEqual(fixed.tier_migration_matrix);
+    });
+  }
+
+  it('countries add up to the whole: Free listeners, churned users and tier changes', () => {
+    for (const population of ['all', 'genuine'] as const) {
+      const d = population === 'genuine' ? genuine : data;
+      const whole: Selection = { ...none, population };
+      const parts = COUNTRIES.map((c) => ({ ...whole, countries: [c] }));
+      const free = (s: Selection) => { const f = freeConversion(d, s)!; return f.heavy_free_users + f.light_free_users; };
+      expect(parts.reduce((a, p) => a + free(p), 0)).toBe(free(whole));
+      const churned = (s: Selection) => churnByEngagement(d, s)!.reduce((a, r) => a + Number(r.churned_count), 0);
+      expect(parts.reduce((a, p) => a + churned(p), 0)).toBe(churned(whole));
+      const moves = (s: Selection) => Number(migrationMatrix(d, s)!.at(-1)!.All);
+      expect(parts.reduce((a, p) => a + moves(p), 0)).toBe(moves(whole));
+    }
+  });
+
+  it('a tier filter without Free has no Free listeners; a filter keeps the threshold', () => {
+    const premium = freeConversion(data, { ...none, tiers: ['Premium'] })!;
+    expect(premium.heavy_free_users + premium.light_free_users).toBe(0);
+    expect(freeConversion(data, { ...none, countries: ['FR'] })!.heavy_threshold_sessions).toBe(97);
+    expect(freeConversion(genuine, { ...gsel, countries: ['FR'] })!.heavy_threshold_sessions).toBe(60);
+  });
+
+  it('ignore the date range', () => {
+    const ranged: Selection = { ...none, dateRange: ['2023-01', '2023-06'] };
+    expect(freeConversion(data, ranged)).toEqual(freeConversion(data, none));
+    expect(migrationMatrix(data, ranged)).toEqual(migrationMatrix(data, none));
   });
 });

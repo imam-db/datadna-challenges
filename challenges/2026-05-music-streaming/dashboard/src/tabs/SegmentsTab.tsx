@@ -4,7 +4,7 @@ import { TabShell } from '../components/TabShell';
 import { useData, useFilters } from '../store';
 import { applyFilters, type FilterDimension, type Row } from '../lib/filters';
 import { selectionFrom } from '../lib/cubes';
-import { ltvRows as ltvView, tierMix } from '../lib/views';
+import { churnByEngagement, freeConversion, ltvRows as ltvView, migrationMatrix, tierMix } from '../lib/views';
 import { TIERS, migrationSankey, visibleTiers } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
 import { GRID, fmtCurrency0, tipRows } from '../charts/common';
@@ -37,9 +37,13 @@ export function SegmentsTab() {
   const ltvRows = ltvView(data, sel, segment === 'tier' ? 't' : segment === 'country' ? 'c' : 'age')
     ?? (segment === 'tier' ? applyFilters(ltv.rows, state, ['tier']) : segment === 'country' ? applyFilters(ltv.rows, state, ['country']) : (ltv.rows ?? []));
 
-  const sankey = migrationSankey(data.tier_migration_matrix);
-  const churn = data.churn_by_engagement ?? [];
-  const fc = data.free_conversion;
+  // User-history cards follow country and tier through the cubes; older data falls back to the fixed tables.
+  const migrationV = migrationMatrix(data, sel);
+  const churnV = churnByEngagement(data, sel);
+  const fcV = freeConversion(data, sel);
+  const sankey = migrationSankey(migrationV ?? data.tier_migration_matrix);
+  const churn = churnV ?? data.churn_by_engagement ?? [];
+  const fc = fcV ?? data.free_conversion;
 
   const stackOption = (rows: Row[], key: string) => ({
     grid: { ...GRID, top: 32 },
@@ -111,8 +115,10 @@ export function SegmentsTab() {
             </div>
           }
         />
-        <Panel title="Free-to-paid conversion" supports={[]} why="Share of Free listeners who later upgraded. Heavy listeners (97 or more sessions) upgrade far more often than light ones.">
-          {fc ? (
+        <Panel title="Free-to-paid conversion" supports={fcV ? ['country', 'tier'] : []} why={`Share of Free listeners who later upgraded. Heavy listeners (the top quarter by sessions${fc ? `, ${fc.heavy_threshold_sessions} or more` : ""}) upgrade far more often than light ones.`}>
+          {fc && fc.heavy_free_users + fc.light_free_users === 0 ? (
+            <p className="py-10 text-center text-sm text-muted">No Free listeners in this selection.</p>
+          ) : fc ? (
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-lg border border-line p-3">
                 <div className="font-mono text-[10px] uppercase tracking-wider text-muted">Heavy free users</div>
@@ -133,6 +139,8 @@ export function SegmentsTab() {
           title="Churn by early engagement"
           why="Share of users who later cancelled, grouped by how much they listened in their first 90 days."
           raw={data.churn_by_engagement}
+          rows={churn}
+          supports={churnV ? ['country', 'tier'] : []}
           height={190}
           build={() => ({
             grid: { ...GRID, top: 20 },
@@ -157,6 +165,7 @@ export function SegmentsTab() {
           why="Tier changes between Free, Premium and Family. Flows into Free are lost MRR."
           raw={data.tier_migration_matrix}
           rows={sankey.links}
+          supports={migrationV ? ['country', 'tier'] : []}
           height={260}
           build={() => ({
             tooltip: { trigger: 'item' },

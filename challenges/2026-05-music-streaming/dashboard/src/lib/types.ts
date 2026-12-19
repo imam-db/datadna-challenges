@@ -144,7 +144,15 @@ export interface DashboardData {
   /** The same datasets without fraud-flagged users; no fraud datasets and no fraud_* headline fields. */
   non_fraud?: Omit<DashboardData, 'non_fraud' | '_narratives' | '_manifest' | 'cubes' | '_population'>;
   /** Filter cubes (ADR 0005). */
-  cubes?: Partial<Record<import('./cubes').CubeName, import('./cubes').CubeData>> & { _meta?: { data_end?: string } };
+  cubes?: Partial<Record<import('./cubes').CubeName, import('./cubes').CubeData>> & {
+    _meta?: {
+      data_end?: string;
+      /** Sessions from which a Free listener counts as heavy, per population. */
+      heavy_threshold?: { all?: number; genuine?: number };
+      /** Names of the early-engagement quartiles, in order (cube keys e/eg are their index). */
+      engagement_buckets?: string[];
+    };
+  };
   /** Set by the app: 'genuine' when this view excludes fraud-flagged users. */
   _population?: 'all' | 'genuine';
 }

@@ -3,7 +3,7 @@
 // the filter cubes and return null when the data has none.
 import type { DashboardData } from './types';
 import { cubeRows, endMonth, hasCubes, mrrAt, select, sumBy, total, type Selection } from './cubes';
-import { countryNames } from './views';
+import { countryNames, freeConversion } from './views';
 
 function months(data: DashboardData): string[] {
   return [...new Set(cubeRows(data.cubes?.mrr_level).map((r) => String(r.month)))].sort();
@@ -49,24 +49,33 @@ export interface UpgradeLever {
   avgPaid: number;
   gain: number;
   share: number | null;
+  /** True when the lever covers the selected markets and tiers; false = all markets (older data). */
+  followsFilters: boolean;
 }
 
-/** Light Free listeners upgrading at `targetPct` instead of today's rate. Follows the fraud switch only. */
+/**
+ * Light Free listeners upgrading at `targetPct` instead of today's rate. With the free_conv cube it
+ * covers the selected markets and tiers; each extra upgrade is valued at the average MRR of a paying
+ * user in the selected markets (all tiers, since a tier filter of Free has no paying users).
+ */
 export function upgradeLever(data: DashboardData, sel: Selection, targetPct: number): UpgradeLever | null {
-  const fc = data.free_conversion;
-  if (!fc || !hasCubes(data)) return null;
-  // The conversion table has no country or tier; the paid MRR it is valued at uses the same users.
-  const base = endMrr(data, { ...sel, countries: [], tiers: [] });
+  if (!hasCubes(data)) return null;
+  const cubed = freeConversion(data, sel);
+  const fc = cubed ?? data.free_conversion;
+  if (!fc) return null;
+  const valueAt = endMrr(data, cubed ? { ...sel, tiers: [] } : { ...sel, countries: [], tiers: [] });
+  const base = cubed ? endMrr(data, sel) : valueAt;
   const extraUsers = Math.max(0, (fc.light_free_users * (targetPct - fc.light_free_conversion_pct)) / 100);
-  const gain = extraUsers * base.avgPaid;
+  const gain = extraUsers * valueAt.avgPaid;
   return {
     lightFreeUsers: fc.light_free_users,
     currentPct: fc.light_free_conversion_pct,
     heavyPct: fc.heavy_free_conversion_pct,
     extraUsers,
-    avgPaid: base.avgPaid,
+    avgPaid: valueAt.avgPaid,
     gain,
     share: base.mrr ? gain / base.mrr : null,
+    followsFilters: !!cubed,
   };
 }
 

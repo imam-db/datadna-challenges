@@ -86,9 +86,9 @@ export function OpportunitiesTab() {
 
   // The fraud downside is an order of magnitude larger; on the same axis the gains would be slivers,
   // so it sits in the note under the chart and in its own card.
-  // The upgrade lever cannot narrow to a market or tier: with those filters on it is labelled
-  // and left out of the total, which would otherwise mix two sets of users.
-  const narrowed = state.countries.length > 0 || state.tiers.length > 0;
+  // Without the free_conv cube (older data) the upgrade lever cannot narrow to a market or tier:
+  // with those filters on it is labelled and left out of the total, which would otherwise mix two sets of users.
+  const narrowed = (state.countries.length > 0 || state.tiers.length > 0) && !!u && !u.followsFilters;
   const bars: [string, number, string][] = [
     [narrowed ? 'Upgrade (all markets)' : 'Upgrade light Free', u?.gain ?? 0, COLORS.accent],
     ['Keep cancellers', r.kept, COLORS.blue],
@@ -141,10 +141,12 @@ export function OpportunitiesTab() {
       <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         <Panel
           title="Upgrade light Free listeners"
-          supports={[]}
+          supports={u?.followsFilters ? ['country', 'tier'] : []}
           why="Free listeners below the heaviest quarter upgrade less often than heavy ones. Each extra upgrade is valued at the average MRR of a paying user."
         >
-          {u ? (
+          {u && u.lightFreeUsers === 0 ? (
+            <p className="py-6 text-center text-sm text-muted">No light Free listeners in this selection.</p>
+          ) : u ? (
             <>
               <Facts rows={[
                 ['Light Free listeners', String(u.lightFreeUsers)],
@@ -152,7 +154,7 @@ export function OpportunitiesTab() {
                 ['Heavy listeners upgrade', `${u.heavyPct.toFixed(1)}%`],
                 ['Average MRR per paying user', formatCurrency(u.avgPaid)],
               ]} />
-              <Slider label="Target upgrade rate" value={target} min={Math.ceil(u.currentPct)} max={90} unit="%" onChange={setTarget} />
+              <Slider label="Target upgrade rate" value={Math.max(target, Math.ceil(u.currentPct))} min={Math.ceil(u.currentPct)} max={90} unit="%" onChange={setTarget} />
               <Result value={u.gain} share={u.share} caption={`about ${users(u.extraUsers)} more paying users`} />
             </>
           ) : (

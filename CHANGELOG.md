@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | user-history filters | May 2026 dashboard: free-to-paid conversion, churn by early engagement, listening before a cancellation, tier migration and the upgrade lever now follow country and tier, from four new cubes; conversion tooltip no longer hard-codes 97 sessions | [Spec](docs/specs/2026-05-filters.md) |
 | 2026-12-19 | leakage by artist | May 2026 dashboard: Fraud tab card splitting each artist's revenue into flagged and other; flagged accounts bring 81.2% of the top 20 artists' revenue, and over half for 255 of 377 artists | [Spec](docs/specs/2026-05-non-fraud-view.md) |
 | 2026-12-19 | entry image | May 2026 entry image retaken: it now shows the seventh tab, Opportunities; alt text mentions the filters and the new tab | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
 | 2026-12-19 | opportunity sizing | May 2026 dashboard: new Opportunities tab sizing upgrades, retention, paid share in the weakest markets and the fraud downside, with sliders for the assumptions; findings lead on which lever is biggest | [Spec](docs/specs/2026-05-opportunities.md) |
@@ -22,6 +23,21 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-19: user-history filters
+
+### Added
+- `06_filter_cubes.py`: four cubes, `free_conv`, `early_churn`, `pre_churn` and `migration`, keyed by segment like the others. Thresholds and quartiles stay those of the population shown (heavy Free listener: 97 sessions for all users, 60 without flagged users), so a filter only adds up users. The script checks them against both runs' tables (70 checks, all pass). `data.json` grows by about 37 KB.
+- `freeConversion`, `churnByEngagement`, `preChurn` and `migrationMatrix` in `src/lib/views.ts`, with tests: no filter equals the fixed tables for both populations, countries add up to the whole, a filter keeps the threshold, the date range is ignored.
+
+### Changed
+- Segments: free-to-paid conversion, churn by early engagement and tier migration follow country and tier; Listening: listening before a cancellation follows them too. A tier filter without Free says "No Free listeners in this selection".
+- Opportunities: the upgrade lever follows country and tier, valued at the average paid MRR of the selected markets; it is no longer labelled "all markets" or left out of the total. Unfiltered it is unchanged (+$302 at 60%).
+- `docs/specs/2026-05-filters.md`: new section on the user-history cubes; `docs/specs/2026-05-opportunities.md`: upgrade lever rules.
+
+### Fixed
+- Segments: the free-to-paid tooltip said "97 or more sessions" also with flagged users excluded, where the threshold is 60; it now reads the threshold from the data.
+- An Opportunities property test assumed every selection already upgrades above 30%; it now checks that a target at today's rate adds nothing and a higher target never adds less.
 
 ## 2026-12-19: leakage by artist
 
