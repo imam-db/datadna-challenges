@@ -1,7 +1,7 @@
 # May 2026: music streaming platform
 
 - Challenge: [May 2026 DataDNA – Music Streaming Platform Performance Analytics Challenge](https://datadna.onyxdata.co.uk/challenges/may-2026-datadna-engagement-subscription-churn-content-performance-analytics-challenge/)
-- Ran 1–24 May 2026 (deadline 24 May). **Not submitted**, so it appears in the gallery as `practice`, without a score, once there is a dashboard image.
+- Ran 1–24 May 2026 (deadline 24 May). **Not submitted**, so it is in the gallery as `practice`, without a score. The gallery image is the dashboard's Executive tab at 1600×1040.
 - All data is synthetic.
 
 ## The brief, in short
@@ -16,11 +16,11 @@ The dataset is a star schema: nine dimensions (user, artist, track, genre, devic
 | --- | --- |
 | `analysis/findings.md` | The findings report: headline numbers, top findings, recommendations |
 | `analysis/scripts/` | Python (pandas) scripts, run in order `00` to `05` |
-| `dashboard/` | A self-contained HTML dashboard, **unfinished**: utilities, state, filters and components with tests; tab renderers and the build script are not written yet (see `dashboard/spec/tasks.md`) |
-| `dashboard/spec/` | Requirements, design and task list for the dashboard |
+| `dashboard/` | Six-tab dashboard (executive, revenue, listening, content, segments, fraud) with a global country/tier/date filter. Vite + React + TypeScript + Tailwind 4 + ECharts, like the gallery ([ADR 0003](../../docs/adr/0003-challenge-dashboards-in-react.md)) |
+| `dashboard/spec/` | Requirements, design and task list. Written for the earlier vanilla-JS plan; `tasks.md` notes the switch to React and lists the deviations |
 
 ## Reproduce
 
 1. Download the dataset ZIP from the challenge page and unzip the CSVs into `data/` in this folder (ignored by git, ADR 0002).
 2. `pip install -r analysis/requirements.txt`, then run each script in `analysis/scripts/` from this folder. They read `data/` and write `analysis/outputs/` (also ignored by git).
-3. Dashboard tests: `cd dashboard && npm install && npm test`.
+3. Dashboard: `cd dashboard && npm install`, then `npm run dev` (it runs `npm run data` first, which reads `analysis/outputs/` and writes the git-ignored `src/generated/data.json`). `npm test` and `npm run build` work the same way; `dist/` is not committed. Per-user outputs are only used as aggregates.

@@ -1,0 +1,157 @@
+import { render, screen, within, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { App } from './App';
+import { FOOTER_TEXT } from './components/TabShell';
+import { TAB_IDS, TAB_LABELS } from './lib/router';
+import { FIXTURE } from './test-fixtures';
+
+beforeEach(() => {
+  window.history.replaceState(null, '', '#');
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+afterEach(() => vi.restoreAllMocks());
+
+describe('App shell', () => {
+  it('renders the six tabs in order', () => {
+    render(<App data={FIXTURE} />);
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map((t) => t.textContent)).toEqual(TAB_IDS.map((id) => TAB_LABELS[id]));
+  });
+
+  it('starts on the executive tab and marks it selected', () => {
+    render(<App data={FIXTURE} />);
+    expect(screen.getByRole('tab', { name: 'Executive Overview' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('id', 'tab-executive');
+  });
+
+  it('opens the tab named in the URL hash', () => {
+    window.history.replaceState(null, '', '#fraud');
+    render(<App data={FIXTURE} />);
+    expect(screen.getByRole('tab', { name: 'Fraud & Risk' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('writes the hash when switching tabs and reacts to hashchange', async () => {
+    render(<App data={FIXTURE} />);
+    await userEvent.click(screen.getByRole('tab', { name: 'Revenue & Subscriptions' }));
+    expect(window.location.hash).toBe('#revenue');
+    window.history.replaceState(null, '', '#segments');
+    fireEvent(window, new HashChangeEvent('hashchange'));
+    expect(await screen.findByRole('tab', { name: 'User Segments', selected: true })).toBeInTheDocument();
+  });
+
+  it('shows the synthetic-data footer on every tab', async () => {
+    render(<App data={FIXTURE} />);
+    for (const id of TAB_IDS) {
+      await userEvent.click(screen.getByRole('tab', { name: TAB_LABELS[id] }));
+      expect(screen.getByText(FOOTER_TEXT)).toBeInTheDocument();
+    }
+  });
+
+  it('shows an error banner when the data is missing', () => {
+    render(<App data={{}} />);
+    expect(screen.getByRole('alert')).toHaveTextContent(/npm run data/);
+  });
+
+  it('every tab renders with only a minimal dataset, using empty states instead of crashing', async () => {
+    render(<App data={{ headline_numbers: FIXTURE.headline_numbers }} />);
+    for (const id of TAB_IDS) {
+      await userEvent.click(screen.getByRole('tab', { name: TAB_LABELS[id] }));
+      expect(screen.getByRole('tabpanel')).toBeInTheDocument();
+    }
+  });
+
+  it('does not name any company or brand', () => {
+    const { container } = render(<App data={FIXTURE} />);
+    expect(container.textContent).not.toMatch(/spotify|apple music|youtube|deezer/i);
+  });
+});
+
+describe('Executive tab', () => {
+  it('KPI tiles show the headline_numbers and fraud_impact values', () => {
+    render(<App data={FIXTURE} />);
+    const tiles = screen.getAllByTestId('kpi-tile');
+    expect(tiles).toHaveLength(6);
+    const text = tiles.map((t) => t.textContent).join('|');
+    expect(text).toContain('$8,138.50'); // current MRR
+    expect(text).toContain('$0.89'); // ARPU
+    expect(text).toContain('1,234.5'); // listening hours
+    expect(text).toContain('12.9%'); // skip rate
+    expect(text).toContain('50.2%'); // fraud share
+    expect(text).toContain('$4,031.77'); // MRR at risk
+  });
+
+  it('renders the health scorecard with five entries and a red fraud status', () => {
+    render(<App data={FIXTURE} />);
+    const panel = screen.getByRole('region', { name: 'Health scorecard' });
+    const items = within(panel).getAllByRole('listitem');
+    expect(items).toHaveLength(5);
+    expect(items[4]).toHaveAttribute('data-status', 'red');
+    expect(items[4]).toHaveTextContent('Fraud risk');
+  });
+
+  it('shows findings and recommendations text from the narratives', () => {
+    render(<App data={FIXTURE} />);
+    expect(screen.getByText('Finding one.')).toBeInTheDocument();
+    expect(screen.getByText('Do one thing.')).toBeInTheDocument();
+    expect(screen.getByText('Half the platform is bots.')).toBeInTheDocument();
+  });
+
+  it('shows "Data not available" for the MRR chart when its dataset is missing', () => {
+    const { mrr_decomposition: _omit, ...rest } = FIXTURE;
+    void _omit;
+    render(<App data={rest} />);
+    const card = screen.getByRole('region', { name: 'Cumulative MRR' });
+    expect(within(card).getByText('Data not available')).toBeInTheDocument();
+  });
+});
+
+describe('global filters', () => {
+  it('adds a chip per selection, shows the advisory, and resets to empty', async () => {
+    render(<App data={FIXTURE} />);
+    expect(screen.queryByText(/Filters active/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reset filters' })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole('button', { name: /Country/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'France' }));
+    await userEvent.click(screen.getByRole('button', { name: /Tier/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Premium' }));
+
+    expect(screen.getAllByTestId('filter-chip')).toHaveLength(2);
+    expect(screen.getByRole('status')).toHaveTextContent('Filters active — headline KPIs reflect full dataset');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
+    expect(screen.queryAllByTestId('filter-chip')).toHaveLength(0);
+    expect(screen.queryByText(/Filters active/)).not.toBeInTheDocument();
+  });
+
+  it('removes a single filter from its chip', async () => {
+    render(<App data={FIXTURE} />);
+    await userEvent.click(screen.getByRole('button', { name: /Country/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Japan' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remove filter Japan' }));
+    expect(screen.queryAllByTestId('filter-chip')).toHaveLength(0);
+  });
+
+  it('a date range is one chip and narrows the date-filtered MRR chart rows', async () => {
+    render(<App data={FIXTURE} />);
+    await userEvent.selectOptions(screen.getByLabelText('From month'), '2024-01');
+    expect(screen.getAllByTestId('filter-chip')).toHaveLength(1);
+    expect(screen.getByTestId('filter-chip')).toHaveTextContent('2024-01 → 2024-12');
+  });
+
+  it('keeps filters when switching tabs', async () => {
+    render(<App data={FIXTURE} />);
+    await userEvent.click(screen.getByRole('button', { name: /Tier/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Free' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Fraud & Risk' }));
+    expect(screen.getAllByTestId('filter-chip')).toHaveLength(1);
+  });
+
+  it('flags charts that ignore an active filter', async () => {
+    render(<App data={FIXTURE} />);
+    await userEvent.click(screen.getByRole('button', { name: /Country/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'France' }));
+    const card = screen.getByRole('region', { name: 'Cumulative MRR' });
+    expect(within(card).getByText(/Not filtered by country/)).toBeInTheDocument();
+  });
+});

@@ -1,0 +1,85 @@
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { ChartCard } from './ChartCard';
+import { KpiTile } from './KpiTile';
+import { SortableTable } from './SortableTable';
+import { FilterProvider } from '../store';
+
+beforeEach(() => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+afterEach(() => vi.restoreAllMocks());
+
+const wrap = (ui: React.ReactElement) => render(<FilterProvider>{ui}</FilterProvider>);
+
+describe('KpiTile', () => {
+  it('formats by type', () => {
+    render(<KpiTile label="MRR" value={8138.5} format="currency" />);
+    expect(screen.getByText('$8,138.50')).toBeInTheDocument();
+  });
+  it('shows a dash for non-finite values', () => {
+    render(<KpiTile label="X" value={NaN} format="percent" />);
+    expect(screen.getByText('—')).toBeInTheDocument();
+  });
+  it('renders trend and caption', () => {
+    render(<KpiTile label="X" value={1} trend={{ direction: 'up', label: '+12% YoY' }} caption="note" />);
+    expect(screen.getByText(/\+12% YoY/)).toBeInTheDocument();
+    expect(screen.getByText('note')).toBeInTheDocument();
+  });
+});
+
+describe('SortableTable', () => {
+  const rows = [{ name: 'b', n: 2 }, { name: 'a', n: 10 }, { name: 'c', n: 1 }];
+  const columns = [{ key: 'name', label: 'Name' }, { key: 'n', label: 'N', align: 'right' as const }];
+  const order = () => screen.getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell')[0].textContent);
+
+  it('sorts numbers numerically, toggles direction, and sorts strings', async () => {
+    render(<SortableTable columns={columns} rows={rows} />);
+    await userEvent.click(screen.getByRole('button', { name: 'N' }));
+    expect(order()).toEqual(['a', 'b', 'c']); // descending first
+    await userEvent.click(screen.getByRole('button', { name: /^N [↑↓]/ }));
+    expect(order()).toEqual(['c', 'b', 'a']);
+    await userEvent.click(screen.getByRole('button', { name: 'Name' }));
+    expect(order()).toEqual(['c', 'b', 'a']); // name descending
+  });
+
+  it('honours limit and default sort', () => {
+    render(<SortableTable columns={columns} rows={rows} defaultSort={{ key: 'n', dir: 'desc' }} limit={2} />);
+    expect(order()).toEqual(['a', 'b']);
+  });
+});
+
+describe('ChartCard', () => {
+  const ok = () => ({ series: [] });
+
+  it('shows "Data not available" when the dataset is missing', () => {
+    wrap(<ChartCard title="T" why="w" raw={undefined} build={ok} />);
+    expect(screen.getByText('Data not available')).toBeInTheDocument();
+  });
+
+  it('shows the filtered-empty message when no rows survive the filter', () => {
+    wrap(<ChartCard title="T" why="w" raw={[{ a: 1 }]} rows={[]} build={ok} />);
+    expect(screen.getByText('No data for current filter selection')).toBeInTheDocument();
+  });
+
+  it('isolates a throwing chart: placeholder, sibling charts still render', () => {
+    wrap(
+      <>
+        <ChartCard title="Broken" why="w" raw={[1]} rows={[1]} build={() => { throw new Error('boom'); }} />
+        <ChartCard title="Other" why="w" raw={undefined} build={ok} />
+      </>,
+    );
+    expect(within(screen.getByRole('region', { name: 'Broken' })).getByRole('alert')).toHaveTextContent(/could not be drawn/);
+    expect(within(screen.getByRole('region', { name: 'Other' })).getByText('Data not available')).toBeInTheDocument();
+  });
+
+  it('reveals the why-this-matters text on focus and hides it on blur', async () => {
+    wrap(<ChartCard title="T" why="Because it matters." raw={undefined} build={ok} />);
+    const btn = screen.getByRole('button', { name: 'Why this matters' });
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    act(() => btn.focus());
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Because it matters.');
+    act(() => btn.blur());
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  });
+});

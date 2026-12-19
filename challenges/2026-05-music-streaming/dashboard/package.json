@@ -1,16 +1,36 @@
 {
   "name": "streaming-analytics-dashboard",
-  "version": "1.0.0",
-  "description": "Self-contained HTML dashboard for music streaming analytics",
+  "version": "2.0.0",
+  "private": true,
+  "description": "React dashboard for the May 2026 DataDNA music streaming challenge",
   "type": "module",
   "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "dev": "npm run data && vite",
+    "build": "npm run data && tsc -b && vite build",
     "test": "vitest --run",
-    "test:watch": "vitest",
-    "test:property": "vitest --run tests/*.property.test.js"
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "echarts": "^5.6.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "vitest": "^3.1.3",
-    "fast-check": "^4.1.1",
-    "jsdom": "^26.1.0"
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "fast-check": "^5.0.1",
+    "jsdom": "^31.3.0",
+    "papaparse": "^5.5.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }

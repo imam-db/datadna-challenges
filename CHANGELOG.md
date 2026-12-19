@@ -4,9 +4,24 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | May 2026 dashboard | May 2026 dashboard rebuilt and finished in React like the gallery; first gallery entry: May 2026 as practice | [ADR 0003](docs/adr/0003-challenge-dashboards-in-react.md), [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-19: May 2026 dashboard and first entry
+
+### Added
+- First gallery entry: May 2026 music streaming, `practice`, with the dashboard's Executive tab as its image (`public/entries/2026-05-music-streaming.webp`, 1600×1040, 110 KB).
+- ADR 0003: challenge dashboards use the gallery's stack.
+
+### Changed
+- `challenges/2026-05-music-streaming/dashboard/` rebuilt in Vite + React + TypeScript + Tailwind 4 with ECharts from npm: all six tabs, filter bar with chips, hash-synced tabs, empty and error states per chart, "why this matters" notes, narratives from `findings.md`. The finished vanilla logic was ported to TypeScript; the old JS, `template.html` and the planned Python build were removed. 208 tests.
+- Its data comes from `scripts/build-data.mjs`, which writes the git-ignored `src/generated/data.json`; per-user outputs reach the app only as aggregates.
+- `.gitignore`: dashboards' `src/generated/`.
+
+### Fixed
+- Filter menus close on Escape even when focus is on a checkbox inside them.
 
 ## 2026-12-19: May 2026 work
 
