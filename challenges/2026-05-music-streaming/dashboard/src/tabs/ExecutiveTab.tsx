@@ -38,7 +38,8 @@ export function ExecutiveTab() {
         <KpiTile label="Revenue per user" value={h?.arpu_session_revenue_usd} format="currency" caption="session revenue, 2021–2024" />
         <KpiTile label="Listening hours" value={h?.total_listening_hours} format="integer" caption="2021–2024" />
         <KpiTile label="Skip rate" value={h?.skip_rate_pct} format="percent100" caption="of all sessions" />
-        <KpiTile label="Fraud-flagged users" value={h?.fraud_pct} format="percent100" tone="bad" caption={h ? `${h.fraud_flagged_users} of ${h.total_users} users` : undefined} />
+        {/* fraud_impact always covers all users, also when fraud-flagged users are excluded from the other numbers. */}
+        <KpiTile label="Fraud-flagged users" value={f?.fraud_rate_pct ?? h?.fraud_pct} format="percent100" tone="bad" caption={f ? `${f.fraud_users} of ${f.total_users} users` : h ? `${h.fraud_flagged_users} of ${h.total_users} users` : undefined} />
         <KpiTile label="MRR from flagged users" value={f?.fraud_current_mrr} format="currency0" tone="bad" caption={f ? `${f.fraud_mrr_pct}% of current MRR` : undefined} />
       </div>
 

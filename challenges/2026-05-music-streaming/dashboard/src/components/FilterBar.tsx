@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useData, useFilters } from '../store';
 import { computeChipCount } from '../lib/filters';
 import { TIERS } from '../lib/shape';
@@ -54,7 +54,7 @@ function MultiSelect({ label, options, selected, onToggle }: { label: string; op
   );
 }
 
-export function FilterBar() {
+export function FilterBar({ extra }: { extra?: ReactNode } = {}) {
   const data = useData();
   const { state, actions } = useFilters();
 
@@ -99,6 +99,7 @@ export function FilterBar() {
             </label>
           </div>
         )}
+        {extra}
         <ul className="flex flex-wrap items-center gap-1.5" aria-label="Active filters">
           {state.countries.map((c) => (
             <Chip key={`c-${c}`} text={countryName.get(c) ?? c} onRemove={() => actions.toggleCountry(c)} />

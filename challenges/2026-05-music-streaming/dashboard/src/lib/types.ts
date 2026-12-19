@@ -141,4 +141,6 @@ export interface DashboardData {
 
   _narratives?: Narratives;
   _manifest?: Record<string, number>;
+  /** The same datasets without fraud-flagged users; no fraud datasets and no fraud_* headline fields. */
+  non_fraud?: Omit<DashboardData, 'non_fraud' | '_narratives' | '_manifest'>;
 }

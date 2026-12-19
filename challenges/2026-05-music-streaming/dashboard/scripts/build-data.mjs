@@ -53,8 +53,8 @@ const CONTRACTIONS = { Id: "I'd", Im: "I'm", Ive: "I've", Ill: "I'll", Aint: "Ai
 const TITLE_COLUMNS = new Set(['title', 'track_title', 'playlist_title']);
 const restoreApostrophes = (s) => s.replace(/\b[A-Z][a-z]+\b/g, (w) => CONTRACTIONS[w] ?? w);
 
-function readCsv(name) {
-  const text = readFileSync(join(outputs, `${name}.csv`), 'utf8').replace(/^\uFEFF/, '');
+function readCsv(name, dir = outputs) {
+  const text = readFileSync(join(dir, `${name}.csv`), 'utf8').replace(/^\uFEFF/, '');
   const res = Papa.parse(text, { header: true, skipEmptyLines: true });
   return res.data.map((row) => {
     const out = {};
@@ -106,6 +106,35 @@ if (existsSync(flagsFile)) {
     };
   });
   manifest['red_flag_summary (derived)'] = data.red_flag_summary.length;
+}
+
+// The same datasets without fraud-flagged users (analysis run with EXCLUDE_FRAUD=1, spec 2026-05-non-fraud-view).
+// Fraud outputs (script 05) are not in that folder; fraud fields of headline_numbers are dropped so the
+// app keeps showing them for all users.
+const nonFraudDir = join(outputs, 'non_fraud');
+const NON_FRAUD_SKIP = new Set(['fraud_behavior_comparison', 'fraud_by_age', 'fraud_by_country', 'fraud_by_tier', 'hourly_fraud', 'device_fraud', 'ltv_by_fraud', 'fraud_impact']);
+if (existsSync(join(nonFraudDir, 'headline_numbers.json'))) {
+  const nf = {};
+  for (const n of REQUIRED_CSV) {
+    if (NON_FRAUD_SKIP.has(n) || !existsSync(join(nonFraudDir, `${n}.csv`))) continue;
+    nf[n] = readCsv(n, nonFraudDir).map((row) => {
+      for (const c of USER_ID_COLUMNS) delete row[c];
+      return row;
+    });
+  }
+  for (const n of REQUIRED_JSON) {
+    if (NON_FRAUD_SKIP.has(n) || !existsSync(join(nonFraudDir, `${n}.json`))) continue;
+    nf[n] = JSON.parse(readFileSync(join(nonFraudDir, `${n}.json`), 'utf8'));
+  }
+  for (const k of Object.keys(nf.headline_numbers)) if (k.startsWith('fraud_')) delete nf.headline_numbers[k];
+  if (nf.tier_by_country) {
+    nf.tier_by_country = nf.tier_by_country.map((r) => {
+      const { '': name, ...rest } = r;
+      return { country_name: name, country_code: nameToCode.get(name) ?? null, ...rest };
+    });
+  }
+  data.non_fraud = nf;
+  manifest['non_fraud (datasets)'] = Object.keys(nf).length;
 }
 
 data._narratives = parseFindings(readFileSync(findingsPath, 'utf8'));

@@ -165,3 +165,48 @@ describe('global filters', () => {
     window.location.hash = '';
   });
 });
+
+describe('fraud-flagged users switch', () => {
+  const WITH_GENUINE = {
+    ...FIXTURE,
+    non_fraud: {
+      headline_numbers: { ...FIXTURE.headline_numbers!, total_users: 50, latest_total_mrr_usd: 4106.73 },
+    },
+  };
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('is hidden when the data has no non-fraud set', () => {
+    render(<App data={FIXTURE} />);
+    expect(screen.queryByRole('radiogroup', { name: 'Fraud-flagged users' })).not.toBeInTheDocument();
+  });
+
+  it('swaps the numbers, shows the banner, keeps the Fraud tab on all users, and switches back', async () => {
+    render(<App data={WITH_GENUINE} />);
+    const kpis = () => screen.getAllByTestId('kpi-tile').map((t) => t.textContent).join('|');
+    expect(kpis()).toContain('$8,139');
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Exclude' }));
+    expect(window.location.search).toBe('?users=genuine');
+    expect(kpis()).toContain('$4,107');
+    expect(kpis()).toContain('50.2%'); // fraud KPIs keep describing all users
+    expect(kpis()).toContain('50 of 100 users');
+    expect(screen.getByRole('status', { name: 'User scope' })).toHaveTextContent('Showing the 50 of 100 users without a fraud flag');
+
+    await userEvent.click(screen.getByRole('tab', { name: TAB_LABELS.fraud }));
+    expect(screen.getByRole('status', { name: 'User scope' })).toHaveTextContent('The Fraud tab always shows all users');
+    await userEvent.click(screen.getByRole('tab', { name: TAB_LABELS.executive }));
+    expect(kpis()).toContain('$4,107');
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Include' }));
+    expect(window.location.search).toBe('');
+    expect(kpis()).toContain('$8,139');
+    expect(screen.queryByRole('status', { name: 'User scope' })).not.toBeInTheDocument();
+  });
+
+  it('opens with the switch on from ?users=genuine', () => {
+    window.history.replaceState(null, '', '/?users=genuine#executive');
+    render(<App data={WITH_GENUINE} />);
+    expect(screen.getByRole('radio', { name: 'Exclude' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getAllByTestId('kpi-tile').map((t) => t.textContent).join('|')).toContain('$4,107');
+  });
+});

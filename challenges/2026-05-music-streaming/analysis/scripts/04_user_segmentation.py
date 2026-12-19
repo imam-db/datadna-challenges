@@ -15,16 +15,15 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-DATA_DIR = ROOT / "data"
-OUTPUT_DIR = ROOT / "analysis" / "outputs"
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+# DATA_DIR, OUTPUT_DIR and read_csv come from scope.py: EXCLUDE_FRAUD=1 drops fraud-flagged users.
+from scope import DATA_DIR, OUTPUT_DIR, read_csv
 
 # --- Load ---
-fls = pd.read_csv(DATA_DIR / "fact_listening_session.csv")
-fse = pd.read_csv(DATA_DIR / "fact_subscription_event.csv")
-users = pd.read_csv(DATA_DIR / "dim_user.csv")
-plans = pd.read_csv(DATA_DIR / "dim_subscription_plan.csv")
-countries = pd.read_csv(DATA_DIR / "dim_country.csv")
+fls = read_csv(DATA_DIR / "fact_listening_session.csv")
+fse = read_csv(DATA_DIR / "fact_subscription_event.csv")
+users = read_csv(DATA_DIR / "dim_user.csv")
+plans = read_csv(DATA_DIR / "dim_subscription_plan.csv")
+countries = read_csv(DATA_DIR / "dim_country.csv")
 
 fls["listen_start_ts"] = pd.to_datetime(fls["listen_start_ts"])
 fse["event_ts"] = pd.to_datetime(fse["event_ts"])

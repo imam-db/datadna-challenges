@@ -15,12 +15,12 @@ The dataset is a star schema: nine dimensions (user, artist, track, genre, devic
 | Path | What |
 | --- | --- |
 | `analysis/findings.md` | The findings report: headline numbers, top findings, recommendations |
-| `analysis/scripts/` | Python (pandas) scripts, run in order `00` to `05` |
+| `analysis/scripts/` | Python (pandas) scripts, run in order `00` to `05`; `scope.py` picks all users or, with `EXCLUDE_FRAUD=1`, only users without a fraud flag |
 | `dashboard/` | Six-tab dashboard (executive, revenue, listening, content, segments, fraud) with a global country/tier/date filter. Vite + React + TypeScript + Tailwind 4 + ECharts, like the gallery ([ADR 0003](../../docs/adr/0003-challenge-dashboards-in-react.md)) |
 | `dashboard/spec/` | Requirements, design and task list. Written for the earlier vanilla-JS plan; `tasks.md` notes the switch to React and lists the deviations |
 
 ## Reproduce
 
 1. Download the dataset ZIP from the challenge page and unzip the CSVs into `data/` in this folder (ignored by git, ADR 0002).
-2. `pip install -r analysis/requirements.txt`, then run each script in `analysis/scripts/` from this folder. They read `data/` and write `analysis/outputs/` (also ignored by git).
+2. `pip install -r analysis/requirements.txt`, then run each script in `analysis/scripts/` from this folder. They read `data/` and write `analysis/outputs/` (also ignored by git). Then run `00` to `04` again with `EXCLUDE_FRAUD=1` set: they write the same files without fraud-flagged users to `analysis/outputs/non_fraud/`, which the dashboard's "Fraud-flagged users: Exclude" switch reads ([spec](../../docs/specs/2026-05-non-fraud-view.md)).
 3. Dashboard: `cd dashboard && npm install`, then `npm run dev` (it runs `npm run data` first, which reads `analysis/outputs/` and writes `src/generated/data.json`). That file is committed so the dashboard can be published: aggregates only, user ID columns dropped ([ADR 0004](../../docs/adr/0004-published-dashboards-in-the-gallery.md)). Review it before committing a regenerated copy. `npm test` works without the dataset; `npm run build:published` builds from the committed data. Live at [datadna.vvizh.com/2026-05-music-streaming/dashboard/](https://datadna.vvizh.com/2026-05-music-streaming/dashboard/).

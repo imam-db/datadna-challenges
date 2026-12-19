@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-19 | non-fraud view | May 2026 dashboard: "Fraud-flagged users: Include / Exclude" switch shows every tab except Fraud for the 479 users without a fraud flag | [Spec](docs/specs/2026-05-non-fraud-view.md) |
 | 2026-12-19 | dashboard copy | May 2026 findings and dashboard copy rewritten in plain language: tab headlines state findings, no overclaims, no false precision, churn cost corrected to about $60 a month; entry image retaken | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
 | 2026-12-19 | dashboard numbers | May 2026 dashboard: conflicting numbers fixed, unreached cohort windows blank, clipped axis labels, filter notes on tables, duplicate cohort chart removed | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md) |
 | 2026-12-19 | live dashboard | May 2026 dashboard live at `/2026-05-music-streaming/dashboard/`, built into the gallery site from committed aggregate data; the entry page links to it | [ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md), [Spec](docs/specs/gallery.md) |
@@ -13,6 +14,17 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-19: non-fraud view
+
+### Added
+- A "Fraud-flagged users: Include / Exclude" switch in the May 2026 dashboard's filter bar. With Exclude, every tab except Fraud shows the 479 users without a fraud flag (current MRR $4,107 instead of $8,139); the Fraud tab always shows all users. A banner says how many users remain and that the written findings describe all users. The setting is kept in the URL as `?users=genuine`.
+- `analysis/scripts/scope.py`: scripts `00`–`04` read tables through it; with `EXCLUDE_FRAUD=1` it drops flagged users' rows and writes to `analysis/outputs/non_fraud/`.
+- `build-data.mjs` stores those datasets under `non_fraud` in `data.json` (user ID columns dropped, fraud fields of `headline_numbers` left out). The data file grows from about 112 KB to 207 KB gzipped.
+- Spec `docs/specs/2026-05-non-fraud-view.md`; tests for the URL parameter, the data merge, the committed data and the switch.
+
+### Changed
+- The Executive "Fraud-flagged users" KPI reads `fraud_impact`, which always covers all users.
 
 ## 2026-12-19: dashboard copy
 

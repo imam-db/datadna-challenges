@@ -15,20 +15,19 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-DATA_DIR = ROOT / "data"
-OUTPUT_DIR = ROOT / "analysis" / "outputs"
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+# DATA_DIR, OUTPUT_DIR and read_csv come from scope.py: EXCLUDE_FRAUD=1 drops fraud-flagged users.
+from scope import DATA_DIR, OUTPUT_DIR, read_csv
 
 # --- Load ---
-fls = pd.read_csv(DATA_DIR / "fact_listening_session.csv")
-tracks = pd.read_csv(DATA_DIR / "dim_track.csv")
-artists = pd.read_csv(DATA_DIR / "dim_artist.csv")
-genres = pd.read_csv(DATA_DIR / "dim_genre.csv")
-playlists = pd.read_csv(DATA_DIR / "dim_playlist.csv")
-bridge = pd.read_csv(DATA_DIR / "bridge_playlist_track.csv")
-devices = pd.read_csv(DATA_DIR / "dim_device.csv")
-countries = pd.read_csv(DATA_DIR / "dim_country.csv")
-users = pd.read_csv(DATA_DIR / "dim_user.csv")
+fls = read_csv(DATA_DIR / "fact_listening_session.csv")
+tracks = read_csv(DATA_DIR / "dim_track.csv")
+artists = read_csv(DATA_DIR / "dim_artist.csv")
+genres = read_csv(DATA_DIR / "dim_genre.csv")
+playlists = read_csv(DATA_DIR / "dim_playlist.csv")
+bridge = read_csv(DATA_DIR / "bridge_playlist_track.csv")
+devices = read_csv(DATA_DIR / "dim_device.csv")
+countries = read_csv(DATA_DIR / "dim_country.csv")
+users = read_csv(DATA_DIR / "dim_user.csv")
 
 fls["listen_start_ts"] = pd.to_datetime(fls["listen_start_ts"])
 genre_map = genres.set_index("genre_id")["genre_name"]

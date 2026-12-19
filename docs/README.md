@@ -5,6 +5,7 @@
 | [`../CHANGELOG.md`](../CHANGELOG.md) | What changed, per change |
 | [`adr/`](adr/README.md) | Why big decisions were made |
 | [`specs/gallery.md`](specs/gallery.md) | The gallery: pages, data model, content rules, tests |
+| [`specs/2026-05-non-fraud-view.md`](specs/2026-05-non-fraud-view.md) | May 2026 dashboard: the switch that excludes fraud-flagged users |
 | [`roadmap.md`](roadmap.md) | Plan and status |
 
 The decision to give these challenges their own repo was made in the portfolio repo: vvizh ADR 0013, `docs/adr/0013-challenge-data-di-repo-dan-subdomain-sendiri.md` (in Indonesian).

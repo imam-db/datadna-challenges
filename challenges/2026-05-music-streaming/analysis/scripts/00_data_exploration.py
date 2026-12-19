@@ -17,9 +17,8 @@ from pathlib import Path
 
 # --- Setup paths ---
 ROOT = Path(__file__).resolve().parent.parent.parent
-DATA_DIR = ROOT / "data"
-OUTPUT_DIR = ROOT / "analysis" / "outputs"
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+# DATA_DIR, OUTPUT_DIR and read_csv come from scope.py: EXCLUDE_FRAUD=1 drops fraud-flagged users.
+from scope import DATA_DIR, OUTPUT_DIR, read_csv
 
 # --- Load all tables ---
 print("=" * 60)
@@ -30,7 +29,7 @@ tables = {}
 csv_files = sorted(DATA_DIR.glob("*.csv"))
 for f in csv_files:
     name = f.stem
-    df = pd.read_csv(f)
+    df = read_csv(f)
     tables[name] = df
     print(f"  {name:30s} → {df.shape[0]:>8,} rows × {df.shape[1]:>2} cols")
 

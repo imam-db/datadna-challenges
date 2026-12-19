@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { DataProvider, FilterProvider } from './store';
 import { FilterBar } from './components/FilterBar';
 import { TAB_IDS, TAB_LABELS, hashForTab, tabFromHash, type TabId } from './lib/router';
 import type { DashboardData } from './lib/types';
+import { dataForPopulation, hasGenuineView, populationFromSearch, searchForPopulation, type Population } from './lib/population';
+import { formatCurrency } from './lib/formatters';
 import { ExecutiveTab } from './tabs/ExecutiveTab';
 import { RevenueTab } from './tabs/RevenueTab';
 import { ListeningTab } from './tabs/ListeningTab';
@@ -34,8 +36,66 @@ export function useHashTab(): [TabId, (tab: TabId) => void] {
   return [tab, select];
 }
 
+/** Which users the dashboard shows, kept in the URL query (?users=genuine) next to the tab hash. */
+export function usePopulation(): [Population, (next: Population) => void] {
+  const [population, setPopulation] = useState<Population>(() => populationFromSearch(window.location.search));
+  const select = useCallback((next: Population) => {
+    const { pathname, search, hash } = window.location;
+    window.history.replaceState(null, '', `${pathname}${searchForPopulation(search, next)}${hash}`);
+    setPopulation(next);
+  }, []);
+  return [population, select];
+}
+
+function PopulationSwitch({ value, onChange }: { value: Population; onChange: (next: Population) => void }) {
+  const options: [Population, string][] = [['all', 'Include'], ['genuine', 'Exclude']];
+  return (
+    <div role="radiogroup" aria-label="Fraud-flagged users" className="flex items-center gap-1.5 text-xs text-muted">
+      <span>Fraud-flagged users</span>
+      <div className="flex rounded-md border border-line p-0.5">
+        {options.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={value === id}
+            onClick={() => onChange(id)}
+            className={`rounded px-2.5 py-1 transition-colors focus:outline-none focus-visible:text-accent ${
+              value === id ? 'bg-accent/15 text-accent' : 'text-muted hover:text-body'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PopulationBanner({ data, tab }: { data: DashboardData; tab: TabId }) {
+  const all = data.headline_numbers;
+  const genuine = data.non_fraud?.headline_numbers;
+  return (
+    <div role="status" aria-label="User scope" className="border-b border-warn/30 bg-warn/10">
+      <p className="mx-auto max-w-[1560px] px-6 py-2 text-xs text-body">
+        {tab === 'fraud' ? (
+          <>The Fraud tab always shows all users, so it is not affected by excluding fraud-flagged users.</>
+        ) : (
+          <>
+            Showing the {genuine?.total_users ?? '–'} of {all?.total_users ?? '–'} users without a fraud flag
+            {genuine?.latest_total_mrr_usd != null && <> (current MRR {formatCurrency(genuine.latest_total_mrr_usd, { precision: 0 })})</>}.
+            The written findings and tab headlines describe all users.
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
 export function App({ data }: { data: DashboardData | null | undefined }) {
   const [tab, select] = useHashTab();
+  const [population, setPopulation] = usePopulation();
+  const view = useMemo(() => (data ? dataForPopulation(data, population, tab) : data), [data, population, tab]);
 
   if (!data || Object.keys(data).length === 0) {
     return (
@@ -46,8 +106,10 @@ export function App({ data }: { data: DashboardData | null | undefined }) {
   }
 
   const meta = data._narratives?.meta;
+  const canSwitch = hasGenuineView(data);
+  const genuine = canSwitch && population === 'genuine';
   return (
-    <DataProvider data={data}>
+    <DataProvider data={view ?? data}>
       <FilterProvider>
         <header className="border-b border-line">
           <div className="mx-auto flex max-w-[1560px] flex-wrap items-end justify-between gap-x-6 gap-y-3 px-6 pb-0 pt-5">
@@ -77,7 +139,8 @@ export function App({ data }: { data: DashboardData | null | undefined }) {
             </nav>
           </div>
         </header>
-        <FilterBar />
+        <FilterBar extra={canSwitch ? <PopulationSwitch value={population} onChange={setPopulation} /> : undefined} />
+        {genuine && <PopulationBanner data={data} tab={tab} />}
         <main>{TABS[tab]()}</main>
       </FilterProvider>
     </DataProvider>
