@@ -399,7 +399,7 @@ describe('charts as tables', () => {
       }
       unmount();
     }
-    expect(charts).toBe(30); // every ChartCard on the seven tabs
+    expect(charts).toBe(31); // every ChartCard on the seven tabs
   });
 });
 
@@ -425,6 +425,17 @@ describe('churn by early engagement (Segments tab)', () => {
     render(<App data={real} />);
     expect(screen.getByRole('region', { name: 'Churn by early engagement' })).toHaveTextContent(
       'The heaviest early listeners have the most churn events (63%), but they do not leave: 90% pay now, 66 of 70 who cancelled a paid plan upgraded again, and none stopped listening.',
+    );
+  });
+});
+
+describe('upgrades from Free (Segments tab)', () => {
+  it('compares the most and least listening', async () => {
+    const real = (await import('./generated/data.json')).default as unknown as typeof FIXTURE;
+    window.history.replaceState(null, '', '/#segments');
+    render(<App data={real} />);
+    expect(screen.getByRole('region', { name: "Upgrades from Free by last month's listening" })).toHaveTextContent(
+      'After 30 days with 16+ sessions on Free, 15.1% upgraded in the next 30 days, against 5.7% after none.',
     );
   });
 });

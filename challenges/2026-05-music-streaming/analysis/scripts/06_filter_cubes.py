@@ -188,6 +188,26 @@ fs["h"] = (fs["n"] >= thr_all).astype(int)
 fs["hg"] = np.where(fs["f"] == 0, (fs["n"] >= thr_gen).astype(int), -1)
 cubes["free_conv"] = records(fs.groupby(SEG + ["h", "hg"]).agg(users=("user_id", "count"), upgraded=("up", "sum")).reset_index())
 
+# Free months (10_free_upgrades.py): users who signed up on Free, each 30-day block after the first
+# until their first upgrade, by sessions in the previous block; upgrades split user-driven / reconciliation.
+fsig = fse.loc[(fse["event_type"] == "signup") & (fse["to_tier"] == "Free"), ["user_id", "event_ts"]].set_index("user_id")["event_ts"]
+fup = fse[(fse["event_type"] == "upgrade") & fse["user_id"].isin(fsig.index)].sort_values("event_ts").groupby("user_id").first()
+fm_stop = fup["event_ts"].reindex(fsig.index).fillna(max_date)
+fx = fls.loc[fls["user_id"].isin(fsig.index), ["user_id", "listen_start_ts"]].copy()
+fx["signup"] = fx["user_id"].map(fsig)
+fx = fx[(fx["listen_start_ts"] >= fx["signup"]) & (fx["listen_start_ts"] < fx["user_id"].map(fm_stop))]
+fx_n = fx.assign(m=(fx["listen_start_ts"] - fx["signup"]).dt.days // 30 + 1).groupby(["user_id", "m"]).size()
+fm_rows = []
+for uid, sd in fsig.items():
+    last = int((fm_stop[uid] - sd).days // 30)
+    upped = uid in fup.index
+    for m in range(1, last + 1):
+        up = m == last and upped
+        fm_rows.append((uid, int(fx_n.get((uid, m), 0)), int(up), int(up and fup.at[uid, "trigger_context"] == "reconciliation")))
+fm = pd.DataFrame(fm_rows, columns=["user_id", "s", "up", "rec"]).merge(seg, on="user_id")
+fm["b"] = pd.cut(fm["s"], [-1, 0, 2, 5, 15, 10**9], labels=["0", "1-2", "3-5", "6-15", "16+"]).astype(str)
+cubes["free_months"] = records(fm.groupby(SEG + ["b"]).agg(months=("up", "size"), ups=("up", "sum"), recon=("rec", "sum")).reset_index())
+
 # Early engagement: sessions in the first 90 days after signup, in quartiles, and later churn.
 signup_ev = fse.loc[fse["event_type"] == "signup", ["user_id", "event_ts"]].rename(columns={"event_ts": "signup_date"})
 x = fls[["user_id", "session_id", "listen_start_ts", "listen_seconds"]].merge(signup_ev, on="user_id", how="left")
@@ -285,6 +305,11 @@ for genuine, out in [(False, OUTPUT_DIR), (True, OUTPUT_DIR / "non_fraud")]:
         cells = pick("early_churn", genuine, **{ek: i})
         checks.append((f"{tag}{row['engagement_bucket']} users", sum(x["users"] for x in cells), int(row["user_count"])))
         checks.append((f"{tag}{row['engagement_bucket']} churned", sum(x["churned"] for x in cells), int(row["churned_count"])))
+    fu = pd.read_csv(out / "free_upgrades.csv", dtype={"sessions_previous_month": str})
+    for _, row in fu.iterrows():
+        cells = pick("free_months", genuine, b=row["sessions_previous_month"])
+        for cube_key, col in [("months", "free_months"), ("ups", "upgrades"), ("recon", "reconciliation")]:
+            checks.append((f"{tag}free months {row['sessions_previous_month']} {col}", sum(x[cube_key] for x in cells), int(row[col])))
     cc = pd.read_csv(out / "cancellation_cost.csv")
     cm = pick("mrr_month", genuine)
     for cube_key, col in [("churns", "churn_events"), ("pcs", "paid_cancellations"), ("back", "came_back")]:

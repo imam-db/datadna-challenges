@@ -7,7 +7,7 @@ import type { DashboardData } from './types';
 import { cubeRows, select, total, type Selection } from './cubes';
 import { dataForPopulation } from './population';
 import {
-  cancellations, churnByEngagement, cohortRows, countryMoney, deviceFraud, engagementByTier, fraudRates, freeConversion, genreRows,
+  cancellations, churnByEngagement, cohortRows, countryMoney, deviceFraud, engagementByTier, fraudRates, freeConversion, freeMonths, genreRows,
   hourlyFraud, hourlyRows, kpis, ltvRows, migrationMatrix, mrrRows, preChurn, revenueByTier, scorecardValues, tierMix, upgradeBatch, upgradesByKind, weekdayRows,
 } from './views';
 
@@ -279,6 +279,31 @@ describe('early listeners (08_early_listeners.py)', () => {
         expect(sum).toBe(r[key]);
       });
     }
+  });
+});
+
+describe('upgrades from Free by last month (10_free_upgrades.py)', () => {
+  it('rises with Free sessions in the 30 days before', () => {
+    const rows = freeMonths(data, none)!;
+    expect(rows.map((r) => [r.bucket, r.months, r.upgrades, r.reconciliation])).toEqual([
+      ['0', 1062, 61, 5], ['1-2', 1352, 121, 40], ['3-5', 1033, 130, 44], ['6-15', 1042, 147, 53], ['16+', 721, 109, 37],
+    ]);
+    close(rows[0].rate, 0.0574, 0.0001);
+    close(rows[4].rate, 0.1512, 0.0001);
+  });
+
+  it('without flagged users: 5.4% after no sessions, 18.3% after 16+', () => {
+    const g = dataForPopulation(data, 'genuine', 'segments');
+    const rows = freeMonths(g, { ...none, population: 'genuine' })!;
+    close(rows[0].rate, 0.0543, 0.0001);
+    close(rows[4].rate, 0.1832, 0.0001);
+  });
+
+  it('countries add up; dates do not change it', () => {
+    const whole = freeMonths(data, none)!;
+    const parts = COUNTRIES.map((c) => freeMonths(data, { ...none, countries: [c] })!);
+    whole.forEach((r) => expect(parts.reduce((a, rows) => a + (rows.find((x) => x.bucket === r.bucket)?.months ?? 0), 0)).toBe(r.months));
+    expect(freeMonths(data, { ...none, dateRange: ['2023-01', '2023-12'] })).toEqual(whole);
   });
 });
 

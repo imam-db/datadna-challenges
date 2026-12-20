@@ -4,7 +4,7 @@ import { TabShell } from '../components/TabShell';
 import { useData, useFilters } from '../store';
 import { applyFilters, type FilterDimension, type Row } from '../lib/filters';
 import { selectionFrom } from '../lib/cubes';
-import { churnByEngagement, freeConversion, ltvRows as ltvView, migrationMatrix, tierMix } from '../lib/views';
+import { churnByEngagement, freeConversion, freeMonths, ltvRows as ltvView, migrationMatrix, tierMix } from '../lib/views';
 import { TIERS, migrationSankey, visibleTiers } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
 import { GRID, fmtCurrency0, tipRows } from '../charts/common';
@@ -41,6 +41,9 @@ export function SegmentsTab() {
   const migrationV = migrationMatrix(data, sel);
   const churnV = churnByEngagement(data, sel);
   const fcV = freeConversion(data, sel);
+  const fm = freeMonths(data, sel);
+  const fmFirst = fm?.[0];
+  const fmLast = fm?.at(-1);
   const sankey = migrationSankey(migrationV ?? data.tier_migration_matrix);
   const churn = churnV ?? data.churn_by_engagement ?? [];
   // Newer data says what the churn was; older data has only the churn rate.
@@ -126,6 +129,47 @@ export function SegmentsTab() {
             </div>
           }
         />
+        {fm ? (
+        <ChartCard
+          title="Upgrades from Free by last month's listening"
+          why="Users who signed up on Free, each 30-day stretch until their first upgrade: the share that upgraded, grouped by how many sessions they had on Free in the 30 days before. User-driven upgrades have a trigger such as organic, ads or promotions; reconciliation upgrades are recorded by the system."
+          raw={fm}
+          rows={fm}
+          supports={['country', 'tier']}
+          height={240}
+          build={() => ({
+            grid: { ...GRID, top: 32, bottom: 36 },
+            legend: { top: 0, left: 0 },
+            tooltip: {
+              trigger: 'axis', axisPointer: { type: 'shadow' },
+              formatter: (ps: { dataIndex: number }[]) => {
+                const r = fm[ps[0].dataIndex];
+                return tipRows(`${r.bucket} sessions in the 30 days before`, [
+                  ['Upgraded', formatPercent(r.rate)],
+                  ['User-driven', formatPercent(r.user_rate)],
+                  ['Reconciliation', formatPercent(r.recon_rate)],
+                  ['30-day stretches on Free', String(r.months)],
+                ]);
+              },
+            },
+            xAxis: { type: 'category', name: 'Sessions on Free, previous 30 days', nameLocation: 'middle', nameGap: 26, data: fm.map((r) => r.bucket), axisLabel: { interval: 0 } },
+            yAxis: { type: 'value', axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` } },
+            series: [
+              { name: 'User-driven', type: 'bar', stack: 'up', barMaxWidth: 32, data: fm.map((r) => r.user_rate), itemStyle: { color: COLORS.accent } },
+              { name: 'Reconciliation', type: 'bar', stack: 'up', barMaxWidth: 32, data: fm.map((r) => r.recon_rate), itemStyle: { color: COLORS.slate } },
+            ],
+          })}
+          note={
+            fm.length > 1 && fmFirst && fmLast ? (
+              <>
+                After 30 days with {fmLast.bucket} sessions on Free, <span className="text-accent">{formatPercent(fmLast.rate)}</span> upgraded in the next 30 days, against {formatPercent(fmFirst.rate)} after {fmFirst.bucket === '0' ? 'none' : `${fmFirst.bucket} sessions`}. How they listen (skips, session length, discovery) makes little difference.
+              </>
+            ) : (
+              'No Free listeners in this selection.'
+            )
+          }
+        />
+        ) : (
         <Panel title="Free-to-paid conversion" supports={fcV ? ['country', 'tier'] : []} why={`Share of Free listeners who later upgraded. Heavy listeners (the top quarter by sessions${fc ? `, ${fc.heavy_threshold_sessions} or more` : ""}) upgrade far more often than light ones.`}>
           {fc && fc.heavy_free_users + fc.light_free_users === 0 ? (
             <p className="py-10 text-center text-sm text-muted">No Free listeners in this selection.</p>
@@ -146,6 +190,7 @@ export function SegmentsTab() {
             <p className="py-10 text-center text-sm text-muted">Data not available</p>
           )}
         </Panel>
+        )}
         <ChartCard
           title="Churn by early engagement"
           why="Users grouped by how much they listened in their first 90 days. A churn event in this data is often not a user leaving: most are Free-to-Free records with no MRR, and most users keep listening after one. A paid cancellation is a churn event from Premium or Family."

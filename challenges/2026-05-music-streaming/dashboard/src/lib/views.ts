@@ -511,3 +511,41 @@ export function upgradeBatch(rows: UpgradeMonth[]): UpgradeBatch | null {
   };
 }
 
+// ---------- Upgrades from Free (analysis/scripts/10_free_upgrades.py) ----------
+
+export interface FreeMonthRow {
+  /** Sessions on Free in the previous 30 days. */
+  bucket: string;
+  /** 30-day blocks on Free (users who signed up on Free, until their first upgrade). */
+  months: number;
+  upgrades: number;
+  user_driven: number;
+  reconciliation: number;
+  /** Upgrades / months. */
+  rate: number;
+  user_rate: number;
+  recon_rate: number;
+}
+
+const FREE_BUCKETS = ['0', '1-2', '3-5', '6-15', '16+'];
+
+/** Upgrade rate in a 30-day block by Free sessions in the block before. Follows country and tier. */
+export function freeMonths(data: DashboardData, sel: Selection): FreeMonthRow[] | null {
+  if (!data.cubes?.free_months) return null;
+  const by = sumBy(select(data, 'free_months', wholeHistory(sel)), 'b', ['months', 'ups', 'recon'] as const);
+  return FREE_BUCKETS.flatMap((b) => {
+    const r = by.get(b);
+    if (!r?.months) return [];
+    return [{
+      bucket: b,
+      months: r.months,
+      upgrades: r.ups,
+      user_driven: r.ups - r.recon,
+      reconciliation: r.recon,
+      rate: r.ups / r.months,
+      user_rate: (r.ups - r.recon) / r.months,
+      recon_rate: r.recon / r.months,
+    }];
+  });
+}
+

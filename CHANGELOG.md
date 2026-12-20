@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-20 | Free upgrades | May 2026: what separates Free listeners who upgrade is how much they listened in the last 30 days (5.7% upgrade next after none, 15.1% after 16+ sessions), not how they listen; the old 74.7% / 49.6% split compared users who are Free now. New Segments card | [Spec](docs/specs/2026-05-free-upgrades.md) |
 | 2026-12-20 | cancellation cost | May 2026: recommendation 2 recounted. 2024 had 63 paid cancellations ($60 of MRR a month), 50 came back; the lasting loss is $12.91 a month and the retention lever about $39 after a year, not $180 | [Spec](docs/specs/2026-05-cancellation-cost.md) |
 | 2026-12-20 | early listeners | May 2026: heavy early listeners have more churn events but do not leave (90% pay now, 66 of 70 paid cancellers came back, none stopped listening); findings corrected, Segments card shows paid cancellations and paying now | [Spec](docs/specs/2026-05-early-listeners.md) |
 | 2026-12-20 | December upgrades | May 2026: the December 2024 upgrade peak is a reconciliation batch on the last day of the data (76 upgrades, 34 downgrades, +$500 MRR), not a campaign or renewals; findings corrected, new Revenue card splits upgrades by trigger | [Spec](docs/specs/2026-05-december-upgrades.md) |
@@ -28,6 +29,19 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-20: Free upgrades
+
+### Added
+- `analysis/scripts/10_free_upgrades.py`: Free signups' 30-day blocks until the first upgrade, upgrade rate by sessions in the previous block (user-driven and reconciliation), listening traits, a one-year cohort and the old figure on Free-only sessions. Runs for all users and without flagged users.
+- Cube `free_months` (segment × sessions bucket) in `06_filter_cubes.py`, with checks (161 in all, all pass).
+- Segments tab: "Upgrades from Free by last month's listening", replacing the "Free-to-paid conversion" panel when the cube is there.
+- `freeMonths` in `src/lib/views.ts`; 3 view tests and 1 tab test.
+- `docs/specs/2026-05-free-upgrades.md`.
+
+### Changed
+- `analysis/findings.md`: "Heavy Free listeners upgrade more" said 74.7% of heavy and 49.6% of light Free listeners upgrade. It now explains that this compared users who are Free now (all its upgraders had dropped back) and counted their paid-tier sessions, and shows instead that 5.7% of Free users upgrade in the next 30 days after 30 days with no sessions against 15.1% after 16 or more (5.4% and 18.3% without flagged users); how they listen and who they are make little difference, and 87% of Free signups upgrade in the end. Recommendation 3 and the with/without table follow; the opportunity sizes say the upgrade lever still rests on the old measure, and next step 1 is to rebuild it.
+- The chart count in the App test is 31.
 
 ## 2026-12-20: cancellation cost
 

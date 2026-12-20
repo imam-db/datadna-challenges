@@ -33,7 +33,7 @@ All data is synthetic, from the DataDNA May 2026 challenge. The first sentence u
 
 1. **Report every number with and without fraud-flagged users.** Revenue, retention and royalties all change when the flagged half is taken out: 98.8% of the plays of the most-played track come from flagged accounts, and so does half of MRR. Review the flagged accounts before acting on growth numbers; removing them is a business decision, not a cleanup. The dashboard's "Fraud-flagged users" switch shows both.
 2. **Act on falling listening before a cancellation.** Flag paying users whose 30-day average session drops below 80 seconds while their skip rate rises above 15%, and test a retention offer on them. In 2024 about 5 paying users a month cancelled, $60 of MRR a month ($14 from users without a fraud flag), but 50 of the 63 upgraded again later, after a median of 62 days. The lasting loss was about $13 of MRR a month ($5), and each paid cancellation missed about $35 of subscription revenue before the user came back or the data ended. Keep an offer's cost per saved user below that, and compare against a hold-out group, since most cancellers return without one.
-3. **Aim upgrade offers at heavy Free listeners, starting in the UK and Japan.** Heavy Free listeners upgrade 74.7% of the time, against 49.6% for light ones. The UK (60%) and Japan (63%) have the lowest paid share of the ten markets, and stay lowest without flagged users (59% and 53%).
+3. **Aim upgrade offers at Free users who listened a lot in the last 30 days, starting in the UK and Japan.** After 30 days with 16 or more sessions on Free, 15.1% of users upgrade in the next 30 days, against 5.7% after 30 days with none (18.3% against 5.4% without flagged users). How they listen (skips, session length, discovery) makes little difference. The UK (60%) and Japan (63%) have the lowest paid share of the ten markets, and stay lowest without flagged users (59% and 53%).
 
 ---
 
@@ -90,11 +90,22 @@ Free earns slightly more per session than the paid tiers ($0.0039 against $0.003
 - Sessions from 3:00 to 5:59 AM make up 31% of all sessions, and almost all of them come from fraud-flagged accounts (see the fraud section).
 - December is the highest session-revenue month every year (Dec 2024: $55.40).
 
-### Heavy Free listeners upgrade more
+### Free listeners who upgrade
 
-- Heavy Free listeners (97 or more sessions, the top quarter): 74.7% upgrade to a paid tier (59 of 79).
-- Light Free listeners: 49.6% upgrade (115 of 232).
-- How much a Free user listens is a good guide to who will upgrade.
+An earlier version said heavy Free listeners upgrade 74.7% of the time against 49.6% for light ones. That compared users whose current tier is Free, so all 174 "upgraders" had since dropped back to Free, and it counted their sessions on paid tiers too: upgraders spent 30% of their sessions on a paid tier, non-upgraders 14%. `10_free_upgrades.py` asks again on the 726 users who signed up on Free, using only their listening while still on Free:
+
+| Sessions on Free in the previous 30 days | 30-day stretches | Upgraded in the next 30 days | User-driven | Reconciliation |
+|---|---|---|---|---|
+| None | 1,062 | 5.7% | 5.3% | 0.5% |
+| 1–2 | 1,352 | 8.9% | 6.0% | 3.0% |
+| 3–5 | 1,033 | 12.6% | 8.3% | 4.3% |
+| 6–15 | 1,042 | 14.1% | 9.0% | 5.1% |
+| **16 or more** | **721** | **15.1%** | **10.0%** | **5.1%** |
+
+- **What separates them is how much they listened recently.** The chance of upgrading in the next 30 days nearly triples from no sessions to 16 or more, for user-driven upgrades (organic, ads, promotions) and for reconciliation ones alike. Without flagged users: 5.4% to 18.3%.
+- **How they listen does not.** Among stretches with some listening, the thirds by skip rate, session length and new-artist discovery upgrade at 9–14%, with no steady direction; more listening days and more genres go with more upgrades, but both rise with the number of sessions.
+- **Who they are hardly does.** Within a year of signup 69% (South Africa) to 84% (Sweden) upgrade; the UK (80%) is not low, Japan (71%) is.
+- **Almost every Free signup upgrades in the end:** 632 of 726 (87%), after a median of 138 days, 30% of them first through reconciliation. Early listening changes little over a year: 74% of the quarter with the fewest sessions in their first 30 days upgraded within a year, against 81% of the quarter with the most. Recent listening says when a user is ready, not whether they will ever upgrade.
 
 ### Early listening and churn
 
@@ -297,24 +308,23 @@ The dashboard's "Fraud-flagged users: Exclude" switch shows every tab except Fra
 | New-artist discovery | 7.8% | 15.0% |
 | Sessions starting 3:00–5:59 AM | 31% | 2.7% |
 | Paid cancellations, 2024 average | 5.25 a month, $60 of MRR; $12.91 did not come back | 1.25 a month, $14 of MRR; $5 did not come back |
-| Heavy Free listeners who upgrade | 74.7% (97+ sessions) | 71.8% (60+ sessions) |
-| Light Free listeners who upgrade | 49.6% | 42.5% |
+| Free users upgrading in the next 30 days, after 16+ Free sessions | 15.1% | 18.3% |
+| The same after no Free sessions | 5.7% | 5.4% |
 
-- What holds for both: weekends carry the most sessions, paid listeners skip far less than Free ones (16-18% against 36%), users skip more and listen for shorter stretches before cancelling, heavy early listeners have more churn events but almost all keep paying, and heavy Free listeners upgrade far more often than light ones.
+- What holds for both: weekends carry the most sessions, paid listeners skip far less than Free ones (16-18% against 36%), users skip more and listen for shorter stretches before cancelling, heavy early listeners have more churn events but almost all keep paying, and Free users upgrade more often after a month of heavy listening.
 - What changes: the overnight spike disappears, skip and discovery rates roughly double, and the top tracks and artists are different.
 - Family and Premium are still worth the most over a lifetime ($272 and $211).
-- "Heavy" means the top quarter of Free listeners in each run, so the threshold differs.
 
 ## Rough sizes of the opportunities
 
-- **Upgrades are the biggest lever at this size: lifting light Free listeners from 49.6% to 60% adds about $300 of MRR a month, against about $39 kept after a year by saving a quarter of the paid cancellations that do not come back and about $116 from five more points of paid share in the UK and Japan.** Removing the fraud-flagged accounts would take away $4,032, half of MRR. The dashboard's Opportunities tab lets you change these assumptions.
+- **Upgrades are the biggest lever at this size: lifting light Free listeners from 49.6% to 60% adds about $300 of MRR a month, against about $39 kept after a year by saving a quarter of the paid cancellations that do not come back and about $116 from five more points of paid share in the UK and Japan.** Removing the fraud-flagged accounts would take away $4,032, half of MRR. The dashboard's Opportunities tab lets you change these assumptions. The upgrade figure still rests on the earlier heavy/light measure, which overstates the gap (see "Free listeners who upgrade"); it is to be rebuilt on the monthly upgrade rates.
 
 ### Fewer cancellations
 - In 2024 about 5 paying users cancelled a month, $60 of MRR a month, but 50 of the 63 came back on their own.
 - Saving a quarter of the ones that did not come back keeps about $3 of MRR for each month of cancellations, about $39 after a year; counting only users without a fraud flag, about $15 after a year. Saving users who would have come back anyway only saves the months they are away, about $35 each.
 
 ### More upgrades from Free
-- About 80 heavy Free listeners already upgrade at 74.7%.
+- On the earlier measure, about 80 heavy Free listeners upgrade at 74.7%; the lever below uses that measure and is to be rebuilt.
 - Raising light Free listeners from 49.6% to 60% would add about 24 paying users, about $300 of MRR a month.
 
 ### Fraud
@@ -328,7 +338,7 @@ The dashboard's "Fraud-flagged users: Exclude" switch shows every tab except Fra
 
 ## Next steps
 
-1. Find what separates heavy Free listeners who upgrade from those who do not.
+1. Rebuild the upgrade lever on the monthly upgrade rates of Free users (by sessions in the previous 30 days) instead of the current-Free heavy/light split.
 2. Find out what "reconciliation" corrects, and which record (event log, user table or listening data) holds a user's real tier; until then, report MRR with and without the last-day batch.
 3. Test the retention offer from recommendation 2 against a hold-out group, measuring paid cancellations that do not come back rather than churn events.
 4. Get the royalty rate per play, to turn the flagged share of each artist's revenue (on the dashboard's Fraud tab) into money paid out.
