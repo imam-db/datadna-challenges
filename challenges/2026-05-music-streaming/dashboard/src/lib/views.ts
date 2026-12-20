@@ -412,3 +412,55 @@ export function migrationMatrix(data: DashboardData, sel: Selection): Row[] | nu
   };
   return [...tiers.map(row), row(null)];
 }
+
+// ---------- Upgrades by kind (analysis/scripts/07_december_upgrades.py) ----------
+
+export interface UpgradeMonth {
+  year_month: string;
+  /** Upgrades with a user-facing trigger: organic, ads, promos, referrals, content launches. */
+  user: number;
+  /** Other "reconciliation" upgrades. */
+  recon: number;
+  /** Upgrades in the reconciliation batch stamped on the last day of the data. */
+  batch: number;
+}
+
+/** Upgrade events per month, split by kind. Follows every filter. */
+export function upgradesByKind(data: DashboardData, sel: Selection): UpgradeMonth[] | null {
+  if (!data.cubes?.upgrades_month) return null;
+  const by = new Map<string, UpgradeMonth>();
+  for (const c of select(data, 'upgrades_month', sel, 'month')) {
+    const m = String(c.month);
+    const row = by.get(m) ?? { year_month: m, user: 0, recon: 0, batch: 0 };
+    const k = c.k === 'batch' ? 'batch' : c.k === 'recon' ? 'recon' : 'user';
+    row[k] += Number(c.events) || 0;
+    by.set(m, row);
+  }
+  const [from, to] = sel.dateRange ?? ['0000', '9999'];
+  return allMonths(data).filter((m) => m >= from && m <= to).map((m) => by.get(m) ?? { year_month: m, user: 0, recon: 0, batch: 0 });
+}
+
+export interface UpgradeBatch {
+  month: string;
+  batch: number;
+  /** That month's upgrades without the batch. */
+  withoutBatch: number;
+  /** Average upgrades a month over the other months of the same year in the rows. */
+  otherMonths: number | null;
+}
+
+/** The last-day batch in these rows, or null when the rows do not include it. */
+export function upgradeBatch(rows: UpgradeMonth[]): UpgradeBatch | null {
+  const hit = rows.filter((r) => r.batch > 0).at(-1);
+  if (!hit) return null;
+  const year = hit.year_month.slice(0, 4);
+  const others = rows.filter((r) => r.year_month.startsWith(year) && r.year_month !== hit.year_month);
+  const sum = (r: UpgradeMonth) => r.user + r.recon + r.batch;
+  return {
+    month: hit.year_month,
+    batch: hit.batch,
+    withoutBatch: hit.user + hit.recon,
+    otherMonths: others.length ? others.reduce((a, r) => a + sum(r), 0) / others.length : null,
+  };
+}
+

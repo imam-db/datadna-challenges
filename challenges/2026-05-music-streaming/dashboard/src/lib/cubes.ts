@@ -14,7 +14,7 @@ export type Cell = Record<string, string | number | null>;
 export type CubeName =
   | 'sessions_month' | 'sessions_tier' | 'sessions_hour' | 'sessions_weekday' | 'sessions_genre'
   | 'sessions_device' | 'mrr_month' | 'mrr_level' | 'users' | 'cohorts'
-  | 'free_conv' | 'early_churn' | 'pre_churn' | 'migration';
+  | 'free_conv' | 'early_churn' | 'pre_churn' | 'migration' | 'upgrades_month';
 
 /** Which users a card looks at: the filters, plus whether flagged users count. */
 export interface Selection {

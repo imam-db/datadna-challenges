@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-20 | December upgrades | May 2026: the December 2024 upgrade peak is a reconciliation batch on the last day of the data (76 upgrades, 34 downgrades, +$500 MRR), not a campaign or renewals; findings corrected, new Revenue card splits upgrades by trigger | [Spec](docs/specs/2026-05-december-upgrades.md) |
 | 2026-12-20 | data file and smoke tests | May 2026 dashboard: the data loads as its own hashed file, so the code drops from 2.4 MB to 0.92 MB (297 KB gzipped); Playwright smoke tests of the built site on CI and against the live site; CI now also runs the dashboard's unit tests; favicon 404 fixed | [Spec](docs/specs/2026-05-loading-and-smoke-tests.md), [ADR 0006](docs/adr/0006-dashboard-data-loaded-at-runtime.md), [ADR 0007](docs/adr/0007-smoke-tests-with-playwright.md) |
 | 2026-12-19 | charts as tables | May 2026 dashboard: a "Table" switch on every chart card shows the same numbers as an accessible table that follows the filters; wide tables and panels no longer widen the page on phones | [Spec](docs/specs/2026-05-chart-tables.md) |
 | 2026-12-19 | user-history filters | May 2026 dashboard: free-to-paid conversion, churn by early engagement, listening before a cancellation, tier migration and the upgrade lever now follow country and tier, from four new cubes; conversion tooltip no longer hard-codes 97 sessions | [Spec](docs/specs/2026-05-filters.md) |
@@ -25,6 +26,19 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-20: December upgrades
+
+### Added
+- `analysis/scripts/07_december_upgrades.py`: splits upgrades into the last-day batch, other reconciliation and user-driven triggers, compares each December with its year, checks renewals, and describes the batch; writes `december_upgrades.json`. Runs for all users and without flagged users.
+- Cube `upgrades_month` (segment × month × kind) in `06_filter_cubes.py`, with three new checks (73 in all, all pass).
+- Revenue tab: "Upgrades by month, by trigger", stacked monthly bars by kind that follow every filter; the note names the batch and the month without it.
+- `upgradesByKind` and `upgradeBatch` in `src/lib/views.ts`, with 3 view tests and 1 tab test.
+- `docs/specs/2026-05-december-upgrades.md`.
+
+### Changed
+- `analysis/findings.md`: the December bullet said December was the biggest upgrade month every year and left the cause open. It now says the December 2024 peak is a batch of 110 tier changes at 00:00 on 31 December 2024 (76 upgrades, 34 downgrades, 99% reconciliation, each matching the user table), worth $500 of the $8,139 current MRR; without it the month had 38 upgrades against 26.5 a month. Earlier Decembers are no real peak (December 2022 was not even the top month for upgrade MRR), with no sign of a campaign or of renewals. Next step 2 now asks what reconciliation corrects.
+- The chart count in the App test is 30.
 
 ## 2026-12-20: data file and smoke tests
 

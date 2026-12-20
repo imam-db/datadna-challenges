@@ -4,7 +4,8 @@ import { SortableTable } from '../components/SortableTable';
 import { useData, useFilters } from '../store';
 import { applyFilters, type FilterDimension } from '../lib/filters';
 import { selectionFrom } from '../lib/cubes';
-import { cancellations, cohortRows, countryMoney, mrrRows, revenueByTier } from '../lib/views';
+import { cancellations, cohortRows, countryMoney, mrrRows, revenueByTier, upgradeBatch, upgradesByKind } from '../lib/views';
+import { monthLabel } from '../lib/periods';
 import { mergeCountryRevenue, lastN } from '../lib/shape';
 import { COLORS, PALETTE } from '../charts/echarts';
 import { pctValue, GRID, dimStyle, fmtCurrency0, tipRows, yearTick } from '../charts/common';
@@ -25,6 +26,8 @@ export function RevenueTab() {
   const tiers = revenueByTier(data, sel) ?? data.revenue_by_tier ?? [];
   const countries = countryMoney(data, sel) ?? mergeCountryRevenue(data.revenue_by_country, data.mrr_by_country);
   const cohorts = cohortRows(data, sel) ?? data.cohort_retention;
+  const upgrades = upgradesByKind(data, sel);
+  const batch = upgrades ? upgradeBatch(upgrades) : null;
 
   return (
     <TabShell tab="revenue">
@@ -156,6 +159,52 @@ export function RevenueTab() {
             />
           )}
         </Panel>
+      </div>
+
+      <div className="mt-3">
+        <ChartCard
+          title="Upgrades by month, by trigger"
+          why="Upgrade events each month, split by what triggered them. User-driven: organic, ads, promotions, referrals and content launches. Reconciliation: tier changes the system records to bring a subscription in line. The December peaks were the open question in the findings."
+          raw={upgrades}
+          rows={upgrades ?? undefined}
+          supports={all}
+          height={240}
+          build={() => {
+            const rows = upgrades!;
+            return {
+              grid: { ...GRID, top: 32 },
+              legend: { top: 0, left: 0 },
+              tooltip: {
+                trigger: 'axis', axisPointer: { type: 'shadow' },
+                formatter: (ps: { dataIndex: number }[]) => {
+                  const r = rows[ps[0].dataIndex];
+                  return tipRows(monthLabel(r.year_month), [
+                    ['User-driven', String(r.user)],
+                    ['Reconciliation', String(r.recon)],
+                    ...(r.batch ? [['Last-day batch', String(r.batch)] as [string, string]] : []),
+                    ['All upgrades', String(r.user + r.recon + r.batch)],
+                  ]);
+                },
+              },
+              xAxis: { type: 'category', data: rows.map((r) => r.year_month), axisLabel: { formatter: yearTick, interval: 0 }, axisTick: { show: false } },
+              yAxis: { type: 'value' },
+              series: [
+                { name: 'User-driven', type: 'bar', stack: 'up', data: rows.map((r) => r.user), itemStyle: { color: COLORS.accent } },
+                { name: 'Reconciliation', type: 'bar', stack: 'up', data: rows.map((r) => r.recon), itemStyle: { color: COLORS.slate } },
+                { name: 'Last-day batch', type: 'bar', stack: 'up', data: rows.map((r) => r.batch), itemStyle: { color: COLORS.warn } },
+              ],
+            };
+          }}
+          note={
+            batch ? (
+              <>
+                The {monthLabel(batch.month)} peak is mostly one batch: <span className="text-warn">{batch.batch} upgrades</span> stamped 00:00 on the last day of the data, all reconciliation, setting each user to the tier in the user table. Without it the month had {batch.withoutBatch} upgrades{batch.otherMonths !== null ? `, against ${batch.otherMonths.toFixed(1)} a month in the rest of ${batch.month.slice(0, 4)}` : ''}. Earlier Decembers show no campaign: user-driven upgrades stay close to other months.
+              </>
+            ) : (
+              'The selected months do not include the last-day reconciliation batch.'
+            )
+          }
+        />
       </div>
     </TabShell>
   );

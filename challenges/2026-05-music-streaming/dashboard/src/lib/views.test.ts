@@ -8,7 +8,7 @@ import { cubeRows, select, total, type Selection } from './cubes';
 import { dataForPopulation } from './population';
 import {
   cancellations, churnByEngagement, cohortRows, countryMoney, deviceFraud, engagementByTier, fraudRates, freeConversion, genreRows,
-  hourlyFraud, hourlyRows, kpis, ltvRows, migrationMatrix, mrrRows, preChurn, revenueByTier, scorecardValues, tierMix, weekdayRows,
+  hourlyFraud, hourlyRows, kpis, ltvRows, migrationMatrix, mrrRows, preChurn, revenueByTier, scorecardValues, tierMix, upgradeBatch, upgradesByKind, weekdayRows,
 } from './views';
 
 const data = raw as unknown as DashboardData;
@@ -222,5 +222,34 @@ describe('user-history views (free conversion, early churn, pre-churn, tier migr
     const ranged: Selection = { ...none, dateRange: ['2023-01', '2023-06'] };
     expect(freeConversion(data, ranged)).toEqual(freeConversion(data, none));
     expect(migrationMatrix(data, ranged)).toEqual(migrationMatrix(data, none));
+  });
+});
+
+describe('upgrades by kind (December analysis, 07_december_upgrades.py)', () => {
+  const sum = (rows: ReturnType<typeof upgradesByKind>) => rows!.reduce((a, r) => a + r.user + r.recon + r.batch, 0);
+
+  it('without filters: every upgrade once, the last-day batch in December 2024', () => {
+    const rows = upgradesByKind(data, none)!;
+    expect(rows).toHaveLength(48);
+    expect(sum(rows)).toBe(1059);
+    const dec = rows.find((r) => r.year_month === '2024-12')!;
+    expect(dec).toEqual({ year_month: '2024-12', user: 13, recon: 25, batch: 76 });
+    expect(rows.filter((r) => r.batch > 0).map((r) => r.year_month)).toEqual(['2024-12']);
+    const b = upgradeBatch(rows)!;
+    expect(b).toMatchObject({ month: '2024-12', batch: 76, withoutBatch: 38 });
+    close(b.otherMonths!, 26.5, 0.051);
+  });
+
+  it('without flagged users the batch is 26 upgrades', () => {
+    const g = dataForPopulation(data, 'genuine', 'revenue');
+    expect(upgradeBatch(upgradesByKind(g, { ...none, population: 'genuine' })!)!.batch).toBe(26);
+  });
+
+  it('follows country and month filters; countries add up to the whole', () => {
+    const whole = sum(upgradesByKind(data, none));
+    expect(COUNTRIES.reduce((a, c) => a + sum(upgradesByKind(data, { ...none, countries: [c] })), 0)).toBe(whole);
+    const ranged = upgradesByKind(data, { ...none, dateRange: ['2023-01', '2023-12'] })!;
+    expect(ranged).toHaveLength(12);
+    expect(upgradeBatch(ranged)).toBeNull();
   });
 });

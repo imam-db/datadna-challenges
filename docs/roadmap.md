@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | Repo, gallery and entry pages, content rules and CI | Done (2026-12-19) | [Spec](specs/gallery.md) |
 | First entries: December 2026 (Wealdmere Group), May 2026 (music streaming) | Started | May 2026 done (2026-12-19): practice entry with its React dashboard (ADR 0003), live at `/2026-05-music-streaming/dashboard/` (ADR 0004). December: waiting for submission status (deadline 15 Dec 2026), post link and image |
+| May 2026 December upgrade peaks | Done (2026-12-20) | [Spec](specs/2026-05-december-upgrades.md); a last-day reconciliation batch, not campaigns or renewals; Revenue tab card "Upgrades by month, by trigger" |
 | May 2026 data loaded separately, smoke tests | Done (2026-12-20) | [Spec](specs/2026-05-loading-and-smoke-tests.md), [ADR 0006](adr/0006-dashboard-data-loaded-at-runtime.md), [ADR 0007](adr/0007-smoke-tests-with-playwright.md); code 2.4 MB → 0.92 MB, 29 Playwright checks on CI |
 | May 2026 charts as tables | Done (2026-12-19) | [Spec](specs/2026-05-chart-tables.md); "Table" switch on all 29 chart cards, built from each chart's own option |
 | May 2026 royalty leakage by artist | Done (2026-12-19) | [Spec](specs/2026-05-non-fraud-view.md); Fraud tab card beside the track card |

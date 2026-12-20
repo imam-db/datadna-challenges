@@ -106,6 +106,17 @@ mrr = mrr[SEG + ["month", "signup", "upgrade", "downgrade", "churn", "retention"
 mrr.columns.name = None
 cubes["mrr_month"] = records(mrr, ["signup", "upgrade", "downgrade", "churn", "retention"])
 
+# --- Upgrades by month and kind (07_december_upgrades.py): the last-day reconciliation batch,
+# other reconciliation, and user-driven triggers ---
+LAST_DAY = fls["listen_start_ts"].max().normalize()
+upg = fse[fse["event_type"] == "upgrade"].copy()
+upg["k"] = "user"
+upg.loc[upg["trigger_context"] == "reconciliation", "k"] = "recon"
+upg.loc[upg["event_ts"].dt.normalize() == LAST_DAY, "k"] = "batch"
+cubes["upgrades_month"] = records(
+    upg.groupby(SEG + ["month", "k"]).agg(events=("event_id", "size"), mrr=("mrr_change_usd", "sum")).reset_index(), ["mrr"]
+)
+
 # --- MRR level at each month end: each user's mrr_after from their last event so far ---
 # (The running sum of mrr_change ends $5 above this, a gap in the source data.)
 months = pd.period_range(fse["event_ts"].min().to_period("M"), fls["listen_start_ts"].max().to_period("M"), freq="M").astype(str)
@@ -264,6 +275,11 @@ for genuine, out in [(False, OUTPUT_DIR), (True, OUTPUT_DIR / "non_fraud")]:
         for to in ["Free", "Premium", "Family"]:
             checks.append((f"{tag}{fr} to {to}", sum(x["events"] for x in pick("migration", genuine, fr=fr, to=to)), int(tmm.loc[fr, to])))
 
+# Upgrades by kind against 07's output and against the MRR cube.
+dec = json.load(open(OUTPUT_DIR / "december_upgrades.json"))
+checks.append(("last-day batch upgrades", sum(x["events"] for x in cubes["upgrades_month"] if x["k"] == "batch"), dec["batch"]["upgrades"]))
+checks.append(("Dec 2024 upgrades", sum(x["events"] for x in cubes["upgrades_month"] if x["month"] == "2024-12"), next(y["december_upgrades"] for y in dec["years"] if y["year"] == 2024)))
+checks.append(("upgrade MRR, by kind = by month", r(sum(x["mrr"] for x in cubes["upgrades_month"]), 2), r(sum(x["upgrade"] for x in cubes["mrr_month"]), 2)))
 failed = [c for c in checks if abs(float(c[1]) - float(c[2])) > 0.011]
 for name, got, want in checks:
     print(f"  {'OK ' if (name, got, want) not in failed else 'BAD'} {name}: {got} (outputs: {want})")

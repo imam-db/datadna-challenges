@@ -399,6 +399,21 @@ describe('charts as tables', () => {
       }
       unmount();
     }
-    expect(charts).toBe(29); // every ChartCard on the seven tabs
+    expect(charts).toBe(30); // every ChartCard on the seven tabs
+  });
+});
+
+describe('upgrades by trigger (Revenue tab)', () => {
+  it('names the last-day batch, and says when the months leave it out', async () => {
+    const real = (await import('./generated/data.json')).default as unknown as typeof FIXTURE;
+    window.history.replaceState(null, '', '/#revenue');
+    const { unmount } = render(<App data={real} />);
+    const card = screen.getByRole('region', { name: 'Upgrades by month, by trigger' });
+    expect(card).toHaveTextContent('76 upgrades stamped 00:00 on the last day of the data');
+    expect(card).toHaveTextContent('Without it the month had 38 upgrades, against 26.5 a month in the rest of 2024');
+    unmount();
+    window.history.replaceState(null, '', '/?from=2023-01&to=2023-12#revenue');
+    render(<App data={real} />);
+    expect(screen.getByRole('region', { name: 'Upgrades by month, by trigger' })).toHaveTextContent('do not include the last-day reconciliation batch');
   });
 });

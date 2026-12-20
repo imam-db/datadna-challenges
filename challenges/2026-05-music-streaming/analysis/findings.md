@@ -42,8 +42,9 @@ All data is synthetic, from the DataDNA May 2026 challenge. The first sentence u
 ### MRR over time
 
 - **MRR rose every month, from $45 to about $8,140, with upgrades adding $13,809 and downgrades taking back $5,665.**
-- December has the largest upgrade month every year (Dec 2022: $205, Dec 2023: $355, Dec 2024: $1,264). The data does not say why; a year-end campaign or renewal processing are both possible.
-- The most common trigger for tier changes is "reconciliation", for upgrades (440) and downgrades (215) alike, so many tier changes may be made by the system rather than by users.
+- **The December 2024 upgrade peak is a bookkeeping batch, not customers upgrading.** On 31 December 2024 at 00:00, the last day of the data, 110 tier changes were recorded at once: 76 upgrades and 34 downgrades, all but one with the trigger "reconciliation". Each one sets the user to the tier in the user table (100% match). Without the batch, December 2024 had 38 upgrades, against 26.5 a month in the rest of 2024, and only 13 user-driven ones (14.9 a month). The batch adds $844 of upgrade MRR and takes $345 back in downgrades: **$500 of the $8,139 current MRR comes from this one day**. For 56 of the 75 users it moved up, their last session before it was still on the Free tier, so the event log, the user table and the listening data disagree about these users' tiers.
+- Earlier Decembers are no real peak, and show neither a campaign nor renewals. December 2022 had 21 upgrades (19.7 a month otherwise) and was not even the year's top month for upgrade MRR (July was). December 2023 had 34 (25.3 a month), but the extra came from reconciliation (16, against 9 a month), not from users (18 user-driven, against 16.3). Ad- and promotion-triggered upgrades were a little higher in those Decembers (11 against 6–7 a month), but too few to show a campaign. Renewals (retention events) are no higher in December (52, against 54 a month). Without flagged users the picture is the same: their batch has 26 upgrades and 12 downgrades, also at 00:00 on the last day.
+- "Reconciliation" is the most common trigger for tier changes, for upgrades (440) and downgrades (215) alike, and it grows over 2024 (10 events in January, 32 in October, 145 in December). Treat reconciliation changes as corrections of the record, not as sales or as lost customers; the dashboard's "Upgrades by month, by trigger" card separates them.
 - The running total of monthly changes ends at $8,143.50, $5 above the $8,138.50 that current subscriptions add up to: a small gap in the source data.
 
 ### Session revenue by tier, 2021–2024
@@ -317,6 +318,6 @@ The dashboard's "Fraud-flagged users: Exclude" switch shows every tab except Fra
 ## Next steps
 
 1. Find what separates heavy Free listeners who upgrade from those who do not.
-2. Check whether the December upgrade spikes come from renewals or from campaigns.
+2. Find out what "reconciliation" corrects, and which record (event log, user table or listening data) holds a user's real tier; until then, report MRR with and without the last-day batch.
 3. Find why heavy early listeners cancel more often; it is not caused by fraud-flagged accounts.
 4. Get the royalty rate per play, to turn the flagged share of each artist's revenue (on the dashboard's Fraud tab) into money paid out.
