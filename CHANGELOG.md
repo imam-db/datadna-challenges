@@ -40,6 +40,7 @@ All notable changes to datadna-challenges. Newest first.
 
 ### Fixed
 - The dashboard page had no favicon, so each visit asked for `/favicon.ico` and got a 404 (found by the smoke test); it now uses the gallery's `/favicon.svg`.
+- Smoke test, size budget: on the live site a script response that redirects has no body and broke the check; the budget now counts only the site's own scripts with a 2xx status. All 29 checks pass against datadna.vvizh.com.
 
 ## 2026-12-19: charts as tables
 

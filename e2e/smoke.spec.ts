@@ -61,11 +61,14 @@ test('the data is its own file and the code stays under budget', async ({ page }
   page.on('response', async (r) => {
     const url = r.url();
     if (/\/assets\/data-[\w-]+\.json$/.test(url)) dataFile = url;
-    if (r.request().resourceType() === 'script') scripts.push({ url, size: (await r.body()).length });
+    // Only the site's own code: a deployed site may add outside scripts (analytics), and redirects have no body.
+    const own = new URL(url).origin === new URL(page.url() || url).origin;
+    if (r.request().resourceType() === 'script' && own && r.status() < 300) scripts.push({ url, size: (await r.body().catch(() => Buffer.alloc(0))).length });
   });
   await page.goto(`${DASHBOARD}#executive`);
   await chartsDrawn(page);
   expect(dataFile).not.toBe('');
+  expect(scripts.length).toBeGreaterThan(0);
   const code = scripts.reduce((a, s) => a + s.size, 0);
   expect(code, scripts.map((s) => `${s.url} ${s.size}`).join('\n')).toBeLessThan(CODE_BUDGET);
 });
