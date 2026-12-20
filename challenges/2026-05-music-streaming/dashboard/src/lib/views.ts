@@ -354,11 +354,17 @@ export function freeConversion(data: DashboardData, sel: Selection): FreeConvers
 
 const ENGAGEMENT = ['Low (Q1)', 'Med-Low (Q2)', 'Med-High (Q3)', 'High (Q4)'];
 
-/** Churn by first-90-day sessions, in the population's quartiles. Empty quartiles are left out. */
+/**
+ * Churn by first-90-day sessions, in the population's quartiles. Empty quartiles are left out.
+ * With the newer cube it also says what the churn was (08_early_listeners.py): a paid cancellation,
+ * an upgrade after it, paying now, and no session in the last 90 days.
+ */
 export function churnByEngagement(data: DashboardData, sel: Selection): Row[] | null {
   if (!data.cubes?.early_churn) return null;
   const names = data.cubes._meta?.engagement_buckets ?? ENGAGEMENT;
-  const by = sumBy(select(data, 'early_churn', wholeHistory(sel)), isGenuine(sel) ? 'eg' : 'e', ['users', 'sessions', 'seconds', 'churned'] as const);
+  const cells = select(data, 'early_churn', wholeHistory(sel));
+  const detailed = cells.some((c) => 'paid_cancel' in c);
+  const by = sumBy(cells, isGenuine(sel) ? 'eg' : 'e', ['users', 'sessions', 'seconds', 'churned', 'paid_cancel', 'came_back', 'paying', 'stopped'] as const);
   return names.flatMap((name, i) => {
     const r = by.get(String(i));
     if (!r?.users) return [];
@@ -369,6 +375,13 @@ export function churnByEngagement(data: DashboardData, sel: Selection): Row[] | 
       avg_hours_90d: share(r.seconds / 3600, r.users),
       churned_count: r.churned,
       churn_rate: share(r.churned, r.users),
+      ...(detailed ? {
+        paid_cancel_count: r.paid_cancel,
+        paid_cancel_rate: share(r.paid_cancel, r.users),
+        came_back_count: r.came_back,
+        paying_now_rate: share(r.paying, r.users),
+        stopped_count: r.stopped,
+      } : {}),
     }];
   });
 }

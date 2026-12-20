@@ -186,12 +186,26 @@ x["d"] = (x["listen_start_ts"] - x["signup_date"]).dt.days
 x = x[(x["d"] >= 0) & (x["d"] < 90)]
 e90 = x.groupby("user_id").agg(s=("session_id", "count"), sec=("listen_seconds", "sum")).reset_index().merge(seg, on="user_id")
 e90["ch"] = e90["user_id"].isin(churned_ids).astype(int)
+# What the churn events were (08_early_listeners.py): a paid cancellation, an upgrade after the
+# last one, paying now, and no session in the last 90 days of data.
+paid_churn = fse[(fse["event_type"] == "churn") & (fse["from_tier"] != "Free")]
+last_pc = paid_churn.groupby("user_id")["event_ts"].last()
+re_up = fse[fse["event_type"] == "upgrade"].merge(last_pc.rename("lpc"), left_on="user_id", right_index=True)
+back_ids = set(re_up.loc[re_up["event_ts"] > re_up["lpc"], "user_id"])
+last_listen = fls.groupby("user_id")["listen_start_ts"].max()
+e90["pc"] = e90["user_id"].isin(paid_churn["user_id"]).astype(int)
+e90["back"] = (e90["pc"].astype(bool) & e90["user_id"].isin(back_ids)).astype(int)
+e90["paid"] = (e90["t"] != "Free").astype(int)
+e90["gone"] = (e90["user_id"].map(last_listen) < max_date - pd.Timedelta(days=90)).astype(int)
 e90["e"] = pd.qcut(e90["s"], 4, labels=False).astype(int)
 e90["eg"] = -1
 g90 = e90["f"] == 0
 e90.loc[g90, "eg"] = pd.qcut(e90.loc[g90, "s"], 4, labels=False).astype(int)
 cubes["early_churn"] = records(
-    e90.groupby(SEG + ["e", "eg"]).agg(users=("user_id", "count"), sessions=("s", "sum"), seconds=("sec", "sum"), churned=("ch", "sum")).reset_index()
+    e90.groupby(SEG + ["e", "eg"]).agg(
+        users=("user_id", "count"), sessions=("s", "sum"), seconds=("sec", "sum"), churned=("ch", "sum"),
+        paid_cancel=("pc", "sum"), came_back=("back", "sum"), paying=("paid", "sum"), stopped=("gone", "sum"),
+    ).reset_index()
 )
 ENGAGEMENT_BUCKETS = ["Low (Q1)", "Med-Low (Q2)", "Med-High (Q3)", "High (Q4)"]
 
@@ -262,6 +276,11 @@ for genuine, out in [(False, OUTPUT_DIR), (True, OUTPUT_DIR / "non_fraud")]:
         cells = pick("early_churn", genuine, **{ek: i})
         checks.append((f"{tag}{row['engagement_bucket']} users", sum(x["users"] for x in cells), int(row["user_count"])))
         checks.append((f"{tag}{row['engagement_bucket']} churned", sum(x["churned"] for x in cells), int(row["churned_count"])))
+    el = pd.read_csv(out / "early_listeners.csv")
+    for i, row in el.iterrows():
+        cells = pick("early_churn", genuine, **{ek: i})
+        for cube_key, col in [("users", "user_count"), ("churned", "any_churn"), ("paid_cancel", "paid_cancel"), ("came_back", "came_back"), ("paying", "paying_now"), ("stopped", "stopped_listening")]:
+            checks.append((f"{tag}{row['engagement_bucket']} {col}", sum(x[cube_key] for x in cells), int(row[col])))
     pcb = json.load(open(out / "pre_churn_behavior.json"))
     for w, key in [("0_90", "0_90_days_before_churn"), ("90_180", "90_180_days_before_churn"), ("stay_g" if genuine else "stay", "non_churned_last_90_days")]:
         cells = pick("pre_churn", genuine, w=w)

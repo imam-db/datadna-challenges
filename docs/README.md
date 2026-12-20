@@ -8,6 +8,7 @@
 | [`specs/2026-05-non-fraud-view.md`](specs/2026-05-non-fraud-view.md) | May 2026 dashboard: the switch that excludes fraud-flagged users |
 | [`specs/2026-05-filters.md`](specs/2026-05-filters.md) | May 2026 dashboard: filters that change the numbers, from aggregate cubes |
 | [`specs/2026-05-opportunities.md`](specs/2026-05-opportunities.md) | May 2026 dashboard: the Opportunities tab, levers sized with adjustable assumptions |
+| [`specs/2026-05-early-listeners.md`](specs/2026-05-early-listeners.md) | May 2026: heavy early listeners have more churn events but keep paying; the Segments card that shows it |
 | [`specs/2026-05-december-upgrades.md`](specs/2026-05-december-upgrades.md) | May 2026: the December upgrade peaks, a last-day reconciliation batch, and the card that shows it |
 | [`specs/2026-05-loading-and-smoke-tests.md`](specs/2026-05-loading-and-smoke-tests.md) | May 2026 dashboard: data as its own file, and Playwright smoke tests of the built site |
 | [`specs/2026-05-chart-tables.md`](specs/2026-05-chart-tables.md) | May 2026 dashboard: a "Table" switch on every chart, for screen readers and copying numbers |

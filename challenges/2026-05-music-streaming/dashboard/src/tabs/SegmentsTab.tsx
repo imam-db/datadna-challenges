@@ -43,6 +43,17 @@ export function SegmentsTab() {
   const fcV = freeConversion(data, sel);
   const sankey = migrationSankey(migrationV ?? data.tier_migration_matrix);
   const churn = churnV ?? data.churn_by_engagement ?? [];
+  // Newer data says what the churn was; older data has only the churn rate.
+  const detailed = churn.length > 0 && churn.every((r) => r.paid_cancel_rate !== undefined);
+  const top = churn.at(-1);
+  const pct = (v: unknown) => `${(n(v) * 100).toFixed(0)}%`;
+  const churnSeries = detailed
+    ? [
+        { name: 'Any churn event', key: 'churn_rate', color: COLORS.slate },
+        { name: 'Paid cancellation', key: 'paid_cancel_rate', color: COLORS.warn },
+        { name: 'Paying now', key: 'paying_now_rate', color: COLORS.accent },
+      ]
+    : [{ name: 'Churn rate', key: 'churn_rate', color: COLORS.warn }];
   const fc = fcV ?? data.free_conversion;
 
   const stackOption = (rows: Row[], key: string) => ({
@@ -137,25 +148,42 @@ export function SegmentsTab() {
         </Panel>
         <ChartCard
           title="Churn by early engagement"
-          why="Share of users who later cancelled, grouped by how much they listened in their first 90 days."
+          why="Users grouped by how much they listened in their first 90 days. A churn event in this data is often not a user leaving: most are Free-to-Free records with no MRR, and most users keep listening after one. A paid cancellation is a churn event from Premium or Family."
           raw={data.churn_by_engagement}
           rows={churn}
           supports={churnV ? ['country', 'tier'] : []}
-          height={190}
+          height={detailed ? 220 : 190}
           build={() => ({
-            grid: { ...GRID, top: 20 },
+            grid: { ...GRID, top: detailed ? 32 : 20 },
+            ...(detailed ? { legend: { top: 0, left: 0 } } : {}),
             tooltip: {
               trigger: 'axis', axisPointer: { type: 'shadow' },
               formatter: (ps: { dataIndex: number }[]) => {
                 const r = churn[ps[0].dataIndex];
-                return tipRows(String(r.engagement_bucket), [['Churn rate', formatPercent(r.churn_rate)], ['Users', String(r.user_count)], ['Avg sessions (90d)', n(r.avg_sessions_90d).toFixed(1)]]);
+                return tipRows(String(r.engagement_bucket), [
+                  ...churnSeries.map((s) => [s.name, formatPercent(r[s.key])] as [string, string]),
+                  ...(detailed ? [['Paid cancellers who upgraded again', `${r.came_back_count} of ${r.paid_cancel_count}`] as [string, string]] : []),
+                  ['Users', String(r.user_count)],
+                  ['Avg sessions (90d)', n(r.avg_sessions_90d).toFixed(1)],
+                ]);
               },
             },
             xAxis: { type: 'category', data: churn.map((r) => String(r.engagement_bucket)), axisLabel: { interval: 0 } },
-            yAxis: { type: 'value', axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` } },
-            series: [{ type: 'bar', barWidth: 28, data: churn.map((r) => n(r.churn_rate)), itemStyle: { color: COLORS.warn }, label: { show: true, position: 'top', color: COLORS.body, formatter: (p: { value: number }) => `${(p.value * 100).toFixed(0)}%` } }],
+            yAxis: { type: 'value', max: detailed ? 1 : undefined, axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` } },
+            series: churnSeries.map((s) => ({
+              name: s.name, type: 'bar', barMaxWidth: 28, data: churn.map((r) => n(r[s.key])), itemStyle: { color: s.color },
+              ...(detailed ? {} : { label: { show: true, position: 'top', color: COLORS.body, formatter: (p: { value: number }) => pct(p.value) } }),
+            })),
           })}
-          note="The pattern holds without fraud-flagged users: switch them to Exclude to see it."
+          note={
+            detailed && top ? (
+              <>
+                The heaviest early listeners have the most churn events ({pct(top.churn_rate)}), but they do not leave: <span className="text-accent">{pct(top.paying_now_rate)} pay now</span>, {top.came_back_count} of {top.paid_cancel_count} who cancelled a paid plan upgraded again, and {n(top.stopped_count) === 0 ? 'none' : String(top.stopped_count)} stopped listening.
+              </>
+            ) : (
+              'The pattern holds without fraud-flagged users: switch them to Exclude to see it.'
+            )
+          }
         />
       </div>
 

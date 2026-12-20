@@ -417,3 +417,15 @@ describe('upgrades by trigger (Revenue tab)', () => {
     expect(screen.getByRole('region', { name: 'Upgrades by month, by trigger' })).toHaveTextContent('do not include the last-day reconciliation batch');
   });
 });
+
+describe('churn by early engagement (Segments tab)', () => {
+  it('says the heaviest early listeners keep paying', async () => {
+    const real = (await import('./generated/data.json')).default as unknown as typeof FIXTURE;
+    window.history.replaceState(null, '', '/#segments');
+    render(<App data={real} />);
+    expect(screen.getByRole('region', { name: 'Churn by early engagement' })).toHaveTextContent(
+      'The heaviest early listeners have the most churn events (63%), but they do not leave: 90% pay now, 66 of 70 who cancelled a paid plan upgraded again, and none stopped listening.',
+    );
+  });
+});
+

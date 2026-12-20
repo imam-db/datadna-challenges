@@ -96,16 +96,25 @@ Free earns slightly more per session than the paid tiers ($0.0039 against $0.003
 
 ### Early listening and churn
 
-Users grouped by sessions in their first 90 days, against the share who later cancelled:
+Users grouped by sessions in their first 90 days, against what happened later (`08_early_listeners.py`):
 
-| Group | Average sessions, first 90 days | Cancelled |
-|---|---|---|
-| Low (Q1) | 2.8 | 38.6% |
-| Medium-low (Q2) | 10.4 | 37.1% |
-| Medium-high (Q3) | 25.7 | 52.2% |
-| **High (Q4)** | **108.8** | **62.6%** |
+| Group | Average sessions, first 90 days | Any churn event | Paid cancellation | Upgraded again after it | Paying now | Stopped listening |
+|---|---|---|---|---|---|---|
+| Low (Q1) | 2.8 | 38.6% | 17.8% | 25 of 42 | 44.9% | 5 |
+| Medium-low (Q2) | 10.4 | 37.1% | 14.5% | 26 of 32 | 68.3% | 1 |
+| Medium-high (Q3) | 25.7 | 52.2% | 24.8% | 49 of 56 | 78.8% | 0 |
+| **High (Q4)** | **108.8** | **62.6%** | **30.8%** | **66 of 70** | **90.3%** | **0** |
 
-The users who listened most early on cancelled most often. Fraud-flagged accounts both listen the most and cancel the most, but they do not cause this: without them the pattern holds (32.4%, 27.6%, 43.3%, 60.9% from low to high). Early heavy listening is not a sign that a user will stay.
+**The heaviest early listeners have the most churn events, but they do not leave.** 90% of them pay now, against 45% of the lightest group; 66 of the 70 who cancelled a paid plan upgraded again later; and none of them has stopped listening (no session in the last 90 days of data), against 5 in the lightest group.
+
+The gap comes from what a churn event is in this data, not from users leaving:
+
+- 421 of the 635 churn events are Free-to-Free, with no MRR change, and 444 of the 453 users with a churn event kept listening after their last one. The event that most often follows a churn event is an upgrade (355 times).
+- Heavy early listeners almost all become paying users (98.7% have been on a paid tier at some point, against 80.9% in the lightest group), so they have more paid plans to cancel and more tier changes in general. Their paid cancellations are a pause between paid periods, not an exit.
+- It is not time since signup: the heavy group signed up later on average, and within a fixed 365 days after signup the rates still rise from 34.5% to 65.8%. It is not the signup year either: the pattern holds within each year (2024 signups: 9.5% to 41.3%). The tier at signup is the same in every group (about 75% Free).
+- Fraud-flagged accounts do not cause it. Without them (their own quartiles) any churn event rises from 32.4% to 60.9%, paid cancellations from 14.0% to 30.0%, all 33 heavy listeners who cancelled a paid plan upgraded again, 94.5% pay now, and none stopped listening.
+
+Early heavy listening is a good sign, not a warning. Count paid cancellations, and whether the user comes back, rather than churn events.
 
 ### Listening before a cancellation
 
@@ -289,7 +298,7 @@ The dashboard's "Fraud-flagged users: Exclude" switch shows every tab except Fra
 | Heavy Free listeners who upgrade | 74.7% (97+ sessions) | 71.8% (60+ sessions) |
 | Light Free listeners who upgrade | 49.6% | 42.5% |
 
-- What holds for both: weekends carry the most sessions, paid listeners skip far less than Free ones (16-18% against 36%), users skip more and listen for shorter stretches before cancelling, heavy early listeners cancel more often, and heavy Free listeners upgrade far more often than light ones.
+- What holds for both: weekends carry the most sessions, paid listeners skip far less than Free ones (16-18% against 36%), users skip more and listen for shorter stretches before cancelling, heavy early listeners have more churn events but almost all keep paying, and heavy Free listeners upgrade far more often than light ones.
 - What changes: the overnight spike disappears, skip and discovery rates roughly double, and the top tracks and artists are different.
 - Family and Premium are still worth the most over a lifetime ($272 and $211).
 - "Heavy" means the top quarter of Free listeners in each run, so the threshold differs.
@@ -319,5 +328,5 @@ The dashboard's "Fraud-flagged users: Exclude" switch shows every tab except Fra
 
 1. Find what separates heavy Free listeners who upgrade from those who do not.
 2. Find out what "reconciliation" corrects, and which record (event log, user table or listening data) holds a user's real tier; until then, report MRR with and without the last-day batch.
-3. Find why heavy early listeners cancel more often; it is not caused by fraud-flagged accounts.
+3. Measure churn as paid cancellations without a later upgrade, or as users who stop listening, instead of counting churn events; review recommendation 2's cost figures on that basis.
 4. Get the royalty rate per play, to turn the flagged share of each artist's revenue (on the dashboard's Fraud tab) into money paid out.

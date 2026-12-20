@@ -253,3 +253,32 @@ describe('upgrades by kind (December analysis, 07_december_upgrades.py)', () => 
     expect(upgradeBatch(ranged)).toBeNull();
   });
 });
+
+describe('early listeners (08_early_listeners.py)', () => {
+  const pick = (rows: ReturnType<typeof churnByEngagement>) => rows!.map((r) => [r.paid_cancel_count, r.came_back_count, r.stopped_count]);
+
+  it('heavy early listeners have the most churn events but keep paying', () => {
+    const rows = churnByEngagement(data, none)!;
+    expect(pick(rows)).toEqual([[42, 25, 5], [32, 26, 1], [56, 49, 0], [70, 66, 0]]);
+    close(Number(rows[3].paying_now_rate), 205 / 227, 1e-9);
+    close(Number(rows[0].paying_now_rate), 106 / 236, 1e-9);
+  });
+
+  it('without flagged users: every heavy paid canceller came back', () => {
+    const g = dataForPopulation(data, 'genuine', 'segments');
+    const rows = churnByEngagement(g, { ...none, population: 'genuine' })!;
+    expect(pick(rows)).toEqual([[19, 11, 4], [6, 4, 1], [22, 20, 0], [33, 33, 0]]);
+  });
+
+  it('countries add up to the whole', () => {
+    const whole = churnByEngagement(data, none)!;
+    const parts = COUNTRIES.map((c) => churnByEngagement(data, { ...none, countries: [c] })!);
+    for (const key of ['paid_cancel_count', 'came_back_count', 'stopped_count'] as const) {
+      whole.forEach((r) => {
+        const sum = parts.reduce((a, rows) => a + Number(rows.find((x) => x.engagement_bucket === r.engagement_bucket)?.[key] ?? 0), 0);
+        expect(sum).toBe(r[key]);
+      });
+    }
+  });
+});
+
