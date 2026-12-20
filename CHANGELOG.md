@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-20 | May 2026 image | Gallery image retaken from the live Executive tab with today's findings and recommendations; now 1600×1190 | — |
 | 2026-12-20 | headline churn numbers | May 2026: "about half of a mature cohort cancels" becomes 5.2% of 2021 signups cancelling a paid plan for good; listening before a cancellation now uses paid cancellations: sessions 14% shorter, skips unchanged | [Spec](docs/specs/2026-05-cancellation-cost.md) |
 | 2026-12-20 | upgrade lever | May 2026: the Opportunities upgrade lever uses monthly upgrade rates by Free stretch; light Free listeners at the heavy rate give about 42 more paying users after a year, $526 a month (was $300 on the old split) | [Spec](docs/specs/2026-05-upgrade-lever.md) |
 | 2026-12-20 | Free upgrades | May 2026: what separates Free listeners who upgrade is how much they listened in the last 30 days (5.7% upgrade next after none, 15.1% after 16+ sessions), not how they listen; the old 74.7% / 49.6% split compared users who are Free now. New Segments card | [Spec](docs/specs/2026-05-free-upgrades.md) |
@@ -31,6 +32,11 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-20: May 2026 image
+
+### Changed
+- `public/entries/2026-05-music-streaming.webp` retaken from the live dashboard's Executive tab (139 KB): the top findings and recommendations carry today's corrections (cancellation cost, shorter sessions before a paid cancellation, upgrades from Free). The recommendations card is longer, so the image is now 1600×1190 (was 1150); `src/data/entries.ts` follows.
 
 ## 2026-12-20: headline churn numbers
 
