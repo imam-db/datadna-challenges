@@ -317,15 +317,17 @@ The dashboard's "Fraud-flagged users: Exclude" switch shows every tab except Fra
 
 ## Rough sizes of the opportunities
 
-- **Upgrades are the biggest lever at this size: lifting light Free listeners from 49.6% to 60% adds about $300 of MRR a month, against about $39 kept after a year by saving a quarter of the paid cancellations that do not come back and about $116 from five more points of paid share in the UK and Japan.** Removing the fraud-flagged accounts would take away $4,032, half of MRR. The dashboard's Opportunities tab lets you change these assumptions. The upgrade figure still rests on the earlier heavy/light measure, which overstates the gap (see "Free listeners who upgrade"); it is to be rebuilt on the monthly upgrade rates.
+- **Upgrades are the biggest lever at this size: if Free users who listen little upgraded as often as those who listen a lot, MRR would be about $526 a month higher after a year, against about $39 kept after a year by saving a quarter of the paid cancellations that do not come back and about $116 from five more points of paid share in the UK and Japan.** Removing the fraud-flagged accounts would take away $4,032, half of MRR. The dashboard's Opportunities tab lets you change these assumptions.
 
 ### Fewer cancellations
 - In 2024 about 5 paying users cancelled a month, $60 of MRR a month, but 50 of the 63 came back on their own.
 - Saving a quarter of the ones that did not come back keeps about $3 of MRR for each month of cancellations, about $39 after a year; counting only users without a fraud flag, about $15 after a year. Saving users who would have come back anyway only saves the months they are away, about $35 each.
 
 ### More upgrades from Free
-- On the earlier measure, about 80 heavy Free listeners upgrade at 74.7%; the lever below uses that measure and is to be rebuilt.
-- Raising light Free listeners from 49.6% to 60% would add about 24 paying users, about $300 of MRR a month.
+- 311 users are on Free now. 227 of them had 0–5 sessions in the last 30 days (light), 84 had 6 or more (heavy).
+- Monthly upgrade rates depend on the Free stretch (`10_free_upgrades.py`). Users still on their first one, since signup, upgrade 9.1% a month when light and 14.5% when heavy. Users back on Free after a paid plan upgrade 4.6% and 7.9%. Of the light listeners now, 81 are on a first stretch and 146 on a later one.
+- If light listeners upgraded at the heavy rate of their stretch, about 42 more users would be paying after a year (14 + 28), about $526 of MRR a month at $12.52 each, assuming they stay. Without flagged users: 128 light listeners, about 26 more paying users, about $327.
+- Most of those users would upgrade later anyway (87% of Free signups do in the end), so the lever brings upgrades forward rather than creating them. The earlier figure ($300, from lifting a 49.6% "light" upgrade share to 60%) rested on users who are Free now and on paid-tier sessions; see "Free listeners who upgrade".
 
 ### Fraud
 - Separating flagged listening corrects royalty payouts, ad inventory and lifetime value.
@@ -338,7 +340,7 @@ The dashboard's "Fraud-flagged users: Exclude" switch shows every tab except Fra
 
 ## Next steps
 
-1. Rebuild the upgrade lever on the monthly upgrade rates of Free users (by sessions in the previous 30 days) instead of the current-Free heavy/light split.
+1. Test whether getting light Free listeners to listen more (playlists, reminders, content launches) raises their upgrade rate, or whether listening and upgrading only share a cause; the upgrade lever assumes the first.
 2. Find out what "reconciliation" corrects, and which record (event log, user table or listening data) holds a user's real tier; until then, report MRR with and without the last-day batch.
 3. Test the retention offer from recommendation 2 against a hold-out group, measuring paid cancellations that do not come back rather than churn events.
 4. Get the royalty rate per play, to turn the flagged share of each artist's revenue (on the dashboard's Fraud tab) into money paid out.

@@ -4,7 +4,8 @@
 | --- | --- | --- |
 | Repo, gallery and entry pages, content rules and CI | Done (2026-12-19) | [Spec](specs/gallery.md) |
 | First entries: December 2026 (Wealdmere Group), May 2026 (music streaming) | Started | May 2026 done (2026-12-19): practice entry with its React dashboard (ADR 0003), live at `/2026-05-music-streaming/dashboard/` (ADR 0004). December: waiting for submission status (deadline 15 Dec 2026), post link and image |
-| May 2026 Free listeners who upgrade | Done (2026-12-20) | [Spec](specs/2026-05-free-upgrades.md); recent listening, not listening style or user traits; upgrade lever still on the old measure |
+| May 2026 upgrade lever rebuilt | Done (2026-12-20) | [Spec](specs/2026-05-upgrade-lever.md); light Free listeners at the heavy monthly rate: about 42 more paying users after a year, $526 |
+| May 2026 Free listeners who upgrade | Done (2026-12-20) | [Spec](specs/2026-05-free-upgrades.md); recent listening, not listening style or user traits; upgrade lever rebuilt the same day |
 | May 2026 cancellation cost | Done (2026-12-20) | [Spec](specs/2026-05-cancellation-cost.md); 50 of 63 paid cancellations in 2024 came back; $12.91 of MRR a month lasting; retention lever about $39, not $180 |
 | May 2026 early listeners and churn | Done (2026-12-20) | [Spec](specs/2026-05-early-listeners.md); churn events are mostly not exits; "Churn by early engagement" shows paid cancellations and paying now |
 | May 2026 December upgrade peaks | Done (2026-12-20) | [Spec](specs/2026-05-december-upgrades.md); a last-day reconciliation batch, not campaigns or renewals; Revenue tab card "Upgrades by month, by trigger" |

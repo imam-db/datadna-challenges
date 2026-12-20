@@ -65,12 +65,14 @@ export function OpportunitiesTab() {
   const { state } = useFilters();
   const sel = selectionFrom(state, data);
   const [saved, setSaved] = useState(25);
-  const [target, setTarget] = useState(60);
+  const [target, setTarget] = useState<number | null>(null);
   const [points, setPoints] = useState(5);
 
   const base = endMrr(data, sel);
   const r = retentionLever(data, sel, saved);
-  const u = upgradeLever(data, sel, target);
+  // The monthly lever takes the share of the gap closed (default all of it); the older one a target rate.
+  const u = upgradeLever(data, sel, target ?? (data.cubes?.free_lever ? 100 : 60));
+  const assumption = target ?? (u?.monthly ? 100 : 60);
   const m = marketLever(data, sel, points);
   const f = fraudLever(data, sel);
   const genuine = data._population === 'genuine';
@@ -142,20 +144,37 @@ export function OpportunitiesTab() {
         <Panel
           title="Upgrade light Free listeners"
           supports={u?.followsFilters ? ['country', 'tier'] : []}
-          why="Free listeners below the heaviest quarter upgrade less often than heavy ones. Each extra upgrade is valued at the average MRR of a paying user."
+          why={u?.monthly
+            ? 'Users on Free now with 0–5 sessions in the last 30 days (light) upgrade less often each month than those with 6 or more. Rates come from the selected markets over the whole history, separately for users still on their first Free stretch and those back on Free after a paid plan. The result is the extra paying users after a year if light listeners closed this share of the gap, valued at the average MRR of a paying user and assuming they stay.'
+            : 'Free listeners below the heaviest quarter upgrade less often than heavy ones. Each extra upgrade is valued at the average MRR of a paying user.'}
         >
           {u && u.lightFreeUsers === 0 ? (
             <p className="py-6 text-center text-sm text-muted">No light Free listeners in this selection.</p>
           ) : u ? (
             <>
-              <Facts rows={[
-                ['Light Free listeners', String(u.lightFreeUsers)],
-                ['Upgrade today', `${u.currentPct.toFixed(1)}%`],
-                ['Heavy listeners upgrade', `${u.heavyPct.toFixed(1)}%`],
-                ['Average MRR per paying user', formatCurrency(u.avgPaid)],
-              ]} />
-              <Slider label="Target upgrade rate" value={Math.max(target, Math.ceil(u.currentPct))} min={Math.ceil(u.currentPct)} max={90} unit="%" onChange={setTarget} />
-              <Result value={u.gain} share={u.share} caption={`about ${users(u.extraUsers)} more paying users`} />
+              {u.monthly ? (
+                <>
+                  <Facts rows={[
+                    ['Light Free listeners now', String(u.lightFreeUsers)],
+                    ['They upgrade, per 30 days', `${u.currentPct.toFixed(1)}%`],
+                    ['Heavy listeners, same mix', `${u.heavyPct.toFixed(1)}%`],
+                    ['Average MRR per paying user', formatCurrency(u.avgPaid)],
+                  ]} />
+                  <Slider label="Gap to heavy listeners closed" value={assumption} min={0} max={100} unit="%" onChange={setTarget} />
+                  <Result value={u.gain} share={u.share} caption={`about ${users(u.extraUsers)} more paying users after a year`} />
+                </>
+              ) : (
+                <>
+                  <Facts rows={[
+                    ['Light Free listeners', String(u.lightFreeUsers)],
+                    ['Upgrade today', `${u.currentPct.toFixed(1)}%`],
+                    ['Heavy listeners upgrade', `${u.heavyPct.toFixed(1)}%`],
+                    ['Average MRR per paying user', formatCurrency(u.avgPaid)],
+                  ]} />
+                  <Slider label="Target upgrade rate" value={Math.max(assumption, Math.ceil(u.currentPct))} min={Math.ceil(u.currentPct)} max={90} unit="%" onChange={setTarget} />
+                  <Result value={u.gain} share={u.share} caption={`about ${users(u.extraUsers)} more paying users`} />
+                </>
+              )}
             </>
           ) : (
             <p className="py-6 text-center text-sm text-muted">Data not available</p>

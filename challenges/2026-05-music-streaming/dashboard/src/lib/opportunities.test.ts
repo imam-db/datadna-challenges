@@ -31,11 +31,16 @@ describe('levers without filters reproduce the findings', () => {
     near(r.monthlyMrrNotBack!, 5, 0.01);
   });
 
-  it('light Free listeners at 60%: about 24 more paying users, about $300', () => {
-    const u = upgradeLever(data, none, 60)!;
-    expect(u.lightFreeUsers).toBe(232);
-    near(u.extraUsers, 24, 0.5);
-    near(u.gain, 300, 5);
+  it('light Free listeners at the heavy rate: about 42 more paying users after a year, about $526', () => {
+    // Monthly lever (10_free_upgrades.py): 227 light Free listeners now; closing the whole gap to heavy
+    // listeners gives 42.0 more paying users after a year (13.62 first stretch + 28.38 later).
+    const u = upgradeLever(data, none, 100)!;
+    expect(u.monthly).toBe(true);
+    expect(u.lightFreeUsers).toBe(227);
+    near(u.extraUsers, 42.0, 0.05);
+    near(u.gain, 42.0 * u.avgPaid, 1);
+    near(u.gain, 526, 3);
+    expect(upgradeLever(data, none, 0)!.gain).toBeCloseTo(0, 9);
   });
 
   it('weakest markets are the UK and Japan, about $12 a point each', () => {
@@ -52,8 +57,9 @@ describe('levers without filters reproduce the findings', () => {
 
   it('without flagged users the upgrade lever uses their own conversion table', () => {
     const g = dataForPopulation(data, 'genuine', 'opportunities');
-    const u = upgradeLever(g, { ...none, population: 'genuine' }, 60)!;
-    expect(u.lightFreeUsers).toBe(data.non_fraud!.free_conversion!.light_free_users);
+    const u = upgradeLever(g, { ...none, population: 'genuine' }, 100)!;
+    expect(u.lightFreeUsers).toBe(128);
+    near(u.extraUsers, 26.07, 0.05);
   });
 });
 
@@ -72,9 +78,9 @@ describe('levers grow with their assumption (property)', () => {
       expect(marketLever(data, s, 0)!.gain).toBe(0);
       expect(retentionLever(data, s, lo)!.kept).toBeLessThanOrEqual(retentionLever(data, s, hi)!.kept + 1e-9);
       expect(marketLever(data, s, lo / 5)!.gain).toBeLessThanOrEqual(marketLever(data, s, hi / 5)!.gain + 1e-9);
-      const today = upgradeLever(data, s, 0)!.currentPct;
-      expect(upgradeLever(data, s, today)!.gain).toBe(0); // today's rate, or below, adds nothing
-      expect(upgradeLever(data, s, 40 + lo)!.gain).toBeLessThanOrEqual(upgradeLever(data, s, 40 + hi)!.gain + 1e-9);
+      expect(upgradeLever(data, s, 0)!.gain).toBeCloseTo(0, 9); // closing none of the gap adds nothing
+      expect(upgradeLever(data, s, 2 * lo)!.gain).toBeLessThanOrEqual(upgradeLever(data, s, 2 * hi)!.gain + 1e-9);
+      expect(upgradeLever(data, s, 2 * hi)!.gain).toBeGreaterThanOrEqual(0);
       for (const v of [retentionLever(data, s, hi)!.kept, marketLever(data, s, hi / 5)!.gain, fraudLever(data, s)!.flaggedMrr]) {
         expect(Number.isFinite(v)).toBe(true);
       }
@@ -82,8 +88,8 @@ describe('levers grow with their assumption (property)', () => {
   });
 
   it("the upgrade lever narrows to a market and values upgrades at that market's paid MRR", () => {
-    const fr = upgradeLever(data, { ...none, countries: ['FR'] }, 60)!;
-    const all = upgradeLever(data, none, 60)!;
+    const fr = upgradeLever(data, { ...none, countries: ['FR'] }, 100)!;
+    const all = upgradeLever(data, none, 100)!;
     expect(fr.followsFilters).toBe(true);
     expect(fr.lightFreeUsers).toBeLessThan(all.lightFreeUsers);
     expect(fr.gain).toBeLessThan(all.gain);

@@ -66,8 +66,14 @@ export function retentionLever(data: DashboardData, sel: Selection, savedPct: nu
 
 export interface UpgradeLever {
   lightFreeUsers: number;
+  /** Today's upgrade rate of light listeners: a monthly rate with `monthly`, else a lifetime share. */
   currentPct: number;
   heavyPct: number;
+  /**
+   * True with the free_lever cube: rates are per 30 days, the assumption is the share of the gap to
+   * heavy listeners closed (0-100), and the result is the MRR a month after a year.
+   */
+  monthly: boolean;
   extraUsers: number;
   avgPaid: number;
   gain: number;
@@ -77,12 +83,62 @@ export interface UpgradeLever {
 }
 
 /**
- * Light Free listeners upgrading at `targetPct` instead of today's rate. With the free_conv cube it
+ * With the free_lever cube (10_free_upgrades.py): users on Free now who had 0-5 sessions in the last
+ * 30 days ("light") close `targetPct` percent of the gap between their monthly upgrade rate and that
+ * of heavy listeners (6+ sessions). Rates are per kind of Free stretch (first, from signup; later,
+ * after a downgrade or cancellation), from the selected markets' whole history. The result is the
+ * extra paying users after 12 months, n * ((1 - rate)^12 - (1 - target)^12) per kind, valued at the
+ * average MRR of a paying user and assuming they stay.
+ */
+function monthlyUpgradeLever(data: DashboardData, sel: Selection, gapPct: number): UpgradeLever | null {
+  if (!data.cubes?.free_lever) return null;
+  const whole = { ...sel, dateRange: null };
+  const rateCells = select(data, 'free_lever', { ...whole, tiers: [] });
+  const cells = select(data, 'free_lever', whole);
+  const valueAt = endMrr(data, { ...sel, tiers: [] });
+  const base = endMrr(data, sel);
+  let light = 0, heavyNow = 0, extra = 0, curW = 0, heavyW = 0;
+  for (const k of ['first', 'later']) {
+    const side = (hv: number) => {
+      const cs = cells.filter((c) => c.k === k && Number(c.hv) === hv);
+      const rs = rateCells.filter((c) => c.k === k && Number(c.hv) === hv);
+      const months = rs.reduce((a, c) => a + (Number(c.months) || 0), 0);
+      const ups = rs.reduce((a, c) => a + (Number(c.ups) || 0), 0);
+      return { now: cs.reduce((a, c) => a + (Number(c.now) || 0), 0), rate: months ? ups / months : 0 };
+    };
+    const l = side(0);
+    const h = side(1);
+    const target = l.rate + (Math.max(0, gapPct) / 100) * Math.max(0, h.rate - l.rate);
+    extra += l.now * ((1 - l.rate) ** 12 - (1 - target) ** 12);
+    light += l.now;
+    heavyNow += h.now;
+    curW += l.now * l.rate;
+    heavyW += l.now * h.rate;
+  }
+  const gain = extra * valueAt.avgPaid;
+  return {
+    lightFreeUsers: light,
+    currentPct: light ? (100 * curW) / light : 0,
+    heavyPct: light ? (100 * heavyW) / light : 0,
+    monthly: true,
+    extraUsers: extra,
+    avgPaid: valueAt.avgPaid,
+    gain,
+    share: base.mrr ? gain / base.mrr : null,
+    followsFilters: true,
+  };
+}
+
+/**
+ * The monthly lever above when the data has its cube. Otherwise (older data): light Free listeners
+ * upgrading at `targetPct` instead of today's rate. With the free_conv cube it
  * covers the selected markets and tiers; each extra upgrade is valued at the average MRR of a paying
  * user in the selected markets (all tiers, since a tier filter of Free has no paying users).
  */
 export function upgradeLever(data: DashboardData, sel: Selection, targetPct: number): UpgradeLever | null {
   if (!hasCubes(data)) return null;
+  const monthly = monthlyUpgradeLever(data, sel, targetPct);
+  if (monthly) return monthly;
   const cubed = freeConversion(data, sel);
   const fc = cubed ?? data.free_conversion;
   if (!fc) return null;
@@ -94,6 +150,7 @@ export function upgradeLever(data: DashboardData, sel: Selection, targetPct: num
     lightFreeUsers: fc.light_free_users,
     currentPct: fc.light_free_conversion_pct,
     heavyPct: fc.heavy_free_conversion_pct,
+    monthly: false,
     extraUsers,
     avgPaid: valueAt.avgPaid,
     gain,

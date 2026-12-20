@@ -110,6 +110,54 @@ for col in ["all", "free"]:
     heavy = d[col] >= d[col].quantile(0.75)
     old[col] = {"heavy": round(float(d.loc[heavy, "up"].mean()), 3), "light": round(float(d.loc[~heavy, "up"].mean()), 3)}
 
+# --- Every Free stretch, for the upgrade lever ---
+# A stretch starts when an event sets the tier to Free (signup, downgrade or churn) and ends at the next
+# event that sets a paid tier, or the end of data. "first" = it started with the signup.
+ev = fse.loc[fse["to_tier"].notna(), ["user_id", "event_ts", "event_type", "to_tier"]]
+stretches = []
+for uid, g in ev.groupby("user_id", sort=False):
+    start = kind = None
+    for t, et, tier in zip(g["event_ts"], g["event_type"], g["to_tier"]):
+        if tier == "Free" and start is None:
+            start, kind = t, et
+        elif tier != "Free" and start is not None:
+            stretches.append((uid, start, t, True, kind == "signup"))
+            start = None
+    if start is not None:
+        stretches.append((uid, start, END, False, kind == "signup"))
+st = pd.DataFrame(stretches, columns=["user_id", "start", "end", "up", "first"])
+sx = fls[["user_id", "listen_start_ts"]].merge(st.reset_index(), on="user_id")
+sx = sx[(sx["listen_start_ts"] >= sx["start"]) & (sx["listen_start_ts"] < sx["end"])]
+sx_n = sx.assign(m=(sx["listen_start_ts"] - sx["start"]).dt.days // BLOCK).groupby(["index", "m"]).size()
+srows = []
+for i, r in st.iterrows():
+    last = int((r["end"] - r["start"]).days // BLOCK)
+    for m in range(1, last + 1):
+        srows.append((r["first"], int(sx_n.get((i, m - 1), 0)) > 5, m == last and r["up"]))
+sm = pd.DataFrame(srows, columns=["first", "heavy", "up"])
+rates = sm.groupby(["first", "heavy"])["up"].agg(["size", "sum"])
+
+# Users on Free now, by their current stretch and their sessions in the last 30 days.
+open_st = st[~st["up"]].set_index("user_id")
+cur = users.index[users["subscription_tier"] == "Free"]
+recent = fls[fls["listen_start_ts"] > END - pd.Timedelta(days=BLOCK)].groupby("user_id").size()
+pool = pd.DataFrame({"first": open_st["first"].reindex(cur).fillna(False).astype(bool), "heavy": recent.reindex(cur).fillna(0) > 5})
+pool_n = pool.groupby(["first", "heavy"]).size()
+
+lever = {"stretches": {}, "light_now": int((~pool["heavy"]).sum()), "heavy_now": int(pool["heavy"].sum()), "extra_paying_after_a_year": 0.0}
+for first in [True, False]:
+    k = "first" if first else "later"
+    r_l = rates.loc[(first, False), "sum"] / rates.loc[(first, False), "size"]
+    r_h = rates.loc[(first, True), "sum"] / rates.loc[(first, True), "size"]
+    n_l = int(pool_n.get((first, False), 0))
+    extra = n_l * ((1 - r_l) ** 12 - (1 - r_h) ** 12)
+    lever["stretches"][k] = {"light_rate": round(float(r_l), 4), "heavy_rate": round(float(r_h), 4), "light_now": n_l,
+                             "heavy_now": int(pool_n.get((first, True), 0)), "months_light": int(rates.loc[(first, False), "size"]),
+                             "months_heavy": int(rates.loc[(first, True), "size"]), "extra_after_a_year": round(float(extra), 2)}
+    lever["extra_paying_after_a_year"] += float(extra)
+lever["extra_paying_after_a_year"] = round(lever["extra_paying_after_a_year"], 2)
+print("Upgrade lever (light Free listeners upgrading at the heavy rate):", json.dumps(lever, indent=2))
+
 summary = {
     "free_signups": int(len(fs)),
     "free_signups_upgraded": int(fs["first_up"].notna().sum()),
@@ -122,6 +170,7 @@ summary = {
     "upgraded_within_365d_by_country": {k: float(v) for k, v in by_country.items()},
     "old_metric": old,
     "current_free_upgraders_now_free": int(d["up"].sum()),
+    "lever": lever,
 }
 print(json.dumps({k: v for k, v in summary.items() if k not in ("traits", "cohort")}, indent=2))
 with open(OUTPUT_DIR / "free_upgrades.json", "w") as fh:

@@ -112,7 +112,7 @@ describe('opportunities tab', () => {
     render(<App data={real} />);
     const results = () => screen.getAllByTestId('lever-result').map((r) => r.textContent);
     expect(results()).toHaveLength(4);
-    expect(results()[0]).toMatch(/^\+\$30\d/); // light Free listeners at 60%
+    expect(results()[0]).toMatch(/^\+\$52\d/); // light Free listeners close the gap to heavy ones
     const before = results()[1];
     fireEvent.change(screen.getByLabelText(/Cancellations saved/), { target: { value: '50' } });
     expect(results()[1]).not.toBe(before);

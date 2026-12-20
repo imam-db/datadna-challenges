@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-20 | upgrade lever | May 2026: the Opportunities upgrade lever uses monthly upgrade rates by Free stretch; light Free listeners at the heavy rate give about 42 more paying users after a year, $526 a month (was $300 on the old split) | [Spec](docs/specs/2026-05-upgrade-lever.md) |
 | 2026-12-20 | Free upgrades | May 2026: what separates Free listeners who upgrade is how much they listened in the last 30 days (5.7% upgrade next after none, 15.1% after 16+ sessions), not how they listen; the old 74.7% / 49.6% split compared users who are Free now. New Segments card | [Spec](docs/specs/2026-05-free-upgrades.md) |
 | 2026-12-20 | cancellation cost | May 2026: recommendation 2 recounted. 2024 had 63 paid cancellations ($60 of MRR a month), 50 came back; the lasting loss is $12.91 a month and the retention lever about $39 after a year, not $180 | [Spec](docs/specs/2026-05-cancellation-cost.md) |
 | 2026-12-20 | early listeners | May 2026: heavy early listeners have more churn events but do not leave (90% pay now, 66 of 70 paid cancellers came back, none stopped listening); findings corrected, Segments card shows paid cancellations and paying now | [Spec](docs/specs/2026-05-early-listeners.md) |
@@ -29,6 +30,19 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-20: upgrade lever
+
+### Added
+- `10_free_upgrades.py`: every Free stretch (first, from signup; later, after a downgrade or cancellation), monthly upgrade rates for light (0–5 sessions in the previous 30 days) and heavy listeners, users on Free now by stretch and recent listening, and the lever (`lever` in `free_upgrades.json`).
+- Cube `free_lever` (segment × stretch × heavy) in `06_filter_cubes.py`, with checks (185 in all, all pass).
+- `docs/specs/2026-05-upgrade-lever.md`; a "Changes" note in `docs/specs/2026-05-opportunities.md`.
+
+### Changed
+- `upgradeLever`: with the new cube, light Free listeners now close a share of the gap to heavy listeners' monthly rate (default all of it); the result is the extra paying users after a year, valued at the average paid MRR. 227 light listeners, 42 more paying users, $526 a month ($327 without flagged users). Older data keeps the old lever.
+- Opportunities card "Upgrade light Free listeners": light listeners now, monthly rates, slider "Gap to heavy listeners closed".
+- `analysis/findings.md`: the opportunity sizes said lifting light Free listeners from 49.6% to 60% adds about $300; they now give the monthly lever ($526), its stretches and its caveats (it brings upgrades forward; it assumes listening causes upgrades). Next step 1 asks to test that.
+- Opportunities and App tests for the new lever.
 
 ## 2026-12-20: Free upgrades
 

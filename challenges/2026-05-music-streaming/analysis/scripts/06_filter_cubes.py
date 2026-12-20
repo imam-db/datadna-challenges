@@ -208,6 +208,39 @@ fm = pd.DataFrame(fm_rows, columns=["user_id", "s", "up", "rec"]).merge(seg, on=
 fm["b"] = pd.cut(fm["s"], [-1, 0, 2, 5, 15, 10**9], labels=["0", "1-2", "3-5", "6-15", "16+"]).astype(str)
 cubes["free_months"] = records(fm.groupby(SEG + ["b"]).agg(months=("up", "size"), ups=("up", "sum"), recon=("rec", "sum")).reset_index())
 
+# Free stretches for the upgrade lever (10_free_upgrades.py): from an event that sets Free to the next
+# that sets a paid tier; per 30-day block after the first, upgraded or not, by sessions in the block
+# before (heavy = 6+). "k" = first (began at signup) or later. "now" = users on Free now, by their
+# current stretch and sessions in the last 30 days.
+lev = fse.loc[fse["to_tier"].notna(), ["user_id", "event_ts", "event_type", "to_tier"]].sort_values(["user_id", "event_ts"])
+lst = []
+for uid, g in lev.groupby("user_id", sort=False):
+    start = first = None
+    for t, et, tier in zip(g["event_ts"], g["event_type"], g["to_tier"]):
+        if tier == "Free" and start is None:
+            start, first = t, et == "signup"
+        elif tier != "Free" and start is not None:
+            lst.append((uid, start, t, 1, first))
+            start = None
+    if start is not None:
+        lst.append((uid, start, max_date, 0, first))
+lst = pd.DataFrame(lst, columns=["user_id", "start", "end", "up", "first"])
+lx = fls[["user_id", "listen_start_ts"]].merge(lst.reset_index(), on="user_id")
+lx = lx[(lx["listen_start_ts"] >= lx["start"]) & (lx["listen_start_ts"] < lx["end"])]
+lx_n = lx.assign(m=(lx["listen_start_ts"] - lx["start"]).dt.days // 30).groupby(["index", "m"]).size()
+lrows = []
+for i, sr in lst.iterrows():
+    last = int((sr["end"] - sr["start"]).days // 30)
+    for m in range(1, last + 1):
+        lrows.append((sr["user_id"], "first" if sr["first"] else "later", int(int(lx_n.get((i, m - 1), 0)) > 5), int(m == last and sr["up"] == 1), 0))
+open_first = lst[lst["up"] == 0].set_index("user_id")["first"]
+recent_n = fls[fls["listen_start_ts"] > max_date - pd.Timedelta(days=30)].groupby("user_id").size()
+for uid in users.loc[users["subscription_tier"] == "Free", "user_id"]:
+    lrows.append((uid, "first" if bool(open_first.get(uid, False)) else "later", int(recent_n.get(uid, 0) > 5), 0, 1))
+lv = pd.DataFrame(lrows, columns=["user_id", "k", "hv", "up", "now"]).merge(seg, on="user_id")
+lv["months"] = 1 - lv["now"]
+cubes["free_lever"] = records(lv.groupby(SEG + ["k", "hv"]).agg(months=("months", "sum"), ups=("up", "sum"), now=("now", "sum")).reset_index())
+
 # Early engagement: sessions in the first 90 days after signup, in quartiles, and later churn.
 signup_ev = fse.loc[fse["event_type"] == "signup", ["user_id", "event_ts"]].rename(columns={"event_ts": "signup_date"})
 x = fls[["user_id", "session_id", "listen_start_ts", "listen_seconds"]].merge(signup_ev, on="user_id", how="left")
@@ -310,6 +343,13 @@ for genuine, out in [(False, OUTPUT_DIR), (True, OUTPUT_DIR / "non_fraud")]:
         cells = pick("free_months", genuine, b=row["sessions_previous_month"])
         for cube_key, col in [("months", "free_months"), ("ups", "upgrades"), ("recon", "reconciliation")]:
             checks.append((f"{tag}free months {row['sessions_previous_month']} {col}", sum(x[cube_key] for x in cells), int(row[col])))
+    fl = json.load(open(out / "free_upgrades.json"))["lever"]["stretches"]
+    for k, v in fl.items():
+        for hv, side in [(0, "light"), (1, "heavy")]:
+            cells = pick("free_lever", genuine, k=k, hv=hv)
+            checks.append((f"{tag}lever {k} {side} months", sum(x["months"] for x in cells), v[f"months_{side}"]))
+            checks.append((f"{tag}lever {k} {side} now", sum(x["now"] for x in cells), v[f"{side}_now"]))
+            checks.append((f"{tag}lever {k} {side} rate", r(sum(x["ups"] for x in cells) / sum(x["months"] for x in cells), 4), v[f"{side}_rate"]))
     cc = pd.read_csv(out / "cancellation_cost.csv")
     cm = pick("mrr_month", genuine)
     for cube_key, col in [("churns", "churn_events"), ("pcs", "paid_cancellations"), ("back", "came_back")]:

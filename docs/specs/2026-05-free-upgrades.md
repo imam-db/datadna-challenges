@@ -37,7 +37,7 @@ It took users whose **current** tier is Free, so every one of its 174 "upgraders
 - Cube `free_months` in `06_filter_cubes.py`: segment × bucket with months, upgrades and reconciliation upgrades; checked against `free_upgrades.csv` for both populations (161 checks in all).
 - `freeMonths` in `src/lib/views.ts`.
 - Segments tab: "Upgrades from Free by last month's listening" replaces the "Free-to-paid conversion" panel when the cube is there (stacked bars, user-driven and reconciliation; follows country, tier and the fraud switch; note compares 16+ with none). Older data keeps the panel.
-- The Opportunities upgrade lever is unchanged: it still uses `free_conv` and the old split. Rebuilding it is findings next step 1.
+- The Opportunities upgrade lever was rebuilt on monthly rates the same day: see [upgrade lever](2026-05-upgrade-lever.md).
 
 ## Findings changes
 

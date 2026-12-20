@@ -45,3 +45,7 @@ A summary bar chart puts the three gains side by side, in MRR per month, with th
 ## Done when
 
 The tab is live, its numbers match the findings with no filter, and tests and CI pass.
+
+## Changes
+
+- 2026-12-20: the retention lever counts only paid cancellations that did not come back ([cancellation cost](2026-05-cancellation-cost.md)); the upgrade lever uses monthly upgrade rates by Free stretch ([upgrade lever](2026-05-upgrade-lever.md)).
