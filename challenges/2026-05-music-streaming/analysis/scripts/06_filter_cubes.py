@@ -102,9 +102,18 @@ for col in ["signup", "upgrade", "downgrade", "churn", "retention"]:
 churn_n = fse[fse["event_type"] == "churn"].groupby(SEG + ["month"]).size().rename("churns").reset_index()
 mrr = mrr.merge(churn_n, on=SEG + ["month"], how="left").fillna({"churns": 0})
 mrr["churns"] = mrr["churns"].astype(int)
-mrr = mrr[SEG + ["month", "signup", "upgrade", "downgrade", "churn", "retention", "churns"]]
+# Paid cancellations, those followed by an upgrade, and the MRR of the rest (09_cancellation_cost.py).
+pc_ev = fse[(fse["event_type"] == "churn") & (fse["from_tier"] != "Free")].sort_values("event_ts")
+up_ev = fse.loc[fse["event_type"] == "upgrade", ["user_id", "event_ts"]].rename(columns={"event_ts": "back_ts"}).sort_values("back_ts")
+pc_ev = pd.merge_asof(pc_ev, up_ev, left_on="event_ts", right_on="back_ts", by="user_id", direction="forward", allow_exact_matches=False)
+pc_ev["back"] = pc_ev["back_ts"].notna().astype(int)
+pc_ev["not_back"] = np.where(pc_ev["back"] == 0, pc_ev["mrr_change_usd"], 0.0)
+pc_n = pc_ev.groupby(SEG + ["month"]).agg(pcs=("event_id", "count"), back=("back", "sum"), not_back=("not_back", "sum")).reset_index()
+mrr = mrr.merge(pc_n, on=SEG + ["month"], how="left").fillna({"pcs": 0, "back": 0, "not_back": 0.0})
+mrr[["pcs", "back"]] = mrr[["pcs", "back"]].astype(int)
+mrr = mrr[SEG + ["month", "signup", "upgrade", "downgrade", "churn", "retention", "churns", "pcs", "back", "not_back"]]
 mrr.columns.name = None
-cubes["mrr_month"] = records(mrr, ["signup", "upgrade", "downgrade", "churn", "retention"])
+cubes["mrr_month"] = records(mrr, ["signup", "upgrade", "downgrade", "churn", "retention", "not_back"])
 
 # --- Upgrades by month and kind (07_december_upgrades.py): the last-day reconciliation batch,
 # other reconciliation, and user-driven triggers ---
@@ -276,6 +285,13 @@ for genuine, out in [(False, OUTPUT_DIR), (True, OUTPUT_DIR / "non_fraud")]:
         cells = pick("early_churn", genuine, **{ek: i})
         checks.append((f"{tag}{row['engagement_bucket']} users", sum(x["users"] for x in cells), int(row["user_count"])))
         checks.append((f"{tag}{row['engagement_bucket']} churned", sum(x["churned"] for x in cells), int(row["churned_count"])))
+    cc = pd.read_csv(out / "cancellation_cost.csv")
+    cm = pick("mrr_month", genuine)
+    for cube_key, col in [("churns", "churn_events"), ("pcs", "paid_cancellations"), ("back", "came_back")]:
+        checks.append((f"{tag}{col}, all months", sum(x[cube_key] for x in cm), int(cc[col].sum())))
+    checks.append((f"{tag}MRR not back, all months", r(sum(x["not_back"] for x in cm), 2), r(float(cc["mrr_not_back"].sum()), 2)))
+    last12 = cc.tail(12)
+    checks.append((f"{tag}paid cancellations, last 12 months", sum(x["pcs"] for x in cm if x["month"] in set(last12["month"])), int(last12["paid_cancellations"].sum())))
     el = pd.read_csv(out / "early_listeners.csv")
     for i, row in el.iterrows():
         cells = pick("early_churn", genuine, **{ek: i})

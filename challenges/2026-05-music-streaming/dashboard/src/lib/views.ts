@@ -179,13 +179,47 @@ export function cohortRows(data: DashboardData, sel: Selection): CohortRow[] | n
   });
 }
 
+/**
+ * Churn events by month and the MRR they cost. With the newer cube also paid cancellations, how many
+ * of them were followed by an upgrade, and the MRR of the rest (09_cancellation_cost.py).
+ */
 export function cancellations(data: DashboardData, sel: Selection): Row[] | null {
   if (!hasCubes(data)) return null;
-  const by = sumBy(select(data, 'mrr_month', sel, 'month'), 'month', ['churns', 'churn'] as const);
+  const cells = select(data, 'mrr_month', sel, 'month');
+  const detailed = cells.some((c) => 'pcs' in c);
+  const by = sumBy(cells, 'month', ['churns', 'churn', 'pcs', 'back', 'not_back'] as const);
   return [...by.entries()]
     .filter(([, r]) => r.churns > 0)
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([m, r]) => ({ year_month: m, churn_count: r.churns, revenue_lost: r.churn }));
+    .map(([m, r]) => ({
+      year_month: m,
+      churn_count: r.churns,
+      revenue_lost: r.churn,
+      ...(detailed ? { paid_cancellations: r.pcs, came_back: r.back, mrr_not_back: r.not_back } : {}),
+    }));
+}
+
+export interface CancellationSummary {
+  months: number;
+  paid: number;
+  cameBack: number;
+  /** MRR lost a month, as a positive number. */
+  mrrPerMonth: number;
+  /** MRR a month of the paid cancellations with no later upgrade. */
+  notBackPerMonth: number;
+}
+
+/** Totals over the given months, or null when the rows have no paid-cancellation detail. */
+export function cancellationSummary(rows: Row[]): CancellationSummary | null {
+  if (!rows.length || rows.some((r) => r.paid_cancellations === undefined)) return null;
+  const sum = (k: string) => rows.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+  return {
+    months: rows.length,
+    paid: sum('paid_cancellations'),
+    cameBack: sum('came_back'),
+    mrrPerMonth: -sum('revenue_lost') / rows.length,
+    notBackPerMonth: -sum('mrr_not_back') / rows.length,
+  };
 }
 
 // ---------- Listening and Content ----------

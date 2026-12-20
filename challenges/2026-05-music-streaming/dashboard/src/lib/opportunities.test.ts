@@ -12,12 +12,23 @@ const none: Selection = { countries: [], tiers: [], dateRange: null, population:
 const near = (a: number, b: number, eps: number) => expect(Math.abs(a - b)).toBeLessThanOrEqual(eps);
 
 describe('levers without filters reproduce the findings', () => {
-  it('cancellations in 2024: about 15 a month, about $60 of MRR', () => {
+  it('paid cancellations in 2024: 63, $60 of MRR a month, 50 came back, $12.91 a month did not', () => {
     const r = retentionLever(data, none, 25)!;
     expect(r.months).toBe(12);
-    near(r.monthlyCancellations, 15, 0.5);
-    near(r.monthlyMrrLost, 60, 1);
-    near(r.kept, 12 * 0.25 * r.monthlyMrrLost, 1e-9);
+    near(r.monthlyCancellations, 63 / 12, 1e-9);
+    near(r.monthlyMrrLost, 60.36, 0.01);
+    expect(r.cameBack).toBe(50);
+    near(r.monthlyMrrNotBack!, 12.91, 0.01);
+    near(r.kept, 12 * 0.25 * r.monthlyMrrNotBack!, 1e-9);
+    near(r.kept, 38.7, 0.1);
+  });
+
+  it('without flagged users: $13.74 cancelled a month, $5 not back', () => {
+    const g = dataForPopulation(data, 'genuine', 'opportunities');
+    const r = retentionLever(g, { ...none, population: 'genuine' }, 25)!;
+    near(r.monthlyMrrLost, 13.74, 0.01);
+    expect(r.cameBack).toBe(10);
+    near(r.monthlyMrrNotBack!, 5, 0.01);
   });
 
   it('light Free listeners at 60%: about 24 more paying users, about $300', () => {

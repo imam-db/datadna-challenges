@@ -4,7 +4,7 @@ import { SortableTable } from '../components/SortableTable';
 import { useData, useFilters } from '../store';
 import { applyFilters, type FilterDimension } from '../lib/filters';
 import { selectionFrom } from '../lib/cubes';
-import { cancellations, cohortRows, countryMoney, mrrRows, revenueByTier, upgradeBatch, upgradesByKind } from '../lib/views';
+import { cancellationSummary, cancellations, cohortRows, countryMoney, mrrRows, revenueByTier, upgradeBatch, upgradesByKind } from '../lib/views';
 import { monthLabel } from '../lib/periods';
 import { mergeCountryRevenue, lastN } from '../lib/shape';
 import { COLORS, PALETTE } from '../charts/echarts';
@@ -23,6 +23,7 @@ export function RevenueTab() {
   const users: FilterDimension[] | undefined = cubes ? ['country', 'tier'] : undefined;
   const mrr = mrrV ?? applyFilters(data.mrr_decomposition, state, ['dateRange']);
   const churn = lastN(cancellations(data, sel) ?? applyFilters(data.monthly_churn, state, ['dateRange']), 12);
+  const cancelSum = cancellationSummary(churn);
   const tiers = revenueByTier(data, sel) ?? data.revenue_by_tier ?? [];
   const countries = countryMoney(data, sel) ?? mergeCountryRevenue(data.revenue_by_country, data.mrr_by_country);
   const cohorts = cohortRows(data, sel) ?? data.cohort_retention;
@@ -143,20 +144,41 @@ export function RevenueTab() {
           height={290}
           build={() => retentionHeatmap(cohorts!, data.headline_numbers?.data_end)}
         />
-        <Panel title="Cancellations by month" supports={all} why="Cancellations in each of the last 12 months and the MRR they cost. Click a column header to sort.">
+        <Panel
+          title="Cancellations by month"
+          supports={all}
+          why={cancelSum
+            ? 'Paid cancellations (from Premium or Family) in each of the last 12 months, how many of those users upgraded again later, the MRR cancelled, and the MRR of the ones that did not come back. Churn events from Free cost no MRR and are left out. Click a column header to sort.'
+            : 'Cancellations in each of the last 12 months and the MRR they cost. Click a column header to sort.'}
+        >
           {churn.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted">{data.monthly_churn ? 'No data for current filter selection' : 'Data not available'}</p>
           ) : (
-            <SortableTable
-              caption="Cancellations by month, last 12 months"
-              columns={[
-                { key: 'year_month', label: 'Month' },
-                { key: 'churn_count', label: 'Cancellations', align: 'right' },
-                { key: 'revenue_lost', label: 'MRR lost', format: 'currency', align: 'right' },
-              ]}
-              rows={churn}
-              defaultSort={{ key: 'year_month', dir: 'desc' }}
-            />
+            <>
+              {cancelSum && (
+                <p className="mb-2 text-xs text-muted">
+                  {cancelSum.paid} paid cancellations in {cancelSum.months} months, <span className="text-warn">{formatCurrency(cancelSum.mrrPerMonth)} of MRR a month</span>. {cancelSum.cameBack} of them upgraded again later; the rest are <span className="text-body">{formatCurrency(cancelSum.notBackPerMonth)} a month</span>.
+                </p>
+              )}
+              <SortableTable
+                caption="Cancellations by month, last 12 months"
+                columns={cancelSum
+                  ? [
+                      { key: 'year_month', label: 'Month' },
+                      { key: 'paid_cancellations', label: 'Paid', align: 'right' },
+                      { key: 'came_back', label: 'Back', align: 'right' },
+                      { key: 'revenue_lost', label: 'MRR lost', format: 'currency', align: 'right' },
+                      { key: 'mrr_not_back', label: 'Not back', format: 'currency', align: 'right' },
+                    ]
+                  : [
+                      { key: 'year_month', label: 'Month' },
+                      { key: 'churn_count', label: 'Cancellations', align: 'right' },
+                      { key: 'revenue_lost', label: 'MRR lost', format: 'currency', align: 'right' },
+                    ]}
+                rows={churn}
+                defaultSort={{ key: 'year_month', dir: 'desc' }}
+              />
+            </>
           )}
         </Panel>
       </div>

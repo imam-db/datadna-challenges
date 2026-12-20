@@ -165,11 +165,19 @@ export function OpportunitiesTab() {
         <Panel
           title="Keep cancelling subscribers"
           supports={['country', 'tier', 'dateRange']}
-          why="Cancellations over the 12 months to the end of the period. A retention offer that saves a share of them keeps their MRR; the result is the MRR kept after a year, assuming saved users stay."
+          why={r.monthlyMrrNotBack !== null
+            ? 'Paid cancellations over the 12 months to the end of the period. Most of those users upgraded again later, so a retention offer only adds MRR after a year for the ones that did not come back; the result counts only those, assuming saved users stay. Users cancelled late in the window had less time to come back, so this leans high.'
+            : 'Cancellations over the 12 months to the end of the period. A retention offer that saves a share of them keeps their MRR; the result is the MRR kept after a year, assuming saved users stay.'}
         >
           <Facts rows={[
-            ['Cancellations a month', r.monthlyCancellations.toFixed(1)],
-            ['MRR lost a month', formatCurrency(r.monthlyMrrLost)],
+            [r.monthlyMrrNotBack !== null ? 'Paid cancellations a month' : 'Cancellations a month', r.monthlyCancellations.toFixed(1)],
+            ['MRR cancelled a month', formatCurrency(r.monthlyMrrLost)],
+            ...(r.monthlyMrrNotBack !== null
+              ? [
+                  ['Upgraded again later', `${r.cameBack} of ${Math.round(r.monthlyCancellations * r.months)}`] as [string, string],
+                  ['MRR a month that did not come back', formatCurrency(r.monthlyMrrNotBack)] as [string, string],
+                ]
+              : []),
             ['Window', `${r.months} months to ${end}`],
           ]} />
           <Slider label="Cancellations saved" value={saved} min={0} max={50} unit="%" onChange={setSaved} />

@@ -32,7 +32,7 @@ All data is synthetic, from the DataDNA May 2026 challenge. The first sentence u
 ### Top 3 recommendations
 
 1. **Report every number with and without fraud-flagged users.** Revenue, retention and royalties all change when the flagged half is taken out: 98.8% of the plays of the most-played track come from flagged accounts, and so does half of MRR. Review the flagged accounts before acting on growth numbers; removing them is a business decision, not a cleanup. The dashboard's "Fraud-flagged users" switch shows both.
-2. **Act on falling listening before a cancellation.** Flag paying users whose 30-day average session drops below 80 seconds while their skip rate rises above 15%, and test a retention offer on them. In 2024 cancellations cost about $60 of MRR a month, about $14 of it from users without a fraud flag, so test the offer's cost against that.
+2. **Act on falling listening before a cancellation.** Flag paying users whose 30-day average session drops below 80 seconds while their skip rate rises above 15%, and test a retention offer on them. In 2024 about 5 paying users a month cancelled, $60 of MRR a month ($14 from users without a fraud flag), but 50 of the 63 upgraded again later, after a median of 62 days. The lasting loss was about $13 of MRR a month ($5), and each paid cancellation missed about $35 of subscription revenue before the user came back or the data ended. Keep an offer's cost per saved user below that, and compare against a hold-out group, since most cancellers return without one.
 3. **Aim upgrade offers at heavy Free listeners, starting in the UK and Japan.** Heavy Free listeners upgrade 74.7% of the time, against 49.6% for light ones. The UK (60%) and Japan (63%) have the lowest paid share of the ten markets, and stay lowest without flagged users (59% and 53%).
 
 ---
@@ -65,7 +65,9 @@ Free earns slightly more per session than the paid tiers ($0.0039 against $0.003
 
 ### Churn
 
-- 635 cancellations over four years cost $2,433 of MRR in total. In 2024 there were about 15 a month, costing about $60 of MRR a month.
+- 635 churn events over four years cost $2,433 of MRR in total, but only the 214 from Premium or Family cost MRR (`09_cancellation_cost.py`). In 2024 there were about 15 churn events a month and 5.25 paid cancellations, costing $60 of MRR a month.
+- Most paid cancellations are a pause: 50 of the 63 in 2024 upgraded again later, after a median of 62 days (82.5% of all paid cancellations with at least 180 days of data after them came back). The ones that did not come back by the end of the data are $12.91 of MRR a month; cancellations late in 2024 had less time to return, so that figure leans high.
+- Counting the months until the user came back or the data ended, a 2024 paid cancellation missed $35 of subscription revenue on average ($2,208 in all).
 - Premium cancellations cost the most: 155 of them, $1,548 (64% of the total).
 - A Family cancellation costs the most each: $15 on average.
 - Free cancellations cost no MRR but make up 66% of all cancellations; each is a lost chance to upgrade.
@@ -294,7 +296,7 @@ The dashboard's "Fraud-flagged users: Exclude" switch shows every tab except Fra
 | Skip rate | 12.9% | 22.0% |
 | New-artist discovery | 7.8% | 15.0% |
 | Sessions starting 3:00–5:59 AM | 31% | 2.7% |
-| Cancellations, 2024 average | about 15 a month, $60 of MRR | about 5 a month, $14 of MRR |
+| Paid cancellations, 2024 average | 5.25 a month, $60 of MRR; $12.91 did not come back | 1.25 a month, $14 of MRR; $5 did not come back |
 | Heavy Free listeners who upgrade | 74.7% (97+ sessions) | 71.8% (60+ sessions) |
 | Light Free listeners who upgrade | 49.6% | 42.5% |
 
@@ -305,11 +307,11 @@ The dashboard's "Fraud-flagged users: Exclude" switch shows every tab except Fra
 
 ## Rough sizes of the opportunities
 
-- **Upgrades are the biggest lever at this size: lifting light Free listeners from 49.6% to 60% adds about $300 of MRR a month, against about $180 kept after a year by saving a quarter of cancellations and about $116 from five more points of paid share in the UK and Japan.** Removing the fraud-flagged accounts would take away $4,032, half of MRR. The dashboard's Opportunities tab lets you change these assumptions.
+- **Upgrades are the biggest lever at this size: lifting light Free listeners from 49.6% to 60% adds about $300 of MRR a month, against about $39 kept after a year by saving a quarter of the paid cancellations that do not come back and about $116 from five more points of paid share in the UK and Japan.** Removing the fraud-flagged accounts would take away $4,032, half of MRR. The dashboard's Opportunities tab lets you change these assumptions.
 
 ### Fewer cancellations
-- In 2024 about 15 users cancelled a month, costing about $60 of MRR a month.
-- Keeping a quarter of them would save about $15 of MRR a month at this dataset's size; counting only users without a fraud flag, about $3.
+- In 2024 about 5 paying users cancelled a month, $60 of MRR a month, but 50 of the 63 came back on their own.
+- Saving a quarter of the ones that did not come back keeps about $3 of MRR for each month of cancellations, about $39 after a year; counting only users without a fraud flag, about $15 after a year. Saving users who would have come back anyway only saves the months they are away, about $35 each.
 
 ### More upgrades from Free
 - About 80 heavy Free listeners already upgrade at 74.7%.
@@ -328,5 +330,5 @@ The dashboard's "Fraud-flagged users: Exclude" switch shows every tab except Fra
 
 1. Find what separates heavy Free listeners who upgrade from those who do not.
 2. Find out what "reconciliation" corrects, and which record (event log, user table or listening data) holds a user's real tier; until then, report MRR with and without the last-day batch.
-3. Measure churn as paid cancellations without a later upgrade, or as users who stop listening, instead of counting churn events; review recommendation 2's cost figures on that basis.
+3. Test the retention offer from recommendation 2 against a hold-out group, measuring paid cancellations that do not come back rather than churn events.
 4. Get the royalty rate per play, to turn the flagged share of each artist's revenue (on the dashboard's Fraud tab) into money paid out.

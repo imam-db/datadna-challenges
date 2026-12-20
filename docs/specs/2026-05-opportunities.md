@@ -16,7 +16,7 @@ Four levers, each a card with its assumption (a slider where it makes sense), th
 
 | Lever | Baseline (from the data) | Assumption | Result |
 |---|---|---|---|
-| Keep cancelling subscribers | MRR lost to cancellations per month over the 12 months to the end month (`mrr_month`) | share of cancellations saved, 0–50%, default 25% | MRR kept after a year: 12 × saved share × monthly loss. Assumes saved users stay for the rest of the year. |
+| Keep cancelling subscribers | MRR lost to cancellations per month over the 12 months to the end month (`mrr_month`) | share of cancellations saved, 0–50%, default 25% | MRR kept after a year: 12 × saved share × monthly loss. Assumes saved users stay for the rest of the year. Since 2026-12-20 the loss counts only paid cancellations not followed by an upgrade ([cancellation cost](2026-05-cancellation-cost.md)). |
 | Upgrade light Free listeners | light Free listeners and their upgrade rate (`free_conversion`) | target upgrade rate, from the current rate to 90%, default 60% | extra paying users × average MRR per paying user at the end month |
 | Raise paid share in the weakest markets | the two markets with the lowest share of paying users at the end month (`mrr_level`, `users`) | extra points of paid share, 0–15, default 5 | extra paying users × average MRR per paying user |
 | Fraud-flagged accounts | MRR from flagged users at the end month | none | MRR that goes if flagged accounts are removed: a downside, not a gain |

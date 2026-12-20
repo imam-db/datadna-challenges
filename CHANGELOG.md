@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-20 | cancellation cost | May 2026: recommendation 2 recounted. 2024 had 63 paid cancellations ($60 of MRR a month), 50 came back; the lasting loss is $12.91 a month and the retention lever about $39 after a year, not $180 | [Spec](docs/specs/2026-05-cancellation-cost.md) |
 | 2026-12-20 | early listeners | May 2026: heavy early listeners have more churn events but do not leave (90% pay now, 66 of 70 paid cancellers came back, none stopped listening); findings corrected, Segments card shows paid cancellations and paying now | [Spec](docs/specs/2026-05-early-listeners.md) |
 | 2026-12-20 | December upgrades | May 2026: the December 2024 upgrade peak is a reconciliation batch on the last day of the data (76 upgrades, 34 downgrades, +$500 MRR), not a campaign or renewals; findings corrected, new Revenue card splits upgrades by trigger | [Spec](docs/specs/2026-05-december-upgrades.md) |
 | 2026-12-20 | data file and smoke tests | May 2026 dashboard: the data loads as its own hashed file, so the code drops from 2.4 MB to 0.92 MB (297 KB gzipped); Playwright smoke tests of the built site on CI and against the live site; CI now also runs the dashboard's unit tests; favicon 404 fixed | [Spec](docs/specs/2026-05-loading-and-smoke-tests.md), [ADR 0006](docs/adr/0006-dashboard-data-loaded-at-runtime.md), [ADR 0007](docs/adr/0007-smoke-tests-with-playwright.md) |
@@ -27,6 +28,19 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-20: cancellation cost
+
+### Added
+- `analysis/scripts/09_cancellation_cost.py`: churn events, paid cancellations, how many came back, MRR cancelled and MRR not back by month, and a 2024 summary, for all users and without flagged users.
+- `mrr_month` cube measures `pcs`, `back`, `not_back`, with checks (131 in all, all pass).
+- `cancellationSummary` in `src/lib/views.ts`; an opportunities test without flagged users.
+- `docs/specs/2026-05-cancellation-cost.md`.
+
+### Changed
+- `analysis/findings.md`: recommendation 2 said cancellations cost about $60 of MRR a month ($14 without flagged users) and to test an offer against that. It now says about 5 paying users a month cancelled, 50 of 63 came back after a median of 62 days, the lasting loss is about $13 a month ($5), each cancellation missed about $35 of revenue, and an offer should be tested against a hold-out group. The Churn section, the with/without table, the opportunity sizes (retention: about $39 after a year instead of $180) and next step 3 follow.
+- Revenue tab, "Cancellations by month": paid cancellations, came back, MRR lost and MRR not back, with a 12-month summary.
+- Opportunities tab, "Keep cancelling subscribers": the lever counts only paid cancellations that did not come back; the card shows how many came back. `docs/specs/2026-05-opportunities.md` notes the change.
 
 ## 2026-12-20: early listeners
 

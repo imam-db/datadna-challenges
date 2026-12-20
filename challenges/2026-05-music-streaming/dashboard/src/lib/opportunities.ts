@@ -19,14 +19,26 @@ export function endMrr(data: DashboardData, sel: Selection) {
 export interface RetentionLever {
   /** Months in the window (12, or fewer at the start of the data). */
   months: number;
+  /** Paid cancellations a month (all churn events with older data). */
   monthlyCancellations: number;
   monthlyMrrLost: number;
-  /** MRR kept after a year if `savedPct` of cancellations are saved and those users stay. */
+  /** Paid cancellations in the window followed by a later upgrade; null with older data. */
+  cameBack: number | null;
+  /** MRR a month of the paid cancellations with no later upgrade; null with older data. */
+  monthlyMrrNotBack: number | null;
+  /**
+   * MRR kept after a year if `savedPct` of cancellations are saved and those users stay. Only the
+   * cancellations that did not come back count: the others would be paying again anyway.
+   */
   kept: number;
   share: number | null;
 }
 
-/** Cancellations over the 12 months to the end month; MRR kept after a year when `savedPct` of them are saved. */
+/**
+ * Cancellations over the 12 months to the end month; MRR kept after a year when `savedPct` of them
+ * are saved. With the paid-cancellation measures (09_cancellation_cost.py) only those not followed by
+ * an upgrade count; older data counts every cancellation.
+ */
 export function retentionLever(data: DashboardData, sel: Selection, savedPct: number): RetentionLever | null {
   if (!hasCubes(data)) return null;
   const all = months(data);
@@ -34,11 +46,22 @@ export function retentionLever(data: DashboardData, sel: Selection, savedPct: nu
   const i = all.indexOf(end);
   if (i < 0) return null;
   const window = all.slice(Math.max(0, i - 11), i + 1);
-  const t = total(select(data, 'mrr_month', { ...sel, dateRange: [window[0], end] }, 'month'), ['churn', 'churns'] as const);
+  const cells = select(data, 'mrr_month', { ...sel, dateRange: [window[0], end] }, 'month');
+  const detailed = cells.some((c) => 'pcs' in c);
+  const t = total(cells, ['churn', 'churns', 'pcs', 'back', 'not_back'] as const);
   const monthlyMrrLost = -t.churn / window.length;
-  const kept = 12 * (savedPct / 100) * monthlyMrrLost;
+  const monthlyMrrNotBack = detailed ? -t.not_back / window.length : null;
+  const kept = 12 * (savedPct / 100) * (monthlyMrrNotBack ?? monthlyMrrLost);
   const base = endMrr(data, sel).mrr;
-  return { months: window.length, monthlyCancellations: t.churns / window.length, monthlyMrrLost, kept, share: base ? kept / base : null };
+  return {
+    months: window.length,
+    monthlyCancellations: (detailed ? t.pcs : t.churns) / window.length,
+    monthlyMrrLost,
+    cameBack: detailed ? t.back : null,
+    monthlyMrrNotBack,
+    kept,
+    share: base ? kept / base : null,
+  };
 }
 
 export interface UpgradeLever {
