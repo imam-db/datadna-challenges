@@ -121,14 +121,14 @@ export function ListeningTab() {
       <div className="mt-3 grid gap-3 xl:grid-cols-2">
         <ChartCard
           title="Listening before a cancellation"
-          why="Users in the 90 and 180 days before they cancel, against users who stayed (100). Before cancelling, sessions get shorter and skips more frequent."
+          why="Paying users in the 90 and 180 days before they cancel a paid plan, against paying users who never cancelled (100). Only sessions on a paid tier count. Sessions get shorter in the last 90 days; skips hardly change."
           raw={preV === null ? null : pre}
           supports={preV !== undefined ? ['country', 'tier'] : []}
           height={250}
           build={() => {
             const base = pre!.non_churned_last_90_days;
             const metrics: [string, keyof typeof base][] = [['Avg duration', 'avg_duration_sec'], ['Skip rate', 'skip_rate_pct'], ['Sessions / user', 'sessions_per_user'], ['Revenue / user', 'avg_revenue_per_user']];
-            const groups: [string, string, string][] = [['0_90_days_before_churn', '0-90 days before churn', COLORS.bad], ['90_180_days_before_churn', '90-180 days before churn', COLORS.warn]];
+            const groups: [string, string, string][] = [['0_90_days_before_churn', '0-90 days before cancelling', COLORS.bad], ['90_180_days_before_churn', '90-180 days before cancelling', COLORS.warn]];
             return {
               grid: { ...GRID, top: 36 },
               legend: { top: 0, left: 0 },
@@ -137,7 +137,7 @@ export function ListeningTab() {
                 formatter: (ps: { dataIndex: number }[]) => {
                   const [label, key] = metrics[ps[0].dataIndex];
                   const row = (k: string, name: string): [string, string] => [name, `${n(pre![k][key]).toFixed(key === 'avg_revenue_per_user' ? 3 : 1)}`];
-                  return tipRows(label, [...groups.map(([k, name]) => row(k, name)), row('non_churned_last_90_days', 'Not churned')]);
+                  return tipRows(label, [...groups.map(([k, name]) => row(k, name)), row('non_churned_last_90_days', 'Never cancelled')]);
                 },
               },
               xAxis: { type: 'category', data: metrics.map((m) => m[0]) },
@@ -149,7 +149,7 @@ export function ListeningTab() {
               })),
             };
           }}
-          note="Users who did not cancel = 100."
+          note="Paying users who never cancelled a paid plan = 100."
         />
         <Panel title="Engagement by tier" supports={users ?? ['tier']} why="Listening by the tier each session was played on. Paid listeners have about twice the sessions of Free listeners and skip half as often.">
           {tiers.length === 0 ? (

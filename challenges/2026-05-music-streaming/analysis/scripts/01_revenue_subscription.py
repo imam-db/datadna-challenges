@@ -270,11 +270,15 @@ print("\n" + "=" * 60)
 print("10. PRE-CHURN LISTENING BEHAVIOR (leading indicators)")
 print("=" * 60)
 
-# Get churn dates per user
-churn_dates = churn[["user_id", "event_ts"]].rename(columns={"event_ts": "churn_date"})
+# Paid cancellations only (churn from Premium or Family): most churn events are Free-to-Free records
+# with no MRR, and most users keep listening after one (08_early_listeners.py). Only sessions on a paid
+# tier count, so the comparison is between paying listeners.
+paid_churn = churn[churn["from_tier"] != "Free"]
+churn_dates = paid_churn[["user_id", "event_ts"]].rename(columns={"event_ts": "churn_date"})
+paid_fls = fls[fls["subscription_tier"] != "Free"]
 
-# For churned users, compare listening 90 days before churn vs 90-180 days before
-churn_listening = fls.merge(churn_dates, on="user_id", how="inner")
+# For users who cancelled a paid plan, compare listening 90 days before vs 90-180 days before
+churn_listening = paid_fls.merge(churn_dates, on="user_id", how="inner")
 churn_listening["days_before_churn"] = (churn_listening["churn_date"] - churn_listening["listen_start_ts"]).dt.days
 
 # Period: 0-90 days before churn vs 90-180 days before
@@ -300,9 +304,9 @@ def listening_stats(df, label):
 stats_90 = listening_stats(pre_churn_90, "0-90 days before churn")
 stats_180 = listening_stats(pre_churn_180, "90-180 days before churn")
 
-# Compare with non-churned users (same period, last 90 days of data)
-non_churn_users = set(users["user_id"]) - churn_users
-non_churn_listening = fls[fls["user_id"].isin(non_churn_users)]
+# Compare with paying users who never cancelled a paid plan, paid-tier sessions, last 90 days of data
+non_churn_users = set(users["user_id"]) - set(paid_churn["user_id"])
+non_churn_listening = paid_fls[paid_fls["user_id"].isin(non_churn_users)]
 # Last 90 days of data
 max_date = fls["listen_start_ts"].max()
 non_churn_recent = non_churn_listening[non_churn_listening["listen_start_ts"] >= (max_date - pd.Timedelta(days=90))]

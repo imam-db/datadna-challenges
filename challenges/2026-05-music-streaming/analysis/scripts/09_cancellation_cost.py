@@ -69,6 +69,22 @@ summary = {
     "all_years_back_within_180_days": round(float((follow["back"] & (follow["days_off"] <= 180)).mean()), 3),
     "all_years_back_ever": round(float(follow["back"].mean()), 3),
 }
+# Signup cohorts by year: any churn event, a paid cancellation, a paid cancellation never followed by an
+# upgrade ("lost"), and no session in the last 90 days of data.
+signups = fse.loc[fse["event_type"] == "signup", ["user_id", "event_ts"]]
+lost_ids = set(c.loc[c["paid"] & ~c["back"], "user_id"])
+last_listen = fls.groupby("user_id")["listen_start_ts"].max()
+cohorts = {}
+for yr, g in signups.groupby(signups["event_ts"].dt.year):
+    ids = g["user_id"]
+    cohorts[str(yr)] = {
+        "users": int(len(ids)),
+        "any_churn": round(float(ids.isin(churn["user_id"]).mean()), 3),
+        "paid_cancellation": round(float(ids.isin(c.loc[c["paid"], "user_id"]).mean()), 3),
+        "lost": round(float(ids.isin(lost_ids).mean()), 3),
+        "stopped_listening": round(float((ids.map(last_listen) < END - pd.Timedelta(days=90)).mean()), 3),
+    }
+summary["signup_cohorts"] = cohorts
 print(json.dumps(summary, indent=2))
 with open(OUTPUT_DIR / "cancellation_cost.json", "w") as fh:
     json.dump(summary, fh, indent=2)

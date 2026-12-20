@@ -39,3 +39,11 @@ The $60 was right as MRR cancelled (Free churn events carry no MRR), but the cou
 
 - Opportunities: the 2024 lever for all users and without flagged users.
 - Existing view, App and smoke tests unchanged and passing.
+
+## Follow-up: headline numbers (2026-12-20)
+
+Two headline numbers still used every churn event:
+
+- **"Share of a mature cohort that eventually cancels: about half"** becomes "2021 signups who cancelled a paid plan and never came back: 5.2%". `09_cancellation_cost.py` adds `signup_cohorts` by signup year: any churn event (2021: 58%), a paid cancellation (29%), a paid cancellation never followed by an upgrade (5.2%) and stopped listening (0.9%).
+- **Listening before a cancellation** (`01_revenue_subscription.py`, the `pre_churn` cube and the Listening tab card) now uses paid cancellations and paid-tier sessions, against paying users who never cancelled a paid plan. Sessions are 85 s in the 90 days before against 99 s (−14%); skips do not differ (10.2% against 10.1%). The old skip gap came from Free sessions. Top finding 3 and recommendation 2 (flag a 15% drop below the user's own session length, not a skip threshold) follow. The JSON keys stay the same, so `non_churned_last_90_days` now means paying users who never cancelled.
+

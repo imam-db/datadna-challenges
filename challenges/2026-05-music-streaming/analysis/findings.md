@@ -19,7 +19,7 @@ All data is synthetic, from the DataDNA May 2026 challenge. The first sentence u
 | Listening hours, 2021–2024 | **5,747** |
 | Session revenue per user, 2021–2024 | **$0.89** |
 | Skip rate | **12.9%** |
-| Share of a mature cohort that eventually cancels | **about half** |
+| 2021 signups who cancelled a paid plan and never came back | **5.2%** |
 | **Fraud-flagged users** | **482 (50.2%)** |
 | **MRR from fraud-flagged users** | **$4,032 a month (49.5%)** |
 
@@ -27,12 +27,12 @@ All data is synthetic, from the DataDNA May 2026 challenge. The first sentence u
 
 1. **Half the users are flagged as fraud.** 482 of 961 users (50.2%) carry the flag. They account for 67.7% of session revenue and 49.5% of current MRR, and for 97.5% of sessions that start between 3:00 and 5:59 AM.
 2. **Premium earns the most; Family is worth the most per customer.** Premium has 43% of sessions and 42% of session revenue, and its cancellations cost $1,548 of the $2,433 lost to churn (64%). Family costs more per account ($14.99 against $9.99) and has the highest lifetime value ($258 against $201), but brings fewer sessions than Premium.
-3. **Users listen less before they cancel.** In the 90 days before cancelling, their sessions are 20% shorter (77 s against 96 s) and they skip 20% more often (15.1% against 12.6%) than users who stay. The signal is as clear without fraud-flagged users: 115 s against 140 s, and 26.8% against 20.7% skips.
+3. **Paying users' sessions get shorter before they cancel.** In the 90 days before a paid cancellation their sessions on a paid tier average 85 s, against 99 s in the 90 days before that and 99 s for paying users who never cancelled (14% shorter). Without fraud-flagged users: 125 s against 143 s and 145 s. Skips hardly change (10.2% against 10.1%).
 
 ### Top 3 recommendations
 
 1. **Report every number with and without fraud-flagged users.** Revenue, retention and royalties all change when the flagged half is taken out: 98.8% of the plays of the most-played track come from flagged accounts, and so does half of MRR. Review the flagged accounts before acting on growth numbers; removing them is a business decision, not a cleanup. The dashboard's "Fraud-flagged users" switch shows both.
-2. **Act on falling listening before a cancellation.** Flag paying users whose 30-day average session drops below 80 seconds while their skip rate rises above 15%, and test a retention offer on them. In 2024 about 5 paying users a month cancelled, $60 of MRR a month ($14 from users without a fraud flag), but 50 of the 63 upgraded again later, after a median of 62 days. The lasting loss was about $13 of MRR a month ($5), and each paid cancellation missed about $35 of subscription revenue before the user came back or the data ended. Keep an offer's cost per saved user below that, and compare against a hold-out group, since most cancellers return without one.
+2. **Act on falling listening before a cancellation.** Flag paying users whose average session over 30 days falls 15% or more below their own usual length, and test a retention offer on them; skip rate is not a useful signal. In 2024 about 5 paying users a month cancelled, $60 of MRR a month ($14 from users without a fraud flag), but 50 of the 63 upgraded again later, after a median of 62 days. The lasting loss was about $13 of MRR a month ($5), and each paid cancellation missed about $35 of subscription revenue before the user came back or the data ended. Keep an offer's cost per saved user below that, and compare against a hold-out group, since most cancellers return without one.
 3. **Aim upgrade offers at Free users who listened a lot in the last 30 days, starting in the UK and Japan.** After 30 days with 16 or more sessions on Free, 15.1% of users upgrade in the next 30 days, against 5.7% after 30 days with none (18.3% against 5.4% without flagged users). How they listen (skips, session length, discovery) makes little difference. The UK (60%) and Japan (63%) have the lowest paid share of the ten markets, and stay lowest without flagged users (59% and 53%).
 
 ---
@@ -131,15 +131,17 @@ Early heavy listening is a good sign, not a warning. Count paid cancellations, a
 
 ### Listening before a cancellation
 
-Compared with users who did not cancel, over the same 90-day window:
+Paid cancellations only (churn from Premium or Family), and only sessions on a paid tier. Paying users who never cancelled a paid plan are measured over the last 90 days of data:
 
-| Metric | 90 days before cancelling | Users who stayed | Difference |
-|---|---|---|---|
-| Average session (seconds) | 77.0 | 96.4 | **-20%** |
-| Skip rate | 15.1% | 12.6% | **+20%** |
-| Session revenue per user | $0.190 | $0.156 | +22% |
+| Metric | 90 days before a paid cancellation | 90–180 days before | Paying users who never cancelled | Difference |
+|---|---|---|---|---|
+| Average session (seconds) | 85.3 | 99.1 | 98.6 | **-14%** |
+| Skip rate | 10.2% | 11.2% | 10.1% | about the same |
+| Sessions per user | 44.8 | 39.1 | 45.1 | about the same |
 
-Shorter sessions and more skips over 30 days are an early sign that a paying user may cancel.
+Until 90 days before a paid cancellation, sessions are as long as those of paying users who stay; then they get shorter. Without flagged users: 125.1 s, against 143.3 s before and 144.7 s for users who stayed; skips 18.5% against 17.2%.
+
+An earlier version compared every churn event (most of them Free-to-Free records, with Free sessions) with all users who never had one, and found 20% shorter sessions and 20% more skips. The skip gap came from Free listening, where skips are about twice as common; among paying users it disappears.
 
 ---
 
@@ -311,7 +313,7 @@ The dashboard's "Fraud-flagged users: Exclude" switch shows every tab except Fra
 | Free users upgrading in the next 30 days, after 16+ Free sessions | 15.1% | 18.3% |
 | The same after no Free sessions | 5.7% | 5.4% |
 
-- What holds for both: weekends carry the most sessions, paid listeners skip far less than Free ones (16-18% against 36%), users skip more and listen for shorter stretches before cancelling, heavy early listeners have more churn events but almost all keep paying, and Free users upgrade more often after a month of heavy listening.
+- What holds for both: weekends carry the most sessions, paid listeners skip far less than Free ones (16-18% against 36%), paying users' sessions get shorter before a paid cancellation, heavy early listeners have more churn events but almost all keep paying, and Free users upgrade more often after a month of heavy listening.
 - What changes: the overnight spike disappears, skip and discovery rates roughly double, and the top tracks and artists are different.
 - Family and Premium are still worth the most over a lifetime ($272 and $211).
 

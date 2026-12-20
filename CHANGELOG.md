@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-20 | headline churn numbers | May 2026: "about half of a mature cohort cancels" becomes 5.2% of 2021 signups cancelling a paid plan for good; listening before a cancellation now uses paid cancellations: sessions 14% shorter, skips unchanged | [Spec](docs/specs/2026-05-cancellation-cost.md) |
 | 2026-12-20 | upgrade lever | May 2026: the Opportunities upgrade lever uses monthly upgrade rates by Free stretch; light Free listeners at the heavy rate give about 42 more paying users after a year, $526 a month (was $300 on the old split) | [Spec](docs/specs/2026-05-upgrade-lever.md) |
 | 2026-12-20 | Free upgrades | May 2026: what separates Free listeners who upgrade is how much they listened in the last 30 days (5.7% upgrade next after none, 15.1% after 16+ sessions), not how they listen; the old 74.7% / 49.6% split compared users who are Free now. New Segments card | [Spec](docs/specs/2026-05-free-upgrades.md) |
 | 2026-12-20 | cancellation cost | May 2026: recommendation 2 recounted. 2024 had 63 paid cancellations ($60 of MRR a month), 50 came back; the lasting loss is $12.91 a month and the retention lever about $39 after a year, not $180 | [Spec](docs/specs/2026-05-cancellation-cost.md) |
@@ -30,6 +31,15 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-20: headline churn numbers
+
+### Changed
+- `analysis/findings.md`: the headline "Share of a mature cohort that eventually cancels: about half" counted every churn event; it is now "2021 signups who cancelled a paid plan and never came back: 5.2%". Top finding 3 said users skip 20% more and have 20% shorter sessions before cancelling; on paid cancellations and paid-tier sessions, sessions are 14% shorter (85 s against 99 s) and skips do not change. Recommendation 2 now flags a 15% drop below a user's own session length instead of a skip threshold. The "Listening before a cancellation" section and the "holds for both" line follow.
+- `01_revenue_subscription.py` and the `pre_churn` cube: paid cancellations, paid-tier sessions, against paying users who never cancelled a paid plan (185 checks, all pass).
+- `09_cancellation_cost.py`: `signup_cohorts` by year (any churn event, paid cancellation, lost, stopped listening).
+- Listening tab, "Listening before a cancellation": text and labels for the new comparison.
+- `docs/specs/2026-05-cancellation-cost.md`: follow-up section.
 
 ## 2026-12-20: upgrade lever
 

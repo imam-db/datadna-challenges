@@ -271,13 +271,16 @@ cubes["early_churn"] = records(
 )
 ENGAGEMENT_BUCKETS = ["Low (Q1)", "Med-Low (Q2)", "Med-High (Q3)", "High (Q4)"]
 
-# Listening before cancelling: 0-90 and 90-180 days before each churn event, and users who never
-# cancelled over the last 90 days of data. Each population uses its own last listening day.
-cd = fse.loc[fse["event_type"] == "churn", ["user_id", "event_ts"]].rename(columns={"event_ts": "churn_date"})
-cl = fls[["user_id", "listen_start_ts", "listen_seconds", "skips", "estimated_revenue_usd"] + SEG].merge(cd, on="user_id", how="inner")
+# Listening before a paid cancellation (churn from Premium or Family): paid-tier sessions 0-90 and
+# 90-180 days before it, and paying users who never cancelled a paid plan over the last 90 days of
+# data (paid-tier sessions). Each population uses its own last listening day.
+paid_fls = fls[fls["subscription_tier"] != "Free"]
+pc_rows = fse[(fse["event_type"] == "churn") & (fse["from_tier"] != "Free")]
+cd = pc_rows[["user_id", "event_ts"]].rename(columns={"event_ts": "churn_date"})
+cl = paid_fls[["user_id", "listen_start_ts", "listen_seconds", "skips", "estimated_revenue_usd"] + SEG].merge(cd, on="user_id", how="inner")
 cl["d"] = (cl["churn_date"] - cl["listen_start_ts"]).dt.days
 windows = [cl[(cl["d"] >= 0) & (cl["d"] < 90)].assign(w="0_90"), cl[(cl["d"] >= 90) & (cl["d"] < 180)].assign(w="90_180")]
-stay = fls[~fls["user_id"].isin(churned_ids)]
+stay = paid_fls[~paid_fls["user_id"].isin(set(pc_rows["user_id"]))]
 max_gen = fls.loc[fls["f"] == 0, "listen_start_ts"].max()
 recent_all = stay[stay["listen_start_ts"] >= max_date - pd.Timedelta(days=90)]
 recent_gen = stay[(stay["f"] == 0) & (stay["listen_start_ts"] >= max_gen - pd.Timedelta(days=90))]
