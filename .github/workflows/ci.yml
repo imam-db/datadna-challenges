@@ -16,4 +16,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # The May 2026 dashboard's own unit tests (its node_modules are then reused by the build).
+      - run: npm ci && npm test
+        working-directory: challenges/2026-05-music-streaming/dashboard
       - run: npm run build
+      # Smoke tests in a real browser against the built site (ADR 0007).
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7

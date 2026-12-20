@@ -7,8 +7,8 @@ export default defineConfig({
   // Relative asset paths: dist/ can be served from any subfolder.
   base: './',
   plugins: [react(), tailwindcss()],
-  // The bundle carries ECharts plus the inlined dataset (about 0.5 MB); one chunk is fine for a static dashboard.
-  build: { chunkSizeWarningLimit: 1500 },
+  // The data is a separate file (ADR 0006); the bundle is ECharts and React, about 0.9 MB, one chunk.
+  build: { chunkSizeWarningLimit: 1000 },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
     environment: 'jsdom',

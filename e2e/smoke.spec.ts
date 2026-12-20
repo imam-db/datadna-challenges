@@ -1,0 +1,90 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Smoke tests for the deployed site (ADR 0007): does every page and chart actually draw in a browser?
+const DASHBOARD = '/2026-05-music-streaming/dashboard/';
+const TABS = ['executive', 'revenue', 'listening', 'content', 'segments', 'opportunities', 'fraud'];
+/** Code the dashboard page may load, raw bytes. The data is a separate file (ADR 0006). */
+const CODE_BUDGET = 1_200_000;
+
+/** Collects console errors, page errors and failed requests while a test runs. */
+function watch(page: Page) {
+  const problems: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && problems.push(`console: ${m.text()}`));
+  page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()}`));
+  page.on('response', (r) => r.status() >= 400 && problems.push(`HTTP ${r.status()}: ${r.url()}`));
+  return problems;
+}
+
+/** Every chart card on the page has drawn an SVG with marks. Returns how many charts there are. */
+async function chartsDrawn(page: Page): Promise<number> {
+  const charts = page.locator('section [role="img"]');
+  await expect(charts.first()).toBeVisible();
+  const count = await charts.count();
+  await expect
+    .poll(async () => charts.evaluateAll((els) => els.filter((el) => el.querySelectorAll('svg path, svg rect').length < 3).map((el) => el.getAttribute('aria-label'))), { timeout: 15_000 })
+    .toEqual([]);
+  return count;
+}
+
+test('the gallery lists the May 2026 entry and links to its dashboard', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('/2026-05-music-streaming/');
+  const link = page.getByRole('link', { name: /Open the dashboard/ });
+  await expect(link).toHaveAttribute('href', DASHBOARD);
+  expect(problems).toEqual([]);
+});
+
+for (const tab of TABS) {
+  test(`dashboard tab ${tab}: every chart draws, no errors`, async ({ page }) => {
+    const problems = watch(page);
+    await page.goto(`${DASHBOARD}#${tab}`);
+    await expect(page.getByRole('tab', { selected: true })).toBeVisible();
+    expect(await chartsDrawn(page)).toBeGreaterThan(0);
+    await expect(page.getByText('This chart could not be drawn')).toHaveCount(0);
+    await expect(page.getByText('Data not available')).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+
+  test(`dashboard tab ${tab}: no wider than a phone`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'phone width only');
+    await page.goto(`${DASHBOARD}#${tab}`);
+    await chartsDrawn(page);
+    const { width, inner } = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, inner: window.innerWidth }));
+    expect(width).toBeLessThanOrEqual(inner);
+  });
+}
+
+test('the data is its own file and the code stays under budget', async ({ page }) => {
+  const scripts: { url: string; size: number }[] = [];
+  let dataFile = '';
+  page.on('response', async (r) => {
+    const url = r.url();
+    if (/\/assets\/data-[\w-]+\.json$/.test(url)) dataFile = url;
+    if (r.request().resourceType() === 'script') scripts.push({ url, size: (await r.body()).length });
+  });
+  await page.goto(`${DASHBOARD}#executive`);
+  await chartsDrawn(page);
+  expect(dataFile).not.toBe('');
+  const code = scripts.reduce((a, s) => a + s.size, 0);
+  expect(code, scripts.map((s) => `${s.url} ${s.size}`).join('\n')).toBeLessThan(CODE_BUDGET);
+});
+
+test('a chart switches to a table and back', async ({ page }) => {
+  await page.goto(`${DASHBOARD}#executive`);
+  const card = page.getByRole('region', { name: 'Monthly recurring revenue' });
+  await card.getByRole('button', { name: /as a table/ }).click();
+  const table = card.getByRole('table', { name: 'Monthly recurring revenue' });
+  await expect(table.locator('tbody tr')).toHaveCount(48);
+  await card.getByRole('button', { name: /as a chart/ }).click();
+  await expect(card.locator('[role="img"] svg')).toBeVisible();
+});
+
+test('a country in the URL filters the numbers', async ({ page }) => {
+  const mrr = page.getByTestId('kpi-tile').filter({ hasText: 'Current MRR' });
+  await page.goto(`${DASHBOARD}#executive`);
+  await expect(mrr).toContainText('$8,139');
+  await page.goto(`${DASHBOARD}?country=FR#executive`);
+  await expect(mrr).toContainText('$944');
+  await expect(page.getByRole('button', { name: 'Remove filter France' })).toBeVisible();
+});

@@ -11,3 +11,7 @@ challenges/*/analysis/outputs/
 # Data generated for a dashboard (src/generated/data.json) is committed: aggregates only, no user IDs (ADR 0004).
 *.zip
 *.pbix
+
+# Playwright output
+test-results/
+playwright-report/

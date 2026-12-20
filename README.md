@@ -30,6 +30,8 @@ npm install
 npm run dev     # http://localhost:5173
 npm test        # Vitest: content rules, property tests, pages
 npm run build   # tsc, then vite build to ./dist
+npm run test:e2e   # build, then Playwright smoke tests in the installed Chrome (ADR 0007)
+BASE_URL=https://datadna.vvizh.com npm run test:e2e:live   # the same against the live site
 ```
 
 Deployed by Cloudflare Workers Builds on every push to `main` (`npm run build`, then `npx wrangler deploy`); pull request branches get preview builds. Builds only start if the "Cloudflare Workers and Pages" GitHub App has access to this repo (GitHub settings, Applications, Repository access). `wrangler.jsonc` attaches the `datadna.vvizh.com` custom domain ([ADR 0001](docs/adr/0001-static-site-on-workers.md)).

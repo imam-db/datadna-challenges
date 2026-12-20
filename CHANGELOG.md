@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-20 | data file and smoke tests | May 2026 dashboard: the data loads as its own hashed file, so the code drops from 2.4 MB to 0.92 MB (297 KB gzipped); Playwright smoke tests of the built site on CI and against the live site; CI now also runs the dashboard's unit tests; favicon 404 fixed | [Spec](docs/specs/2026-05-loading-and-smoke-tests.md), [ADR 0006](docs/adr/0006-dashboard-data-loaded-at-runtime.md), [ADR 0007](docs/adr/0007-smoke-tests-with-playwright.md) |
 | 2026-12-19 | charts as tables | May 2026 dashboard: a "Table" switch on every chart card shows the same numbers as an accessible table that follows the filters; wide tables and panels no longer widen the page on phones | [Spec](docs/specs/2026-05-chart-tables.md) |
 | 2026-12-19 | user-history filters | May 2026 dashboard: free-to-paid conversion, churn by early engagement, listening before a cancellation, tier migration and the upgrade lever now follow country and tier, from four new cubes; conversion tooltip no longer hard-codes 97 sessions | [Spec](docs/specs/2026-05-filters.md) |
 | 2026-12-19 | leakage by artist | May 2026 dashboard: Fraud tab card splitting each artist's revenue into flagged and other; flagged accounts bring 81.2% of the top 20 artists' revenue, and over half for 255 of 377 artists | [Spec](docs/specs/2026-05-non-fraud-view.md) |
@@ -24,6 +25,21 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-20: data file and smoke tests
+
+### Added
+- `DataLoader` (`src/components/DataLoader.tsx`): fetches the data, shows "Loading data…" until it arrives and "The data could not be loaded." with a "Try again" button if it fails; 3 unit tests.
+- Playwright smoke tests (`e2e/smoke.spec.ts`, `playwright.config.ts`), desktop and phone width, against `vite preview` of `dist/` or `BASE_URL`: the gallery links to the dashboard; on each of the seven tabs every chart draws an SVG with marks, with no "could not be drawn", "Data not available", console error or failed request; the data comes as its own file and the code stays under 1.2 MB; the table switch; `?country=FR` gives $944 MRR; no tab is wider than a phone. 29 checks, all pass.
+- Scripts `test:e2e` (build, then smoke tests) and `test:e2e:live` (against `BASE_URL`); `@playwright/test` as a dev dependency.
+- ADR 0006 (data loaded at runtime), ADR 0007 (smoke tests with Playwright), spec `docs/specs/2026-05-loading-and-smoke-tests.md`.
+
+### Changed
+- `main.tsx` imports `generated/data.json?url` instead of the data itself. Vite emits `assets/data-<hash>.json` (1.5 MB, 305 KB gzipped) and the JavaScript bundle drops from 2.4 MB to 0.92 MB (297 KB gzipped). The chunk warning limit goes from 1,500 to 1,000 KB.
+- CI runs the dashboard's own 288 unit tests (before, only the gallery's 21 ran and the dashboard was only type-checked), then the smoke tests after the build, uploading traces on failure.
+
+### Fixed
+- The dashboard page had no favicon, so each visit asked for `/favicon.ico` and got a 404 (found by the smoke test); it now uses the gallery's `/favicon.svg`.
 
 ## 2026-12-19: charts as tables
 

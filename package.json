@@ -7,13 +7,16 @@
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/build-dashboards.mjs",
     "preview": "vite preview",
-    "test": "vitest --run"
+    "test": "vitest --run",
+    "test:e2e": "npm run build && playwright test",
+    "test:e2e:live": "playwright test"
   },
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

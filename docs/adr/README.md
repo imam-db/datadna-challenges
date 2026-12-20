@@ -9,3 +9,5 @@ Why big decisions were made. Accepted ADRs are not edited; when a decision chang
 | [0003](0003-challenge-dashboards-in-react.md) | Challenge dashboards use the gallery's stack: React, Vite, TypeScript, Tailwind 4 | Accepted (data and publishing superseded by 0004) | 2026-12-19 |
 | [0004](0004-published-dashboards-in-the-gallery.md) | Interactive dashboards are built into the gallery site | Accepted | 2026-12-19 |
 | [0005](0005-filters-select-users-and-read-cubes.md) | Dashboard filters select users and read additive aggregates | Accepted | 2026-12-19 |
+| [0006](0006-dashboard-data-loaded-at-runtime.md) | Dashboard data is a separate file loaded at runtime | Accepted | 2026-12-20 |
+| [0007](0007-smoke-tests-with-playwright.md) | Smoke tests in a real browser with Playwright | Accepted | 2026-12-20 |
