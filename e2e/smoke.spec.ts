@@ -86,6 +86,37 @@ for (const tab of DEC_TABS) {
   });
 }
 
+// November 2026 (health system performance): same checks for its seven tabs.
+const NOV = '/2026-11-health-systems/dashboard/';
+const NOV_TABS = ['summary', 'shock', 'electives', 'spending', 'workforce', 'disease', 'method'];
+
+test('the gallery lists the November 2026 entry and links to its dashboard', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('/2026-11-health-systems/');
+  await expect(page.getByRole('link', { name: /Open the dashboard/ })).toHaveAttribute('href', NOV);
+  expect(problems).toEqual([]);
+});
+
+for (const tab of NOV_TABS) {
+  test(`November dashboard tab ${tab}: every chart draws, no errors`, async ({ page }) => {
+    const problems = watch(page);
+    await page.goto(`${NOV}#${tab}`);
+    await expect(page.getByRole('tab', { selected: true })).toBeVisible();
+    expect(await chartsDrawn(page)).toBeGreaterThan(0);
+    await expect(page.getByText('Chart could not be drawn')).toHaveCount(0);
+    await expect(page.getByText('Synthetic data, DataDNA November 2026 challenge.')).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  test(`November dashboard tab ${tab}: no wider than a phone`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'phone width only');
+    await page.goto(`${NOV}#${tab}`);
+    await chartsDrawn(page);
+    const { width, inner } = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, inner: window.innerWidth }));
+    expect(width).toBeLessThanOrEqual(inner);
+  });
+}
+
 test('the data is its own file and the code stays under budget', async ({ page }) => {
   const scripts: { url: string; size: number }[] = [];
   let dataFile = '';

@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | November 2026 analysis, dashboard and entry | Health system performance (practice): five analysis scripts, findings, a seven-tab dashboard live at `/2026-11-health-systems/dashboard/` and a third gallery entry; elective waits 1.88× in 2021, the United Kingdom 1.35× the EU in 2024 | [Spec](docs/specs/2026-11-health-systems.md) |
 | 2026-12-21 | December 2026: narrow charts | Compact chart layout below 420 px: wrapped labels, one legend line at the top, no colliding text on phones or 1280 px laptops | [Spec](docs/specs/2026-12-wealdmere.md#2026-12-21-narrow-charts-phones-and-the-three-column-grid) |
 | 2026-12-21 | December 2026: performance and dismissals | Ratings barely predict resignations; Strong and Outstanding store leavers fell from about 112 to 71 a year; dismissals did not rise after the reset | [Spec](docs/specs/2026-12-wealdmere.md#2026-12-21-performance-of-leavers-and-involuntary-turnover) |
 | 2026-12-21 | December 2026: evidence and method | Survey statements chart, store scatter (before against change), Method tab with headcount by month, method notes and what the data cannot show | [Spec](docs/specs/2026-12-wealdmere.md#2026-12-21-evidence-and-method-in-the-dashboard) |
@@ -38,6 +39,18 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-21: November 2026 analysis, dashboard and entry
+
+### Added
+- `challenges/2026-11-health-systems/`: `BRIEF.md` (practice: the deadline had passed; the corrected dataset reissue), `analysis/scripts/` (`common.py` with the row-count and country checks, then `01_shock.py` to `05_disease.py`) and `analysis/findings.md`. Every number is a mean of rows, as the brief's AVERAGE measures; the United Kingdom is compared with the 10 EU members, never with `is_eu_member` FALSE. Findings: ICU occupancy 72.3% → 81.8% in the acute phase, emergency departments lowest in Recovery (65.1%) and still 10.8 points short; elective waits 1.88× in 2021 (27 of 32 countries at least 1.5×, only the Western Pacific less), the Nordic countries and Germany back within 4–12% of 2019 by late 2022, the United Kingdom 1.99× its own 2019 level and 1.35× the EU in 2024; spending 0.86× the EU every year; burnout peaking in 2022 and correlating with vacancies at r = 0.58 (0.73 within countries, 0.16 between); United Kingdom vacancies 1.66× the EU; chronic disease rising at the same pace in every region, recorded cancer falling in low-income countries.
+- `challenges/2026-11-health-systems/dashboard/`: copied from the December dashboard (data loaded at runtime, Table switch, compact layout for narrow charts). Seven tabs: Summary, Pandemic shock, Electives, Spending, Workforce, Disease trends, Method. Every chart's description reads its numbers from the data (`facts.ts`). `06_dashboard_data.py` collects the outputs (171 KB, aggregates and fictional region codes only, no row identifiers). 34 unit tests.
+- Gallery entry `2026-11-health-systems` (practice) with the Summary tab as its image (`public/entries/2026-11-health-systems.webp`, 1600×1585). December stays the newest entry.
+- Smoke tests for the November dashboard: every tab draws its charts without errors and fits a phone width; the gallery entry links to it.
+- `docs/specs/2026-11-health-systems.md`: the spec for the November entry.
+
+### Changed
+- CI also runs the November dashboard's unit tests.
 
 ## 2026-12-21: December 2026, narrow charts
 

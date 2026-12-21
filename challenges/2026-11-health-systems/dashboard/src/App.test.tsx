@@ -1,0 +1,73 @@
+import { act, render, screen, within } from '@testing-library/react';
+import raw from './generated/data.json';
+import { App, TABS } from './App';
+import type { DashboardData } from './lib/types';
+
+const data = raw as unknown as DashboardData;
+
+// ECharts needs a layout engine; jsdom has none, so the chart wrapper is replaced by a labelled box.
+vi.mock('./components/EChart', () => ({
+  EChart: ({ label }: { label?: string }) => <div role="img" aria-label={label} />,
+}));
+
+function show(hash: string) {
+  window.history.replaceState(null, '', `/#${hash}`);
+  return render(<App data={data} />);
+}
+
+describe('App', () => {
+  it('opens on the summary with six KPIs, the trend, findings and recommendations', () => {
+    render(<App data={data} />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Summary' })).toBeInTheDocument();
+    expect(screen.getAllByTestId('kpi-tile')).toHaveLength(6);
+    expect(screen.getByText('81.8%')).toBeInTheDocument();
+    expect(screen.getByText('1.35×')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /ICU occupancy and emergency department performance/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Top findings' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Recommendations for the board' })).toBeInTheDocument();
+  });
+
+  it.each(TABS.map((t) => [t.id, t.label]))('tab %s renders its charts and the footer', (id, label) => {
+    show(id);
+    expect(screen.getByRole('heading', { level: 2, name: label })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: label })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getAllByTestId('chart-card').length).toBeGreaterThan(0);
+    expect(screen.getByText('Synthetic data, DataDNA November 2026 challenge.')).toBeInTheDocument();
+  });
+
+  it('follows the hash when it changes', () => {
+    render(<App data={data} />);
+    act(() => {
+      window.location.hash = '#workforce';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(screen.getByRole('heading', { level: 2, name: 'Workforce' })).toBeInTheDocument();
+  });
+
+  it('the electives tab compares the United Kingdom with the EU members, from the data', () => {
+    show('electives');
+    expect(screen.getByText('27 of 32')).toBeInTheDocument();
+    expect(screen.getByText(/waited less than the EU in 2019 \(0\.87×\)/)).toBeInTheDocument();
+  });
+
+  it('the method tab lists how numbers are measured and what the data cannot show', () => {
+    show('method');
+    expect(screen.getByText('What the data cannot show')).toBeInTheDocument();
+    expect(screen.getByText('Averages, not sums')).toBeInTheDocument();
+    expect(screen.getByText(/United Kingdom and United States have 12 regions each/)).toBeInTheDocument();
+  });
+
+  it('an unknown hash falls back to the summary', () => {
+    show('nope');
+    expect(screen.getByRole('heading', { level: 2, name: 'Summary' })).toBeInTheDocument();
+  });
+
+  it('every chart card can switch to a table of the same numbers', () => {
+    show('spending');
+    const card = screen.getAllByTestId('chart-card')[0];
+    act(() => within(card).getByRole('button', { name: 'Table' }).click());
+    expect(within(card).getByRole('table')).toBeInTheDocument();
+    expect(within(card).getByRole('cell', { name: '2024' })).toBeInTheDocument();
+    expect(within(card).getByRole('button', { name: 'Chart' })).toHaveAttribute('aria-pressed', 'true');
+  });
+});

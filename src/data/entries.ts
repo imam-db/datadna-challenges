@@ -28,6 +28,27 @@ export const entries: Entry[] = [
     },
   },
   {
+    id: '2026-11-health-systems',
+    program: 'datadna',
+    month: '2026-11',
+    company: 'Health systems in 32 countries',
+    topic: 'Health system performance',
+    question: 'How deep was the pandemic shock, who cleared their elective backlogs, and how does the United Kingdom compare with the EU?',
+    finding: 'Elective waits rose 1.88 times from 2019 to 2021; by 2024 the UK waited 1.35 times as long as the EU, on 0.86 times its spending per person.',
+    tools: ['Python', 'pandas', 'React', 'ECharts'],
+    kind: 'practice',
+    image: {
+      src: '/entries/2026-11-health-systems.webp',
+      alt: 'Summary of a health system performance dashboard on synthetic data for 32 countries, 2018 to 2024: ICU occupancy 81.8% in the acute pandemic phase, 65.1% of emergency patients seen within four hours in Recovery, elective waits 1.88 times longer in 2021 than 2019, the United Kingdom at 1.35 times the EU wait in 2024, 0.86 times its spending and 1.66 times its vacancy rate, a quarterly ICU and emergency department line, and the top findings and recommendations.',
+      width: 1600,
+      height: 1585,
+    },
+    links: {
+      challenge: 'https://datadna.onyxdata.co.uk/challenges/november-2026-datadna-health-system-performance-analytics-challenge/',
+      dashboard: '/2026-11-health-systems/dashboard/',
+    },
+  },
+  {
     id: '2026-05-music-streaming',
     program: 'datadna',
     month: '2026-05',

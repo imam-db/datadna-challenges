@@ -1,0 +1,62 @@
+# Spec: November 2026, health system performance
+
+- Status: Implemented (2026-12-21)
+- Challenge: [November 2026 DataDNA – Health System Performance Analytics Challenge](https://datadna.onyxdata.co.uk/challenges/november-2026-datadna-health-system-performance-analytics-challenge/)
+- Entry kind: `practice`. The deadline (24 November 2026) passed before the work started; nothing was submitted.
+- Dataset: the corrected reissue (`DataDNA-Dataset-Challenge-2026-11-Health-System-Performance-1.zip`), which replaces the first November file.
+
+## Goal
+
+Answer the brief for the board of an international policy unit: how deep the pandemic shock was in acute care and how long it lasted, which systems cleared their elective backlogs, how the United Kingdom compares with the EU member countries on waits, spending, vacancies and burnout, how burnout relates to vacancies, and how recorded disease burden is trending. Every finding states its measure, filter and period, and a pattern that is not there is reported as such. Publish it like December: a findings report, a React dashboard at `/2026-11-health-systems/dashboard/` and a gallery entry.
+
+## Scope
+
+1. **Analysis** in Python (pandas), `challenges/2026-11-health-systems/analysis/scripts/`, reading `data/` (git-ignored, ADR 0002) and writing `analysis/outputs/` (git-ignored).
+2. **Findings** in `analysis/findings.md`: headline numbers, three to five top findings, recommendations for the board, method notes, and what the data cannot show.
+3. **Dashboard** in `challenges/2026-11-health-systems/dashboard/`, copied from the December dashboard (same stack, ADR 0003; data loaded at runtime, ADR 0006; compact layout for narrow charts), data committed as aggregates (ADR 0004).
+4. **Gallery entry** in `src/data/entries.ts` with an image of the dashboard's summary tab. The vvizh Series card stays on December (the newest challenge month); November is only in the gallery.
+
+Not in scope: Power BI, a LinkedIn post, filters that recompute every card.
+
+## Method (from the brief, kept exactly)
+
+| Measure | Definition |
+| --- | --- |
+| Any metric | The mean of the rows in the cut (region-quarters, or region-years for the workforce survey), as the brief's AVERAGE measures do; never a sum. Countries with more regions (United Kingdom and United States, 12 each) weigh more in a pooled average, exactly as in the brief's DAX |
+| Phases | `dim_date[pandemic_phase]`: Pre-Pandemic 2018 Q1–2020 Q1, Acute Pandemic 2020 Q2–2021 Q3, Recovery 2021 Q4–2022 Q4, Post-Pandemic 2023 Q1–2024 Q4 |
+| One country against a group | The United Kingdom's own rows against the rows of the 10 EU member countries (`is_eu_member` TRUE). The United Kingdom is not an EU member, so `is_eu_member` FALSE is never used as the comparison. "Other high-income countries" = `income_group` High income without the United Kingdom (18 countries) |
+| Elective rise | Ratio of a country's average `elective_wait_weeks` in 2021 to its 2019 average; "a similar size" = within 0.3 of the overall ratio, stated with the band used |
+| Back to 2019 | A quarter's average wait ÷ the country's 2019 average |
+| Trend slope | Least-squares slope of the yearly averages on the year (2018–2024), in points a year; the brief's endpoint estimate ((2024 − 2018) ÷ 6) is shown beside it |
+| Burnout and vacancies | Pearson correlation across all region-years; also within countries (each country's mean removed) and between country averages, so the reader can see where the link lives |
+
+## Analysis scripts
+
+| Script | Writes |
+| --- | --- |
+| `common.py` | Shared loader: typed tables joined to date and country, phase order, `uk()`, `eu()` and `other_high_income()` filters, slope helper |
+| `01_shock.py` | `shock.json`: ICU occupancy, ED 4-hour and respiratory illness by phase and by quarter; ICU change Pre → Acute by country and WHO region; which metrics do not move (readmissions, length of stay) |
+| `02_electives.py` | `electives.json`: waits by year; 2021 ÷ 2019 by country with the similar-rise count; Nordic countries and Germany by quarter against 2019; United Kingdom against its 2019 level and the EU by year |
+| `03_spending.py` | `spending.json`: spending per person, United Kingdom against the EU, whole period and by year; EU countries one by one |
+| `04_workforce.py` | `workforce.json`: burnout and vacancies by year; correlation (pooled, within, between); United Kingdom against the EU on vacancies; burnout 2022 → 2024 for the United Kingdom and the other high-income countries; region-year points for the scatter |
+| `05_disease.py` | `disease.json`: cardiovascular disease and diabetes by WHO region and year with slopes; cancer incidence by income group and year with slopes and yearly change |
+| `06_dashboard_data.py` | `dashboard.json`: everything the dashboard reads, with the findings' lists parsed from `findings.md`, and checks |
+
+## Dashboard
+
+Tabs in the URL hash: Summary (KPIs, the shock over time with phases shaded, top findings, recommendations), Pandemic shock, Electives, Spending, Workforce, Disease trends, Method. Every chart has a one-line "why" whose numbers come from the data and a "how" note with the measure and cut; the footer "Synthetic data, DataDNA November 2026 challenge." is on every page.
+
+## Data published
+
+`dashboard/src/generated/data.json`: yearly, quarterly and phase averages by group, country and WHO region; region-year points for the burnout-vacancy scatter (region code, country, year, burnout, vacancy rate). Region codes are fictional and carry no people data. A test fails if `perf_id` or `workforce_id` appears.
+
+## Tests
+
+- Analysis: the scripts' own asserts (row counts 5,936 and 1,484; 32 countries; 10 EU members; every fact row's country matches its region's).
+- Dashboard (Vitest): views, every tab renders, footer present, no ID keys, numbers in the text match the findings.
+- Gallery: the entry passes the existing entry rules.
+- Smoke (Playwright): the November dashboard loads and every tab shows its first chart.
+
+## Done when
+
+The findings answer every guiding question with a measured number and its cut, the dashboard is live with all tabs, the gallery shows the entry, CI and the live smoke tests pass, and CHANGELOG, roadmap and `challenges/README.md` are updated.

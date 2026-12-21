@@ -1,0 +1,260 @@
+import { ChartCard, Kpi } from '../components/Card';
+import { facts, listOf, words } from '../lib/facts';
+import type { DashboardData, Item } from '../lib/types';
+import * as v from '../lib/views';
+
+const fmtPct = (x: number, d = 1) => `${x.toFixed(d)}%`;
+const times = (x: number, d = 2) => `${x.toFixed(d)}×`;
+const usd = (x: number) => `$${Math.round(x).toLocaleString('en-GB')}`;
+
+function List({ title, items }: { title: string; items: Item[] }) {
+  return (
+    <section className="rounded-xl border border-line bg-surface p-4">
+      <h3 className="mb-3 text-sm font-medium text-body">{title}</h3>
+      <ol className="space-y-3">
+        {items.map((it, i) => (
+          <li key={it.title} className="flex gap-3 text-[13px] leading-relaxed">
+            <span className="font-mono text-accent">{i + 1}</span>
+            <span><strong className="font-medium text-body">{it.title}</strong> <span className="text-muted">{it.text}</span></span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+export function SummaryTab({ data }: { data: DashboardData }) {
+  const k = data.kpis;
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <Kpi label="ICU occupancy, acute phase" value={fmtPct(k.icu_acute)} caption={`from ${fmtPct(k.icu_pre)} before the pandemic`} tone="bad" />
+        <Kpi label="ED seen within 4 hours" value={fmtPct(k.ed_recovery)} caption={`in Recovery, from ${fmtPct(k.ed_pre)}; ${fmtPct(k.ed_post)} after`} tone="warn" />
+        <Kpi label="Elective wait, 2021 ÷ 2019" value={times(k.elective_ratio)} caption="all regions, calendar-year averages" />
+        <Kpi label="UK elective wait, 2024" value={times(k.uk_to_eu_2024)} caption={`the EU's; ${times(k.uk_vs_2019_2024)} its own 2019 level`} tone="bad" />
+        <Kpi label="UK spending per person" value={times(k.spend_ratio)} caption="the EU's, 2018–2024" tone="warn" />
+        <Kpi label="UK staff vacancy rate" value={times(k.vacancy_ratio)} caption="the EU's, all survey years" tone="bad" />
+      </div>
+      <ChartCard
+        title="ICU occupancy and emergency department performance, by quarter"
+        why="Intensive care filled up in the acute phase and emptied again; emergency departments fell furthest later, in Recovery, and are still below where they were."
+        how="Mean of all region-quarters. Shaded: Acute Pandemic (2020 Q2–2021 Q3) and Recovery (2021 Q4–2022 Q4)."
+        view={v.shockTrend(data)} height={300}
+      />
+      <div className="grid gap-4 xl:grid-cols-2">
+        <List title="Top findings" items={data.findings} />
+        <List title="Recommendations for the board" items={data.recommendations} />
+      </div>
+    </div>
+  );
+}
+
+export function ShockTab({ data }: { data: DashboardData }) {
+  const f = facts(data);
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-4 xl:grid-cols-2">
+        <ChartCard
+          title="Acute care by pandemic phase"
+          why={`ICU occupancy rose ${(f.acute.icu_occupancy_pct - f.pre.icu_occupancy_pct).toFixed(1)} points in the acute phase and was back at ${fmtPct(f.post.icu_occupancy_pct)} after. Emergency departments went the other way: ${fmtPct(f.recovery.ed_4hr_pct)} seen within four hours in Recovery, ${fmtPct(f.post.ed_4hr_pct)} after, against ${fmtPct(f.pre.ed_4hr_pct)} before.`}
+          how="Mean of all region-quarters in each phase (dim_date pandemic_phase)."
+          view={v.byPhase(data)}
+        />
+        <ChartCard
+          title="Recorded respiratory illness, by quarter"
+          why={`Up ${f.respiratoryRisePct.toFixed(0)}% in the acute phase (${fmtPct(f.pre.respiratory_illness_pct, 2)} to ${fmtPct(f.acute.respiratory_illness_pct, 2)} of the population a quarter) and back at ${fmtPct(f.post.respiratory_illness_pct, 2)} after the pandemic.`}
+          how="Share of the population with a recorded respiratory illness that quarter; mean of all regions."
+          view={v.respiratoryTrend(data)}
+        />
+        <ChartCard
+          title="ICU rise by country, before to the acute phase"
+          why={`From ${f.icuSmallest.change.toFixed(1)} points (${f.icuSmallest.country}) to ${f.icuLargest.change.toFixed(1)} (${f.icuLargest.country}). In amber: ${listOf(f.recoveryPeak)} peaked later, in Recovery, a later wave rather than a smaller one.`}
+          how="Acute Pandemic minus Pre-Pandemic ICU occupancy, mean of the country's region-quarters, in points. Amber: highest phase is Recovery."
+          view={v.icuByCountry(data)} height={720} className="xl:row-span-2"
+        />
+        <ChartCard
+          title="ED seen within 4 hours, by WHO region"
+          why={`Every region has the same shape: lowest in Recovery, part-recovered after. The lowest quarter overall is ${f.edLowest.quarter} (${fmtPct(f.edLowest.ed)}).`}
+          how="Mean of the region-quarters in each WHO region and phase. Eastern Mediterranean and South-East Asia are one country each."
+          view={v.edByRegion(data)}
+        />
+        <ChartCard
+          title="What did not move: readmissions and length of stay"
+          why={`Readmissions within 30 days stayed between ${fmtPct(Math.min(f.pre.readmission_30d_pct, f.acute.readmission_30d_pct, f.recovery.readmission_30d_pct, f.post.readmission_30d_pct), 2)} and ${fmtPct(Math.max(f.pre.readmission_30d_pct, f.acute.readmission_30d_pct, f.recovery.readmission_30d_pct, f.post.readmission_30d_pct), 2)}, and length of stay at about ${f.pre.avg_length_of_stay_days.toFixed(1)} days, in every phase: no pattern there.`}
+          how="Mean of all region-quarters in each phase."
+          view={v.flatMetrics(data)}
+        />
+      </div>
+    </div>
+  );
+}
+
+export function ElectivesTab({ data }: { data: DashboardData }) {
+  const e = data.electives;
+  const f = facts(data);
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <Kpi label="Wait, 2021 ÷ 2019" value={times(e.ratio_2021_2019)} caption={`${e.by_year[1].wait.toFixed(1)} → ${e.by_year[3].wait.toFixed(1)} weeks, all regions`} />
+        <Kpi label="Rose at least 1.5 times" value={`${e.at_least_1_5} of ${e.countries}`} caption={`countries; ${e.similar_count} within ${e.similar_band} of ${times(e.ratio_2021_2019)}`} />
+        <Kpi label="Nordic countries and Germany" value={`${times(f.h2Min)}–${times(f.h2Max)}`} caption="their 2019 wait, second half of 2022" />
+        <Kpi label="UK against its 2019 wait" value={times(f.uk2024.uk_vs_2019)} caption={`in 2024 (${f.uk2019.uk.toFixed(1)} → ${f.uk2024.uk.toFixed(1)} weeks)`} tone="bad" />
+      </div>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <ChartCard
+          title="Average elective wait by year"
+          why={`Waits were ${e.by_year[1].wait.toFixed(1)} weeks in 2019, peaked in 2021 at ${e.by_year[3].wait.toFixed(1)} and were ${e.by_year[e.by_year.length - 1].wait.toFixed(1)} in ${e.by_year[e.by_year.length - 1].year}, still above where they started.`}
+          how="Median elective wait in weeks; mean of all region-quarters in each calendar year."
+          view={v.waitsByYear(data)}
+        />
+        <ChartCard
+          title="Each country's wait, 2021 against 2019"
+          why={`A similar rise almost everywhere: ${e.at_least_1_5} of ${e.countries} countries at least 1.5 times. Only the five Western Pacific countries (green, ${times(e.western_pacific_range[0])}–${times(e.western_pacific_range[1])}) rose less; ${f.highest.country} most (${times(f.highest.ratio)}).`}
+          how={`Country's 2021 mean ÷ its 2019 mean. Red: more than ${e.similar_band} above the overall ${times(e.ratio_2021_2019)}.`}
+          view={v.electiveRatios(data)} height={720} className="xl:row-span-2"
+        />
+        <ChartCard
+          title="Nordic countries and Germany against their own 2019 wait"
+          why={`All five were back within ${Math.round((f.h2Min - 1) * 100)}% to ${Math.round((f.h2Max - 1) * 100)}% of their 2019 waits by the second half of 2022, about 18 months after the 2021 peak.`}
+          how="Quarter's mean wait ÷ the country's 2019 mean, 2021 Q1 to 2024 Q4."
+          view={v.nordicRecovery(data)}
+        />
+        <ChartCard
+          title="United Kingdom against the EU members"
+          why={`The United Kingdom waited less than the EU in 2019 (${times(f.uk2019.uk_to_eu)}) and in 2021 (${times(f.uk2021.uk_to_eu)}). Its waits kept rising after the EU's fell: ${times(f.uk2023.uk_vs_2019)} its 2019 level in 2023, ${times(f.uk2024.uk_to_eu)} the EU's in 2024.`}
+          how="United Kingdom region-quarters against the 10 EU members' region-quarters (is_eu_member TRUE), never against non-members."
+          view={v.ukEuWaits(data)} className="xl:col-span-2"
+        />
+      </div>
+    </div>
+  );
+}
+
+export function SpendingTab({ data }: { data: DashboardData }) {
+  const s = data.spending;
+  const f = facts(data);
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <Kpi label="UK spending per person" value={usd(s.uk)} caption="2018–2024 average, USD" tone="warn" />
+        <Kpi label="EU members" value={usd(s.eu)} caption="2018–2024 average, USD" />
+        <Kpi label="UK ÷ EU" value={times(s.uk_to_eu)} caption={`between ${f.spendRatioMin.toFixed(2)} and ${f.spendRatioMax.toFixed(2)} in every year`} tone="warn" />
+        <Kpi label="Growth a year" value={`${s.growth_pct_a_year.uk.toFixed(1)}%`} caption={`United Kingdom; EU ${s.growth_pct_a_year.eu.toFixed(1)}%, 2018 to 2024`} />
+      </div>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <ChartCard
+          title="Health spending per person by year"
+          why={`The United Kingdom spends ${Math.round((1 - s.uk_to_eu) * 100)}% less per person than the EU average, and both grow at the same pace, so the gap does not close.`}
+          how="Health spending per person in USD; mean of the region-quarters in each year."
+          view={v.spendByYear(data)}
+        />
+        <ChartCard
+          title="EU members against the United Kingdom"
+          why={`EU members range from ${usd(f.euRange[0])} to ${usd(f.euRange[1])}. Only ${listOf(f.cheapestEu)} spend less than the United Kingdom.`}
+          how="Mean of each country's region-quarters, 2018–2024. Dashed line: the United Kingdom."
+          view={v.spendEuCountries(data)}
+        />
+      </div>
+    </div>
+  );
+}
+
+export function WorkforceTab({ data }: { data: DashboardData }) {
+  const w = data.workforce;
+  const f = facts(data);
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <Kpi label="Burnout peak" value={w.burnout_peak.burnout.toFixed(1)} caption={`in ${w.burnout_peak.year}, from ${f.burnoutFirst.toFixed(1)} in ${f.firstYear}; index 0–100`} tone="warn" />
+        <Kpi label="Burnout and vacancies" value={`r = ${w.corr.pooled.toFixed(2)}`} caption={`${w.corr.points.toLocaleString('en-GB')} region-years; ${w.corr.within_countries.toFixed(2)} within countries`} />
+        <Kpi label="UK vacancy rate" value={fmtPct(w.uk_eu_vacancy.uk)} caption={`${times(w.uk_eu_vacancy.ratio)} the EU's ${fmtPct(w.uk_eu_vacancy.eu)}`} tone="bad" />
+        <Kpi label="Burnout fall, 2022 to 2024" value={`${Math.abs(w.burnout_change_2022_2024.uk).toFixed(1)} pts`} caption={`United Kingdom; ${Math.abs(w.burnout_change_2022_2024.other_high_income).toFixed(1)} for other high-income countries`} tone="warn" />
+      </div>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <ChartCard
+          title="Burnout and vacancy rate by year"
+          why={`Burnout rose every year to ${w.burnout_peak.year}, then fell to ${f.burnoutLast.toFixed(1)} by ${f.lastYear}. Vacancies peaked the same year (${fmtPct(f.vacancyPeak.vacancy_rate_pct)}). Doctors per 1,000 rose from ${f.doctors[0].toFixed(2)} to ${f.doctors[1].toFixed(2)} and nurses from ${f.nurses[0].toFixed(2)} to ${f.nurses[1].toFixed(2)}.`}
+          how="Annual staff survey; mean of all regions in each survey year. The table adds staffing and the share trained abroad."
+          view={v.burnoutVacancyByYear(data)}
+        />
+        <ChartCard
+          title="Burnout against vacancy rate, every region-year"
+          why={`Higher burnout goes with more vacancies (r = ${w.corr.pooled.toFixed(2)}, r² ${w.corr.r_squared.toFixed(2)}): about ${w.corr.vacancy_per_burnout_point.toFixed(2)} vacancy points for each burnout point.`}
+          how="Each dot is one region in one survey year, coloured by year. Dashed: least-squares line. A correlation, not a cause."
+          view={v.burnoutScatter(data)} height={320}
+        />
+        <ChartCard
+          title="Where the link lives"
+          why={`Inside a country, vacancies rise and fall with burnout (r = ${w.corr.within_countries.toFixed(2)}). Between countries there is almost no link (r = ${w.corr.between_countries.toFixed(2)}): a country's burnout level says little about its vacancy level.`}
+          how="Pearson r. Within countries: each country's own mean removed from both measures. Between: the 32 country averages."
+          view={v.correlationLevels(data)}
+        />
+        <ChartCard
+          title="Vacancy rate: United Kingdom against the EU"
+          why={`The United Kingdom's vacancy rate is ${times(w.uk_eu_vacancy.ratio)} the EU's, and the gap widened from ${times(f.vacancyRatioFirst)} in ${f.firstYear} to ${times(f.vacancyRatioLast)} in ${f.lastYear}.`}
+          how="United Kingdom region-years against the 10 EU members' region-years."
+          view={v.ukEuVacancy(data)}
+        />
+        <ChartCard
+          title="Burnout: United Kingdom against other high-income countries"
+          why={`From the 2022 peak, United Kingdom burnout fell ${(f.burnUk2022 - f.burnUk2024).toFixed(1)} points (${f.burnUk2022.toFixed(1)} to ${f.burnUk2024.toFixed(1)}); the other high-income countries fell ${(f.burnHi2022 - f.burnHi2024).toFixed(1)} (${f.burnHi2022.toFixed(1)} to ${f.burnHi2024.toFixed(1)}).`}
+          how="Other high-income countries: income group High income without the United Kingdom (18 countries)."
+          view={v.ukBurnout(data)} className="xl:col-span-2"
+        />
+      </div>
+    </div>
+  );
+}
+
+export function DiseaseTab({ data }: { data: DashboardData }) {
+  const f = facts(data);
+  const regions = data.disease.cvd.length;
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-4 xl:grid-cols-2">
+        <ChartCard
+          title="Recorded cardiovascular disease by WHO region"
+          why={`Rising steadily in all ${words(regions)} regions, ${f.cvdSlopeMin.toFixed(2)} to ${f.cvdSlopeMax.toFixed(2)} points a year, with no dip in the pandemic years.`}
+          how="Share of the population with recorded cardiovascular disease; mean of the region-quarters in each year. Crude, not age-standardised."
+          view={v.cvdTrend(data)}
+        />
+        <ChartCard
+          title="Recorded diabetes by WHO region"
+          why={`The same steady rise everywhere: ${f.diaSlopeMin.toFixed(2)} to ${f.diaSlopeMax.toFixed(2)} points a year in every region.`}
+          how="Share of the population with recorded diabetes; mean of the region-quarters in each year."
+          view={v.diabetesTrend(data)}
+        />
+        <ChartCard
+          title="How fast each region is rising"
+          why="No region stands out: the slopes sit close together for both conditions. South-East Asia (India alone) is highest for cardiovascular disease."
+          how="Least-squares slope of the yearly averages, 2018–2024, in percentage points a year. The table under each trend chart has the endpoint estimate ((2024 − 2018) ÷ 6)."
+          view={v.diseaseSlopes(data)}
+        />
+        <ChartCard
+          title="Recorded cancer incidence, high against low income"
+          why={`High-income countries: ${f.cancerHigh.y2018.toFixed(1)} to ${f.cancerHigh.y2024.toFixed(1)} per 100,000 (${f.cancerHigh.slope > 0 ? '+' : ''}${f.cancerHigh.slope.toFixed(1)} a year). Low-income countries: ${f.cancerLow.y2018.toFixed(1)} to ${f.cancerLow.y2024.toFixed(1)} (${f.cancerLow.slope.toFixed(1)} a year), falling every year, more likely thin diagnosis and registration than fewer cancers.`}
+          how="Recorded cases per 100,000, indexed to 2018 = 100 so both groups share one axis; the table has the rates. Crude, not age-standardised."
+          view={v.cancerIndex(data)}
+        />
+      </div>
+    </div>
+  );
+}
+
+export function MethodTab({ data }: { data: DashboardData }) {
+  const f = facts(data);
+  return (
+    <div className="space-y-4">
+      <ChartCard
+        title="Health system regions per country"
+        why={`Every number is a mean of regions, not people. ${listOf(f.regionsMaxCountries)} have ${f.regionsMax} regions each, so they weigh three times as much as a four-region country in a pooled average, as in the brief's AVERAGE measures.`}
+        how={`${data.meta.regions} regions in ${data.meta.countries} countries; each region has one row a quarter (28 quarters) and one survey row a year (7 years). Red: United Kingdom; blue: EU members.`}
+        view={v.regionsPerCountry(data)} height={640}
+      />
+      <div className="grid gap-4 xl:grid-cols-2">
+        <List title="How the numbers are measured" items={data.method} />
+        <List title="What the data cannot show" items={data.caveats} />
+      </div>
+    </div>
+  );
+}

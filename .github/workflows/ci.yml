@@ -21,6 +21,8 @@ jobs:
         working-directory: challenges/2026-05-music-streaming/dashboard
       - run: npm ci && npm test
         working-directory: challenges/2026-12-wealdmere/dashboard
+      - run: npm ci && npm test
+        working-directory: challenges/2026-11-health-systems/dashboard
       - run: npm run build
       # Smoke tests in a real browser against the built site (ADR 0007).
       - run: npx playwright install --with-deps chromium

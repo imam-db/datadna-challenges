@@ -8,6 +8,7 @@
 | [`specs/2026-05-non-fraud-view.md`](specs/2026-05-non-fraud-view.md) | May 2026 dashboard: the switch that excludes fraud-flagged users |
 | [`specs/2026-05-filters.md`](specs/2026-05-filters.md) | May 2026 dashboard: filters that change the numbers, from aggregate cubes |
 | [`specs/2026-05-opportunities.md`](specs/2026-05-opportunities.md) | May 2026 dashboard: the Opportunities tab, levers sized with adjustable assumptions |
+| [`specs/2026-11-health-systems.md`](specs/2026-11-health-systems.md) | November 2026: health system performance, the analysis, dashboard and gallery entry |
 | [`specs/2026-12-wealdmere.md`](specs/2026-12-wealdmere.md) | December 2026: Wealdmere Group people analytics, the analysis, dashboard and gallery entry |
 | [`specs/2026-05-upgrade-lever.md`](specs/2026-05-upgrade-lever.md) | May 2026: the Opportunities upgrade lever on monthly upgrade rates by Free stretch |
 | [`specs/2026-05-free-upgrades.md`](specs/2026-05-free-upgrades.md) | May 2026: Free users upgrade more after a month of heavy listening; the Segments card that shows it |
