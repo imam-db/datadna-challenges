@@ -35,6 +35,11 @@ print(f"excess deaths: peak {ex_peak['year_quarter']} {ex_peak['excess_mortality
       post_q.set_index("year_quarter")["excess_mortality_per_100k"].round(1).to_dict(), f"; {still_above} of 32 countries above zero post-pandemic")
 print(ex.round(1).to_string(index=False))
 
+# Slow-moving measures by calendar year: beds and all-cause deaths per 1,000.
+slow = p.groupby("year")[["beds_per_1000", "mortality_per_1000"]].mean()
+print(slow.round(2))
+assert (slow["beds_per_1000"].diff().dropna() < 0).all(), "beds fall every year"
+
 # Checks on the reading in the findings.
 assert by_phase.loc["Post-Pandemic", "excess_mortality_per_100k"] > 5, "excess deaths still elevated post-pandemic"
 assert post_q["excess_mortality_per_100k"].iloc[-1] < post_q["excess_mortality_per_100k"].iloc[0], "and falling through 2023-2024"
@@ -45,6 +50,7 @@ assert abs(by_phase.loc["Post-Pandemic", "readmission_30d_pct"] - by_phase.loc["
 write("shock.json", {
     "by_phase": [{"phase": ph, **{m: r(by_phase.loc[ph, m], 2) for m in METRICS}} for ph in PHASES],
     "quarters": [{"quarter": q.year_quarter, "phase": q.pandemic_phase, "icu": r(q.icu_occupancy_pct), "ed": r(q.ed_4hr_pct), "respiratory": r(q.respiratory_illness_pct, 2), "excess": r(q.excess_mortality_per_100k)} for q in quarters.itertuples()],
+    "slow_by_year": [{"year": int(y), "beds": r(v.beds_per_1000, 2), "mortality": r(v.mortality_per_1000, 2)} for y, v in slow.iterrows()],
     "excess_peak": {"quarter": ex_peak["year_quarter"], "excess": r(ex_peak["excess_mortality_per_100k"])},
     "excess_still_above": still_above,
     "excess_by_country": [{"country": x.country, "who_region": x.who_region, "pre": r(x.pre), "acute": r(x.acute), "recovery": r(x.recovery), "post": r(x.post)} for x in ex.itertuples()],

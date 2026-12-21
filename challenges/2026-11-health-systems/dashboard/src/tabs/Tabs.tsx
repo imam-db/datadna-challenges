@@ -57,6 +57,7 @@ export function SummaryTab({ data }: { data: DashboardData }) {
 
 export function ShockTab({ data }: { data: DashboardData }) {
   const f = facts(data);
+  const slow = data.shock.slow_by_year;
   return (
     <div className="space-y-4">
       <div className="grid gap-4 xl:grid-cols-2">
@@ -104,6 +105,12 @@ export function ShockTab({ data }: { data: DashboardData }) {
           how="Mean of all region-quarters in each phase."
           view={v.flatMetrics(data)}
         />
+        <ChartCard
+          title="Slow-moving measures: beds and all-cause deaths"
+          why={`Beds per 1,000 fell a little every year, ${slow[0].beds.toFixed(2)} to ${slow[slow.length - 1].beds.toFixed(2)}, with no pandemic step. All-cause deaths per 1,000 rose to ${Math.max(...slow.map((x) => x.mortality)).toFixed(2)} and were ${slow[slow.length - 1].mortality.toFixed(2)} in ${slow[slow.length - 1].year}, the same shape as excess deaths.`}
+          how="Mean of all region-quarters in each calendar year. Deaths per 1,000 is a crude rate: part of a country's level is the age of its population."
+          view={v.slowMeasures(data)}
+        />
       </div>
     </div>
   );
@@ -112,6 +119,9 @@ export function ShockTab({ data }: { data: DashboardData }) {
 export function ElectivesTab({ data }: { data: DashboardData }) {
   const e = data.electives;
   const f = facts(data);
+  const vac = e.drivers.find((x) => x.measure.startsWith('Vacancy'))!;
+  const spd = e.drivers.find((x) => x.measure.startsWith('Health spending'))!;
+  const china = e.drivers_scatter.find((x) => x.country === 'China')!;
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -150,6 +160,18 @@ export function ElectivesTab({ data }: { data: DashboardData }) {
           why={`The twelve tax-funded systems ended 2024 from ${times(f.beveridgeFastest.vs_2019)} their 2019 wait (${f.beveridgeFastest.country}) to ${times(f.beveridgeUk)} (United Kingdom). Whatever slowed the United Kingdom, it was not the model it shares with the Nordic countries.`}
           how="2024 mean wait ÷ the country's 2019 mean, Beveridge countries only."
           view={v.beveridgeRecovery(data)}
+        />
+        <ChartCard
+          title="Vacancies and spending do not explain who recovered"
+          why={`Across the 32 countries the 2024 wait against 2019 lines up with the vacancy rate at r = ${vac.all.toFixed(2)}, but without the United Kingdom only ${vac.all_no_uk.toFixed(2)}; spending per person ${spd.all_no_uk.toFixed(2)}. No pattern: none of these measures explains recovery once the one outlier is left out.`}
+          how="Pearson correlation of each country's 2024 wait ÷ its 2019 wait with a country average. The table adds the rank correlation and the high-income countries."
+          view={v.recoveryDrivers(data)}
+        />
+        <ChartCard
+          title="Vacancy rate against recovery, by country"
+          why={`The United Kingdom has the highest vacancy rate and the slowest recovery, so it alone makes the link. China has the same vacancy rate and was back to ${times(china.recovery)} its 2019 wait.`}
+          how="One dot per country: mean vacancy rate in the 2022–2024 surveys against the 2024 wait ÷ the 2019 wait."
+          view={v.vacancyRecovery(data)}
         />
         <ChartCard
           title="United Kingdom against the EU members"
@@ -283,6 +305,17 @@ export function MethodTab({ data }: { data: DashboardData }) {
         how={`${data.meta.regions} regions in ${data.meta.countries} countries; each region has one row a quarter (28 quarters) and one survey row a year (7 years). Red: United Kingdom; blue: EU members.`}
         view={v.regionsPerCountry(data)} height={640}
       />
+      <section className="rounded-xl border border-line bg-surface p-4" aria-labelledby="weighting">
+        <h3 id="weighting" className="mb-1 text-sm font-medium text-body">Weighting check</h3>
+        <p className="mb-3 text-xs text-muted">
+          The brief averages over regions, so a country weighs as much as its number of regions. Counted once per country, the headline numbers barely move; weighted by population, China and India pull the pandemic measures down a little. The pattern is the same.
+        </p>
+        <DataTable
+          caption="Headline numbers three ways"
+          columns={['Measure', ...data.by_country.weighting.columns]}
+          rows={data.by_country.weighting.rows.map((r) => [r.measure, ...r.values.map((x) => (r.measure.startsWith('Elective') ? x : Math.round(x * 10) / 10))])}
+        />
+      </section>
       <div className="grid gap-4 xl:grid-cols-2">
         <List title="How the numbers are measured" items={data.method} />
         <List title="What the data cannot show" items={data.caveats} />

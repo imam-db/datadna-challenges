@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | November 2026: recovery drivers and a weighting check | Recommendation 1 no longer ties funding to vacancies (without the UK, r = 0.16); new cards for what explains recovery, beds and all-cause deaths, and the weighting check | [Spec](docs/specs/2026-11-health-systems.md#2026-12-21-recovery-drivers-weighting-check-slow-moving-measures) |
 | 2026-12-21 | November 2026: countries and a shorter summary | Countries tab with a country picker (six KPIs and five charts against all regions, plus a table of every country); Summary shows one line per finding, the full findings fold out | [Spec](docs/specs/2026-11-health-systems.md#2026-12-21-a-view-by-country-a-shorter-summary) |
 | 2026-12-21 | November 2026: excess deaths, model, diabetes | Excess deaths still 10.3 per 100,000 a quarter after the pandemic, above zero in 31 of 32 countries; health system model does not explain elective recovery (Beveridge systems 1.01× to 1.99× their 2019 wait in 2024); diabetes is age-adjusted, so its rise is not ageing | [Spec](docs/specs/2026-11-health-systems.md#2026-12-21-excess-deaths-health-system-model-diabetes-age-adjusted) |
 | 2026-12-21 | November 2026 analysis, dashboard and entry | Health system performance (practice): five analysis scripts, findings, a seven-tab dashboard live at `/2026-11-health-systems/dashboard/` and a third gallery entry; elective waits 1.88× in 2021, the United Kingdom 1.35× the EU in 2024 | [Spec](docs/specs/2026-11-health-systems.md) |
@@ -41,6 +42,20 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-21: November 2026, recovery drivers and a weighting check
+
+### Added
+- Electives tab: "Vacancies and spending do not explain who recovered" (country correlations with and without the United Kingdom) and a vacancy-against-recovery scatter. From `02_electives.py` (`drivers`, `drivers_scatter`), which asserts that no measure explains recovery without the UK.
+- Pandemic shock tab: beds and all-cause deaths per 1,000 by year (`01_shock.py`, `slow_by_year`).
+- Method tab and `findings.md`: a weighting check, the headline numbers by region, by country and by population (`07_countries.py`).
+- 4 dashboard tests (46 in all).
+
+### Changed
+- Recommendation 1: from "a workforce problem, tie funding to vacancies" to "find the UK's own cause before funding any one", because the vacancy link is the UK alone. Top finding 2, the elective detail, a method note and the weighting caveat say so. Gallery image retaken, now 1600×1486.
+
+### Fixed
+- `06_dashboard_data.py` docstring now names `07_countries.py`.
 
 ## 2026-12-21: November 2026, countries and a shorter summary
 

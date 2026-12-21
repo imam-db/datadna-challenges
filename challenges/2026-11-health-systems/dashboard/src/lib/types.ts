@@ -28,6 +28,7 @@ export interface DashboardData {
     }[];
     quarters: { quarter: string; phase: Phase; icu: number; ed: number; respiratory: number; excess: number }[];
     excess_peak: { quarter: string; excess: number };
+    slow_by_year: { year: number; beds: number; mortality: number }[];
     excess_still_above: number;
     excess_by_country: { country: string; who_region: string; pre: number; acute: number; recovery: number; post: number }[];
     ed_lowest: { quarter: string; ed: number };
@@ -42,6 +43,8 @@ export interface DashboardData {
     by_country: { country: string; who_region: string; w2019: number; w2021: number; ratio: number; similar: boolean }[];
     by_model: { model: string; countries: number; rise: number; now: number; rise_min: number; rise_max: number; names: string[] }[];
     beveridge_2024: { country: string; vs_2019: number }[];
+    drivers: { measure: string; all: number; all_rank: number; all_no_uk: number; high: number; high_no_uk: number }[];
+    drivers_scatter: { country: string; vacancy: number; recovery: number; high_income: boolean }[];
     nordic_de_quarters: { country: string; quarter: string; wait: number; vs_2019: number }[];
     nordic_de_h2_2022: { country: string; vs_2019: number }[];
     uk_eu_by_year: { year: number; uk: number; eu: number; uk_vs_2019: number; eu_vs_2019: number; uk_to_eu: number }[];
@@ -62,7 +65,7 @@ export interface DashboardData {
     burnout_uk_other_hi: { year: number; uk: number; other_high_income: number }[];
     burnout_change_2022_2024: { uk: number; other_high_income: number };
   };
-  by_country: { quarters: string[]; all: Profile; eu: Profile; countries: CountryProfile[] };
+  by_country: { weighting: { columns: string[]; rows: { measure: string; values: number[] }[] }; quarters: string[]; all: Profile; eu: Profile; countries: CountryProfile[] };
   disease: {
     years: number[];
     cvd: Trend[];

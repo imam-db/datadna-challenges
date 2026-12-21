@@ -117,6 +117,23 @@ describe('views', () => {
     expect(data.by_country.all.summary.wait_2021_2019).toBe(data.electives.ratio_2021_2019);
   });
 
+  it('no country measure explains recovery once the United Kingdom is left out', () => {
+    for (const x of data.electives.drivers) expect(Math.abs(x.all_no_uk), x.measure).toBeLessThan(0.4);
+    const vac = data.electives.drivers.find((x) => x.measure.startsWith('Vacancy'))!;
+    expect(vac.high).toBeGreaterThan(0.5);
+    expect(Math.abs(vac.high_no_uk)).toBeLessThan(0.3);
+    const pts = data.electives.drivers_scatter;
+    const uk = pts.find((p) => p.country === 'United Kingdom')!;
+    expect(uk.recovery).toBe(Math.max(...pts.map((p) => p.recovery)));
+    expect(v.vacancyRecovery(data).table.rows).toHaveLength(32);
+  });
+
+  it('the weighting check keeps the brief\'s numbers in its first column', () => {
+    const w = data.by_country.weighting;
+    expect(w.rows.find((r) => r.measure.startsWith('Elective'))!.values[0]).toBe(data.electives.ratio_2021_2019);
+    for (const r of w.rows) expect(r.values).toHaveLength(w.columns.length);
+  });
+
   it('every view has a table with as many cells per row as columns', () => {
     const views = Object.entries(v).filter(([name, f]) => typeof f === 'function' && !['pct', 'shortRegion'].includes(name));
     for (const [name, f] of views) {

@@ -1,4 +1,6 @@
 """The elective backlog and who recovered."""
+import pandas as pd
+
 from common import NORDIC_DE, eu, load, r, uk, write
 
 t = load()
@@ -39,6 +41,32 @@ bev = cy[cy["model"].eq("Beveridge")].set_index("country_name")["r2024"].sort_va
 print("Beveridge 2024 ÷ 2019:", bev.round(2).to_dict())
 assert bev.idxmax() == "United Kingdom", "the UK is the slowest Beveridge system to recover"
 
+# What explains who recovered? Each country's 2024 wait ÷ its 2019 wait against country-level measures.
+w = t["work"]
+rec = (cy.set_index("country_name")[2024] / cy.set_index("country_name")[2019]).rename("recovery")
+measures = {
+    "Vacancy rate, 2022–2024": w[w["survey_year"] >= 2022].groupby("country_name")["vacancy_rate_pct"].mean(),
+    "Health spending per person": p.groupby("country_name")["health_spend_per_capita_usd"].mean(),
+    "Burnout, 2022–2024": w[w["survey_year"] >= 2022].groupby("country_name")["burnout_index"].mean(),
+    "Doctors per 1,000, 2024": w[w["survey_year"] == 2024].groupby("country_name")["doctors_per_1000"].mean(),
+    "Beds per 1,000, 2024": p[p["year"] == 2024].groupby("country_name")["beds_per_1000"].mean(),
+}
+high = t["country"].set_index("country_name")["income_group"].eq("High income")
+drivers = []
+for name, m in measures.items():
+    d = pd.concat([rec, m.rename("m")], axis=1)
+    hi = d[high.reindex(d.index)]
+    hi_no_uk = hi.drop("United Kingdom")
+    drivers.append({"measure": name, "all": r(d["recovery"].corr(d["m"]), 2), "all_rank": r(d["recovery"].corr(d["m"], method="spearman"), 2),
+                    "all_no_uk": r(d.drop("United Kingdom")["recovery"].corr(d.drop("United Kingdom")["m"]), 2),
+                    "high": r(hi["recovery"].corr(hi["m"]), 2), "high_no_uk": r(hi_no_uk["recovery"].corr(hi_no_uk["m"]), 2)})
+print(pd.DataFrame(drivers).to_string(index=False))
+vac = measures["Vacancy rate, 2022–2024"]
+scatter = [{"country": c, "vacancy": r(vac[c], 2), "recovery": r(rec[c], 2), "high_income": bool(high[c])} for c in sorted(rec.index)]
+dv = next(x for x in drivers if x["measure"].startswith("Vacancy"))
+assert abs(dv["high_no_uk"]) < 0.3 and abs(dv["all_no_uk"]) < 0.3, "without the UK, vacancies do not line up with recovery"
+assert all(abs(x["all_no_uk"]) < 0.4 for x in drivers), "no measure explains recovery without the UK"
+
 assert (h2_2022 < 1.15).all(), "Nordic countries and Germany close to 2019 by the second half of 2022"
 assert uk_vs[2023] > uk_vs[2022] > uk_vs[2021], "UK waits kept rising after 2021"
 assert uk_y[2024] > eu_y[2024]
@@ -54,6 +82,8 @@ write("electives.json", {
     "nordic_de_h2_2022": [{"country": k, "vs_2019": r(v, 3)} for k, v in h2_2022.sort_values().items()],
     "by_model": [{"model": k, "countries": int(v.countries), "rise": r(v.rise, 2), "now": r(v.now, 2), "rise_min": r(v.rise_min, 2), "rise_max": r(v.rise_max, 2), "names": v.names}
                  for k, v in models.iterrows()],
+    "drivers": drivers,
+    "drivers_scatter": scatter,
     "beveridge_2024": [{"country": k, "vs_2019": r(v, 2)} for k, v in bev.items()],
     "uk_eu_by_year": [{"year": int(y), "uk": r(uk_y[y]), "eu": r(eu_y[y]), "uk_vs_2019": r(uk_vs[y], 2), "eu_vs_2019": r(eu_vs[y], 2), "uk_to_eu": r(uk_y[y] / eu_y[y], 2)}
                       for y in by_year.index],

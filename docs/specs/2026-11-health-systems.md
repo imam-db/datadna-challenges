@@ -40,7 +40,7 @@ Not in scope: Power BI, a LinkedIn post, filters that recompute every card.
 | `03_spending.py` | `spending.json`: spending per person, United Kingdom against the EU, whole period and by year; EU countries one by one |
 | `04_workforce.py` | `workforce.json`: burnout and vacancies by year; correlation (pooled, within, between); United Kingdom against the EU on vacancies; burnout 2022 → 2024 for the United Kingdom and the other high-income countries; region-year points for the scatter |
 | `05_disease.py` | `disease.json`: cardiovascular disease and diabetes by WHO region and year with slopes; cancer incidence by income group and year with slopes and yearly change |
-| `07_countries.py` | `countries.json`: per country, the phase means (ICU, ED, excess deaths, respiratory illness), yearly waits and spending, survey-year burnout and vacancies, quarterly excess deaths and a summary row; the same for all regions and the EU members. Run before 06 |
+| `07_countries.py` | `countries.json`: the weighting check; per country, the phase means (ICU, ED, excess deaths, respiratory illness), yearly waits and spending, survey-year burnout and vacancies, quarterly excess deaths and a summary row; the same for all regions and the EU members. Run before 06 |
 | `06_dashboard_data.py` | `dashboard.json`: everything the dashboard reads, with the findings' lists parsed from `findings.md`, and checks |
 
 ## Dashboard
@@ -74,6 +74,14 @@ From the same review.
 
 - **Countries tab.** The brief asks to look at countries, not only the overall average. A picker (default United Kingdom; the choice is in the hash, `#countries/Japan`) shows six KPIs against all regions and five charts: ICU and ED by phase, excess deaths by quarter, the elective wait, vacancies and burnout by year, each against all regions (and the EU members for the yearly ones). Below, one table with the key measures for every country. Data from the new `07_countries.py`; tests check that the United Kingdom's numbers equal the ones on the other tabs.
 - **Shorter summary.** `findings.md` gets an "In short" section, one sentence with its numbers per top finding; the Summary tab shows it and folds the full findings away ("Findings in full, with every cut"). `06_dashboard_data.py` checks there is one short line per finding.
+
+### 2026-12-21: recovery drivers, weighting check, slow-moving measures
+
+From a second review, which tested whether the recommendations are backed by the data.
+
+- **Recommendation 1 rewritten.** It tied elective funding to filling vacancies. Across the 32 countries the 2024 wait against 2019 correlates with the vacancy rate at r = 0.37 (0.62 among high-income countries), but without the United Kingdom only 0.16 (0.15): the United Kingdom alone makes the link. Spending, burnout, doctors and beds do not line up with recovery either. The recommendation now asks to find the United Kingdom's own cause before funding any one, and a "no pattern" finding is added. `02_electives.py` writes `drivers` and `drivers_scatter` and asserts the no-UK correlations stay small; the Electives tab gets two cards.
+- **Weighting check.** `07_countries.py` writes the headline numbers three ways (regions as in the brief, countries equally, by population); the Method tab and `findings.md` show the table. The pattern holds; the wait rise is 1.76 by population.
+- **Slow-moving measures.** `01_shock.py` writes beds and all-cause deaths per 1,000 by year (beds fall every year, asserted); a card on the Pandemic shock tab.
 
 ## Done when
 

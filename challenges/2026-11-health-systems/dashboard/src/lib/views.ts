@@ -589,3 +589,68 @@ function countryYears(d: DashboardData, c: CountryProfile, key: 'wait' | 'spend'
 export const countryWaits = (d: DashboardData, c: CountryProfile) => countryYears(d, c, 'wait', ' weeks', { min: 0 });
 export const countryVacancy = (d: DashboardData, c: CountryProfile) => countryYears(d, c, 'vacancy', '%', { min: 0, axisLabel: { formatter: '{value}%' } });
 export const countryBurnout = (d: DashboardData, c: CountryProfile) => countryYears(d, c, 'burnout', '', { min: 40, max: 85 });
+
+/** Does any country measure line up with recovery? Correlations with and without the United Kingdom. */
+export function recoveryDrivers(d: DashboardData): View {
+  const rows = d.electives.drivers;
+  return {
+    option: {
+      grid: { ...GRID, top: 44, right: 24 }, legend: { top: 0, left: 0 }, tooltip: tip('', 2),
+      xAxis: { type: 'value', min: -1, max: 1, name: 'r', nameLocation: 'middle', nameGap: 24 },
+      yAxis: { type: 'category', inverse: true, data: rows.map((r) => r.measure) },
+      series: [
+        { name: '32 countries', type: 'bar', itemStyle: { color: COLORS.warn }, data: rows.map((r) => r.all) },
+        { name: 'Without the United Kingdom', type: 'bar', itemStyle: { color: COLORS.slate }, data: rows.map((r) => r.all_no_uk) },
+      ],
+    },
+    table: {
+      columns: ['Country measure', 'r, 32 countries', 'Rank r, 32 countries', 'r, without the UK', 'r, high income', 'r, high income without the UK'],
+      rows: rows.map((r) => [r.measure, r.all, r.all_rank, r.all_no_uk, r.high, r.high_no_uk]),
+    },
+  };
+}
+
+/** Vacancy rate against recovery, one dot per country; the United Kingdom stands alone. */
+export function vacancyRecovery(d: DashboardData): View {
+  const pts = d.electives.drivers_scatter;
+  const group = (name: string, color: string, f: (p: (typeof pts)[number]) => boolean, size = 9) => ({
+    name, type: 'scatter', symbolSize: size, itemStyle: { color }, data: pts.filter(f).map((p) => [p.vacancy, p.recovery, p.country]),
+  });
+  return {
+    option: {
+      grid: { ...GRID, top: 44 }, legend: { top: 0, left: 0 },
+      tooltip: { trigger: 'item', formatter: (p: { data: [number, number, string] }) => `${p.data[2]}<br/>Vacancies ${p.data[0].toFixed(1)}%, 2024 wait ${p.data[1].toFixed(2)}× 2019` },
+      xAxis: { type: 'value', name: 'vacancy rate, 2022–2024', nameLocation: 'middle', nameGap: 24, min: 4, axisLabel: { formatter: '{value}%' } },
+      yAxis: { type: 'value', name: '2024 wait ÷ 2019', nameTextStyle: { align: 'left' }, min: 0.8 },
+      series: [
+        group('High income', COLORS.blue, (p) => p.high_income && p.country !== 'United Kingdom'),
+        group('Other income groups', COLORS.slate, (p) => !p.high_income),
+        { ...group('United Kingdom', COLORS.bad, (p) => p.country === 'United Kingdom', 14), label: { show: true, position: 'left', color: COLORS.body, formatter: 'United Kingdom' } },
+      ],
+    },
+    table: {
+      columns: ['Country', 'Vacancy rate 2022–2024 %', '2024 wait ÷ 2019', 'High income'],
+      rows: [...pts].sort((a, b) => b.vacancy - a.vacancy).map((p) => [p.country, p.vacancy, p.recovery, p.high_income ? 'yes' : 'no']),
+    },
+  };
+}
+
+/** Beds and all-cause deaths per 1,000 by year: the measures that move slowly. */
+export function slowMeasures(d: DashboardData): View {
+  const rows = d.shock.slow_by_year;
+  return {
+    option: {
+      grid: { ...GRID, top: 64 }, legend: { top: 0, left: 0 }, tooltip: tip('', 2),
+      xAxis: { type: 'category', data: rows.map((r) => String(r.year)) },
+      yAxis: [
+        { type: 'value', name: 'beds per 1,000', nameTextStyle: { align: 'left' }, min: 3, max: 4.2 },
+        { type: 'value', name: 'deaths per 1,000', nameTextStyle: { align: 'right' }, min: 7.5, max: 9.5, splitLine: { show: false } },
+      ],
+      series: [
+        { name: 'Beds per 1,000', type: 'line', symbolSize: 6, lineStyle: { width: 2, color: COLORS.blue }, itemStyle: { color: COLORS.blue }, data: rows.map((r) => r.beds) },
+        { name: 'All-cause deaths per 1,000', type: 'line', yAxisIndex: 1, symbolSize: 6, lineStyle: { width: 2, color: COLORS.bad }, itemStyle: { color: COLORS.bad }, data: rows.map((r) => r.mortality) },
+      ],
+    },
+    table: { columns: ['Year', 'Beds per 1,000', 'All-cause deaths per 1,000'], rows: rows.map((r) => [String(r.year), r.beds, r.mortality]) },
+  };
+}

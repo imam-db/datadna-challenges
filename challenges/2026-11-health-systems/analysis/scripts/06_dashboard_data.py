@@ -1,6 +1,6 @@
 """Collects what the dashboard reads into analysis/outputs/dashboard.json: aggregates only (ADR 0004).
 
-Reads the outputs of 01 to 05 and the findings report (top findings, recommendations, method notes, caveats),
+Reads the outputs of 01 to 05 and 07 and the findings report (top findings, recommendations, method notes, caveats),
 checks that the numbers agree, and refuses to write row identifiers.
 """
 import json

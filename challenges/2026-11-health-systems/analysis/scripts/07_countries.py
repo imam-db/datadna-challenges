@@ -54,6 +54,38 @@ for name in sorted(p["country_name"].unique()):
 all_prof, eu_prof = profile(p, w), profile(eu(p), eu(w))
 quarters = p.drop_duplicates("date_id").sort_values("date_id")["year_quarter"].tolist()
 
+# Weighting check: the brief's average is over region rows, so countries with 12 regions count three times as
+# much as countries with 4. Compare with every country counted once, and with countries weighted by population.
+pop = info["population_millions"]
+
+
+def three_ways(series_by_country, pooled):
+    """Pooled region mean, equal-country mean and population-weighted mean of one measure."""
+    s = series_by_country
+    return [r(pooled, 2), r(s.mean(), 2), r((s * pop.reindex(s.index)).sum() / pop.reindex(s.index).sum(), 2)]
+
+
+def by(df, col, mask):
+    return df[mask].groupby("country_name")[col].mean(), df.loc[mask, col].mean()
+
+
+rows = []
+for label, col, f in [
+    ("ICU occupancy, Acute Pandemic (%)", "icu_occupancy_pct", lambda d: d["pandemic_phase"].eq("Acute Pandemic")),
+    ("ED within 4 hours, Recovery (%)", "ed_4hr_pct", lambda d: d["pandemic_phase"].eq("Recovery")),
+    ("Excess deaths per 100,000, Post-Pandemic", "excess_mortality_per_100k", lambda d: d["pandemic_phase"].eq("Post-Pandemic")),
+]:
+    rows.append({"measure": label, "values": three_ways(*by(p, col, f(p)))})
+w19, w19p = by(p, "elective_wait_weeks", p["year"].eq(2019))
+w21, w21p = by(p, "elective_wait_weeks", p["year"].eq(2021))
+pw = lambda s: (s * pop.reindex(s.index)).sum() / pop.reindex(s.index).sum()
+rows.append({"measure": "Elective wait, 2021 ÷ 2019", "values": [r(w21p / w19p, 2), r(w21.mean() / w19.mean(), 2), r(pw(w21) / pw(w19), 2)]})
+rows.append({"measure": "Burnout index, 2022", "values": three_ways(*by(w, "burnout_index", w["survey_year"].eq(2022)))})
+weighting = {"columns": ["Regions (the brief)", "Countries equally", "By population"], "rows": rows}
+for x in rows:
+    print("weighting", x["measure"], x["values"])
+assert rows[3]["values"][0] == 1.88
+
 uk = next(c for c in countries if c["country"] == "United Kingdom")
 print("United Kingdom:", uk["summary"])
 print("all regions:", summary(all_prof))
@@ -63,4 +95,4 @@ assert uk["summary"]["wait_2024_2019"] == 1.99, uk["summary"]["wait_2024_2019"]
 assert summary(all_prof)["wait_2021_2019"] == 1.88
 assert uk["summary"]["excess_post"] == 15.1
 
-write("countries.json", {"quarters": quarters, "all": {**all_prof, "summary": summary(all_prof)}, "eu": {**eu_prof, "summary": summary(eu_prof)}, "countries": countries})
+write("countries.json", {"weighting": weighting, "quarters": quarters, "all": {**all_prof, "summary": summary(all_prof)}, "eu": {**eu_prof, "summary": summary(eu_prof)}, "countries": countries})

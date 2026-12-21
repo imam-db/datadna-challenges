@@ -88,6 +88,18 @@ describe('App', () => {
     expect(screen.getByRole('table', { name: 'Key measures for every country' })).toBeInTheDocument();
   });
 
+  it('the electives tab says vacancies and spending do not explain recovery, and method has the weighting check', () => {
+    show('electives');
+    expect(screen.getByRole('heading', { name: 'Vacancies and spending do not explain who recovered' })).toBeInTheDocument();
+    show('method');
+    expect(screen.getByRole('table', { name: 'Headline numbers three ways' })).toBeInTheDocument();
+  });
+
+  it('recommendation 1 no longer ties funding to vacancies', () => {
+    expect(data.recommendations[0].title).toMatch(/^Find out why/);
+    expect(data.recommendations[0].text).not.toMatch(/Tie extra elective funding/);
+  });
+
   it('an unknown hash falls back to the summary', () => {
     show('nope');
     expect(screen.getByRole('heading', { level: 2, name: 'Summary' })).toBeInTheDocument();
