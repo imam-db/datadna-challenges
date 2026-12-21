@@ -66,5 +66,13 @@ export function facts(d: DashboardData) {
     store1824: agePeriod('Stores', '18-24'),
     cmp1824: agePeriod('Comparison sites', '18-24'),
     storeRequisitions: storeReq,
+    storeTop: {
+      pre: find(d.performance.regretted, (x) => x.group === 'Stores' && x.period === 'Pre-Reset'),
+      post: find(d.performance.regretted, (x) => x.group === 'Stores' && x.period === 'Post-Reset'),
+    },
+    storeInvoluntary: find(d.performance.involuntary.by_period, (x) => x.group === 'Stores' && x.kind === 'Involuntary'),
+    ratedMin: Math.min(...d.performance.vol_by_rating.filter((x) => x.rating !== 'Not Yet Rated').map((x) => x.turnover_pct)),
+    ratedMax: Math.max(...d.performance.vol_by_rating.filter((x) => x.rating !== 'Not Yet Rated').map((x) => x.turnover_pct)),
+    notYetRated: find(d.performance.vol_by_rating, (x) => x.rating === 'Not Yet Rated').turnover_pct,
   };
 }

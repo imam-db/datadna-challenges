@@ -145,6 +145,18 @@ export function LosingTab({ data }: { data: DashboardData }) {
         how="Annualised voluntary turnover by the age band on each monthly row, Pre-Reset against Post-Reset."
         view={v.ageByPeriod(data)} className="xl:col-span-2"
       />
+      <ChartCard
+        title="Who resigns, by latest performance rating"
+        why={`Among rated colleagues, turnover only runs from ${fmtPct(f.ratedMin)} to ${fmtPct(f.ratedMax)} a year, so ratings barely predict who resigns; "Not Yet Rated" (${fmtPct(f.notYetRated)}) is the first year again. In stores the reset cut Strong and Outstanding turnover from ${fmtPct(f.storeTop.pre.top_turnover_pct)} to ${fmtPct(f.storeTop.post.top_turnover_pct)}: about ${f.storeTop.pre.top_leavers_per_year} such leavers a year before, ${f.storeTop.post.top_leavers_per_year} after.`}
+        how="Annualised voluntary turnover by performance_rating on the monthly row (for a leaver, their latest rating), Pre-Reset against Post-Reset. The table adds the whole window."
+        view={v.ratingByPeriod(data)} className="xl:col-span-2"
+      />
+      <ChartCard
+        title="Resignations fell; dismissals did not rise"
+        why={`Store involuntary turnover went from ${fmtPct(f.storeInvoluntary.pre)} to ${fmtPct(f.storeInvoluntary.post)}, so the fall in resignations was not replaced by dismissals. Counting every leaver, stores fell ${Math.abs(data.performance.involuntary.all_leaver_did_pp).toFixed(1)} points more than the comparison sites. Failed probation is rare (${fmtPct(data.performance.involuntary.failed_probation.pct)} of hires).`}
+        how="Annualised turnover by leaver_type: Voluntary, and Involuntary (conduct, capability, failed probation, attendance). The table adds all leavers, including retirement and end of fixed term."
+        view={v.leaverTypesByPeriod(data)}
+      />
     </div>
   );
 }

@@ -448,3 +448,51 @@ export function headcountByMonth(d: DashboardData): View {
     },
   };
 }
+
+const RATING_ORDER = ['Not Yet Rated', 'Developing', 'Good', 'Strong', 'Outstanding'];
+
+/** Voluntary turnover by the leaver's latest performance rating, before and after, stores against the comparison sites. */
+export function ratingByPeriod(d: DashboardData): View {
+  const v = (g: string, k: string, p: 'pre' | 'post') => d.performance.vol_by_rating_period.find((x) => x.group === g && x.rating === k)?.[p] ?? null;
+  const series: [string, string, 'pre' | 'post', string][] = [
+    ['Stores, pre', 'Stores', 'pre', COLORS.slate], ['Stores, post', 'Stores', 'post', COLORS.accent],
+    ['Comparison, pre', 'Comparison sites', 'pre', '#3d5a6c'], ['Comparison, post', 'Comparison sites', 'post', COLORS.blue],
+  ];
+  return {
+    option: {
+      grid: { ...GRID, top: 44 }, legend: { top: 0, left: 0 }, tooltip: tooltipPct,
+      xAxis: { type: 'category', data: RATING_ORDER, axisLabel: { interval: 0 } },
+      yAxis: pctAxis,
+      series: series.map(([name, g, p, color]) => ({ name, type: 'bar', itemStyle: { color }, data: RATING_ORDER.map((k) => v(g, k, p)) })),
+    },
+    table: {
+      columns: ['Latest rating', 'Voluntary leavers, whole window', 'Turnover, whole window', 'Stores, Pre-Reset', 'Stores, Post-Reset', 'Comparison sites, Pre-Reset', 'Comparison sites, Post-Reset'],
+      rows: RATING_ORDER.map((k) => {
+        const all = d.performance.vol_by_rating.find((x) => x.rating === k);
+        return [k, all?.leavers ?? null, all?.turnover_pct ?? null, v('Stores', k, 'pre'), v('Stores', k, 'post'), v('Comparison sites', k, 'pre'), v('Comparison sites', k, 'post')];
+      }),
+    },
+  };
+}
+
+/** Voluntary and involuntary turnover before and after the reset, stores against the comparison sites. */
+export function leaverTypesByPeriod(d: DashboardData): View {
+  const rows = d.performance.involuntary.by_period.filter((x) => x.kind !== 'All leavers');
+  const label = (x: { group: string; kind: string }) => `${x.group === 'Stores' ? 'Stores' : 'Comparison'}, ${x.kind.toLowerCase()}`;
+  const lbl = (color: string) => ({ show: true, position: 'top', color, formatter: (p: { value: number }) => `${p.value.toFixed(1)}%` });
+  return {
+    option: {
+      grid: { ...GRID, top: 48 }, legend: { top: 0, left: 0 }, tooltip: tooltipPct,
+      xAxis: { type: 'category', data: rows.map(label), axisLabel: { interval: 0, width: 90, overflow: 'break', lineHeight: 13 } },
+      yAxis: pctAxis,
+      series: [
+        { name: PRE, type: 'bar', itemStyle: { color: COLORS.slate }, data: rows.map((x) => x.pre), label: lbl(COLORS.muted) },
+        { name: POST, type: 'bar', itemStyle: { color: COLORS.accent }, data: rows.map((x) => x.post), label: lbl(COLORS.body) },
+      ],
+    },
+    table: {
+      columns: ['Group', 'Leaver type', 'Pre-Reset', 'Post-Reset', 'Change (points)'],
+      rows: d.performance.involuntary.by_period.map((x) => [x.group, x.kind, x.pre, x.post, Math.round((x.post - x.pre) * 10) / 10]),
+    },
+  };
+}

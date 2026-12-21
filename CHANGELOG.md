@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | December 2026: performance and dismissals | Ratings barely predict resignations; Strong and Outstanding store leavers fell from about 112 to 71 a year; dismissals did not rise after the reset | [Spec](docs/specs/2026-12-wealdmere.md#2026-12-21-performance-of-leavers-and-involuntary-turnover) |
 | 2026-12-21 | December 2026: evidence and method | Survey statements chart, store scatter (before against change), Method tab with headcount by month, method notes and what the data cannot show | [Spec](docs/specs/2026-12-wealdmere.md#2026-12-21-evidence-and-method-in-the-dashboard) |
 | 2026-12-21 | December 2026: the reset in people | About 287 store resignations a year avoided; the reset cut store first-year turnover from 79.3% to 51.6% and 18–24 turnover from 72.3% to 39.2%; dashboard text numbers read from the data | [Spec](docs/specs/2026-12-wealdmere.md#changes) |
 | 2026-12-21 | December 2026 dashboard and entry | Wealdmere Group dashboard (six tabs) live at `/2026-12-wealdmere/dashboard/`; second gallery entry, practice, newest first | [Spec](docs/specs/2026-12-wealdmere.md) |
@@ -36,6 +37,16 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-21: December 2026, performance and dismissals
+
+### Added
+- `analysis/scripts/07_performance.py`: voluntary turnover by latest performance rating (whole window and before/after), Strong and Outstanding leavers a year, involuntary turnover by site type, reason and period, all-leaver difference-in-differences, failed probation by source.
+- `analysis/findings.md`: "Who leaves: performance and dismissals" section and two headline rows; finding 1 now says dismissals did not replace resignations.
+- Dashboard, Losing people tab: "Who resigns, by latest performance rating" and "Resignations fell; dismissals did not rise", with tests (53 dashboard tests).
+
+### Changed
+- `06_dashboard_data.py` includes `performance.json`. Gallery image retaken (1600×1643).
 
 ## 2026-12-21: December 2026, evidence and method
 

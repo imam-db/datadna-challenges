@@ -68,6 +68,18 @@ describe('facts quoted in the chart descriptions', () => {
     expect(data.caveats.map((c) => c.title)).toContain('Cause');
   });
 
+  it('the performance and dismissal claims hold', () => {
+    expect([f.storeTop.pre.top_leavers_per_year, f.storeTop.post.top_leavers_per_year]).toEqual([112, 71]);
+    expect([f.storeInvoluntary.pre, f.storeInvoluntary.post]).toEqual([5.8, 5.3]);
+    // "ratings barely predict who resigns": the rated range is narrow next to Not Yet Rated
+    expect(f.ratedMax - f.ratedMin).toBeLessThan(6);
+    expect(f.notYetRated).toBeGreaterThan(2 * f.ratedMax);
+    // "dismissals did not rise", and the all-leaver gap is close to the voluntary one
+    expect(f.storeInvoluntary.post).toBeLessThanOrEqual(f.storeInvoluntary.pre);
+    expect(Math.abs(data.performance.involuntary.all_leaver_did_pp - data.reset.did_pp)).toBeLessThan(2);
+    expect(data.performance.involuntary.failed_probation.pct).toBeLessThan(5);
+  });
+
   it('spells small numbers as words', () => {
     expect(words(9)).toBe('nine');
     expect(words(12)).toBe('12');

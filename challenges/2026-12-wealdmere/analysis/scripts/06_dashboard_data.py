@@ -35,7 +35,7 @@ def md_list(section):
     return items
 
 
-reset, turn, rec, absn, pay = (read(f) for f in ("reset.json", "turnover.json", "recruitment.json", "absence.json", "pay.json"))
+reset, turn, rec, absn, pay, perf = (read(f) for f in ("reset.json", "turnover.json", "recruitment.json", "absence.json", "pay.json", "performance.json"))
 
 data = {
     "meta": {"period": "January 2024 to September 2026", "footer": "Synthetic data, DataDNA December 2026 challenge."},
@@ -65,6 +65,7 @@ data = {
     "absence": {k: absn[k] for k in ("company_rate_pct", "by_site_type", "by_shift", "by_site_type_shift", "by_quarter", "by_year_quarter", "reasons",
                                      "long_term_share_of_days_pct", "long_term_share_of_spells_pct", "by_site")},
     "pay": pay,
+    "performance": perf,
 }
 
 # Checks: the parts agree with each other.
@@ -74,6 +75,7 @@ assert len(data["reset"]["per_store"]) == 60
 assert data["reset"]["value"]["avoided_per_year"] > 0
 assert len(data["method"]) >= 6 and len(data["caveats"]) >= 3, (len(data["method"]), len(data["caveats"]))
 assert len(data["turnover"]["headcount_monthly"]) == 33
+assert data["performance"]["involuntary"]["leavers"] == 385
 assert all(x["responses"] >= 10 for x in data["reset"]["store_enps_vs_turnover"]), "survey results under 10 responses"
 assert sum(x["leavers"] for x in data["turnover"]["tenure_at_exit"]) == data["turnover"]["voluntary_leavers"]
 assert abs(sum(x["share_pct"] for x in data["absence"]["reasons"]) - 100) < 0.5

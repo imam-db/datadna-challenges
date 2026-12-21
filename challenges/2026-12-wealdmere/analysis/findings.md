@@ -12,13 +12,15 @@ Synthetic data, DataDNA December 2026 challenge. Wealdmere Group and every colle
 | Same change at the comparison sites | **27.3% → 25.9%** | Distribution centres and contact centre, same periods |
 | Store change beyond the comparison sites | **−15.9 points** | Difference of the two changes (difference-in-differences) |
 | Store resignations the reset is worth | **about 287 a year** | 15.9 points × 1,805 average store headcount after the reset: 441 resignations a year instead of the 728 the comparison sites' trend implies |
+| Store leavers rated Strong or Outstanding, before → after | **about 112 → 71 a year** | Voluntary leavers whose latest rating was Strong or Outstanding, per year of each period; their turnover fell from 24.2% to 15.2% |
+| Involuntary turnover, stores, before → after | **5.8% → 5.3%** | Dismissals did not rise as resignations fell; counting every leaver, stores fell 15.1 points more than the comparison sites |
 | Voluntary leavers who left in their first year | **52.4%** | 2,224 voluntary leavers in the window, service from `hire_date` to `termination_date` |
 | Sickness absence rate | **2.71%** | Working days lost ÷ available working days, whole window |
 | Median gender pay gap, base hourly pay | **6.3%** | 30 April 2026 snapshot; men £14.19, women £13.30 |
 
 ## Top findings
 
-1. **The reset worked in stores, and the other sites show it was not a company-wide trend.** Store voluntary turnover fell from 41.8% to 24.4% a year (−17.4 points) between the Pre-Reset and Post-Reset periods. At the distribution centres and contact centre, which did not take part, it moved from 27.3% to 25.9% (−1.5 points), so stores fell about 16 points further. Head office fell from 13.3% to 10.2%. In people, that is about 287 fewer store resignations a year (441 instead of 728), and stores opened 49 requisitions a month after the reset against 78 before (−38%; the comparison sites −11% to −17%). A before-and-after comparison with a control group is strong evidence, not proof: anything else that changed for stores in April 2025 would show up the same way.
+1. **The reset worked in stores, and the other sites show it was not a company-wide trend.** Store voluntary turnover fell from 41.8% to 24.4% a year (−17.4 points) between the Pre-Reset and Post-Reset periods. At the distribution centres and contact centre, which did not take part, it moved from 27.3% to 25.9% (−1.5 points), so stores fell about 16 points further. Head office fell from 13.3% to 10.2%. In people, that is about 287 fewer store resignations a year (441 instead of 728), and stores opened 49 requisitions a month after the reset against 78 before (−38%; the comparison sites −11% to −17%). Dismissals did not take their place: store involuntary turnover went from 5.8% to 5.3%, and counting every leaver stores still fell 15.1 points more than the comparison sites. The stores also kept more of their best people: leavers rated Strong or Outstanding fell from about 112 to 71 a year. A before-and-after comparison with a control group is strong evidence, not proof: anything else that changed for stores in April 2025 would show up the same way.
 2. **Store leavers stopped leaving over pay and hours; career progression is now their main reason.** Among store voluntary leavers, pay fell from 11.6 to 3.3 leavers a year per 100 colleagues, and hours and scheduling from 10.6 to 3.3. Career progression rose from 5.8 to 7.4 and is now 30% of store resignations (14% before). At the comparison sites these reasons barely moved. Store eNPS went from −11.3 (October 2024) to +7.2 (October 2025) and +7.9 (June 2026), driven by the rota and pay statements (2.91 → 3.84 and 2.89 → 3.74 out of 5); the career statement rose least (3.11 → 3.47).
 3. **Half the people who resign do so in their first year; the reset helped most there, but the recruitment channel still predicts who leaves.** 52.4% of voluntary leavers had less than a year's service; 521 left within three months. The reset cut store first-year turnover from 79.3% to 51.6% a year (comparison sites 60.5% to 55.3%) and store turnover among 18–24-year-olds from 72.3% to 39.2%, while at the comparison sites it stayed at about 52%. The channel gap did not close: of colleagues hired from January 2024 to September 2025, 20.7% of employee referrals resigned within a year, against 53.7% of job-board hires and 50.6% of agency hires, and after the reset store first-year turnover is still 18.3% for referrals against 69.6% for job-board hires. The same order holds for store hires alone (21.4% against 55.6% within a year), so it is not a site mix.
 4. **Night shifts at the distribution centres have more than twice the company absence rate.** Distribution centre nights lose 5.80% of available days, against 2.71% for the company, 2.78% for distribution centre days and 2.34% in stores. The night shift is higher for every absence reason, most in musculoskeletal (1.60% against 0.80%) and mental health (1.30% against 0.63%). Absence peaks in the first quarter (3.33%, against 2.28% in the third).
@@ -93,6 +95,36 @@ The cohort ends at 30 September 2025 so every hire has a full year inside the da
 
 18–24 is the highest band at every site type over the whole window (stores 55.6%, contact centre 70.0%). After the reset it is highest at the comparison sites (52.4%, against 39.2% in stores).
 
+## Who leaves: performance and dismissals
+
+**Ratings barely predict who resigns.** Among rated colleagues, voluntary turnover runs from 21.5% a year for Developing to 17.1% for Outstanding, over the whole window. The big difference is "Not Yet Rated" (58.7%): that rating covers colleagues in roughly their first year (`tenure_months` at most 17), so it is the first-year problem again, not a performance one.
+
+| Latest rating | Voluntary leavers | Voluntary turnover |
+| --- | --- | --- |
+| Not Yet Rated | 1,127 | 58.7% |
+| Developing | 174 | 21.5% |
+| Good | 547 | 19.3% |
+| Strong | 274 | 18.5% |
+| Outstanding | 102 | 17.1% |
+
+**The reset kept good performers as well as everyone else.** In stores, turnover of colleagues rated Strong or Outstanding fell from 24.2% to 15.2% a year, and other rated colleagues from 29.0% to 16.5%; at the comparison sites Strong or Outstanding went from 19.1% to 15.3%. Strong and Outstanding colleagues are about a third of rated store leavers in both periods (33.7% and 33.5%), a little under their share of rated store headcount (37.8% and 35.3%), so stores are not losing their best people faster than the rest. In people: about 112 store leavers a year rated Strong or Outstanding before the reset, 71 after.
+
+**Involuntary turnover is small and did not move.** 385 colleagues left involuntarily in the window, against 2,224 who resigned: conduct 137, capability 111, failed probation 71, attendance 66. The rate is 5.8% a year at the contact centre, 5.5% in stores, 4.3% at the distribution centres and 2.6% at head office.
+
+| | Pre-Reset | Post-Reset |
+| --- | --- | --- |
+| Stores, voluntary | 41.8% | 24.4% |
+| Stores, involuntary | 5.8% | 5.3% |
+| Stores, all leavers | 48.6% | 30.4% |
+| Comparison sites, voluntary | 27.3% | 25.9% |
+| Comparison sites, involuntary | 5.2% | 4.2% |
+| Comparison sites, all leavers | 34.1% | 31.0% |
+
+This is a check on the reset: if managers had pushed people out instead of letting them resign, or leavers had been recorded differently, involuntary turnover would have risen. It did not.
+
+- **Failed probation** is rare: 59 of 2,330 colleagues hired from January 2024 to March 2026 (2.5%), with no channel above 3.4% (agency 0.5%). The channel gap in finding 3 is people choosing to leave, not people failing probation.
+- **Ratings and dismissals do not line up well.** 29 of the 111 capability dismissals and 46 of the 137 conduct dismissals were colleagues whose latest rating was Strong or Outstanding. Conduct can sit outside performance, but capability should not; worth checking whether ratings are kept up to date before a capability process.
+
 ## Recruitment
 
 | Job family | Filled | Median days to fill |
@@ -158,7 +190,8 @@ Women are 67.0% of the lowest pay quartile and 37.0% of the upper middle. They a
 - **Absence** uses `working_days_lost` over `available_working_days`; quarters use the absence start date and the snapshot month.
 - **Pay gap** uses one snapshot (30 April 2026) and `hourly_rate`, base pay only without shift premiums or bonus, so it is not the statutory calculation.
 - **Survey.** eNPS = % scoring 9–10 minus % scoring 0–6. Site results only where a site has at least 10 responses in the wave; site is never combined with tenure band.
-- **Scripts.** `analysis/scripts/01_reset.py` to `05_pay.py`, then `06_dashboard_data.py` for the dashboard, run from `challenges/2026-12-wealdmere/`.
+- **Performance rating** is the `performance_rating` on the colleague's monthly row: for a leaver, their latest rating. Turnover by rating divides leavers by month-end headcount rows with that rating. Involuntary turnover uses `leaver_type` Involuntary the same way as voluntary.
+- **Scripts.** `analysis/scripts/01_reset.py` to `05_pay.py` and `07_performance.py`, then `06_dashboard_data.py` for the dashboard, run from `challenges/2026-12-wealdmere/`.
 
 ## What the data cannot show
 

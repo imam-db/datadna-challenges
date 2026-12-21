@@ -91,6 +91,13 @@ Every chart carries the footer "Synthetic data, DataDNA December 2026 challenge.
 - **Method tab.** Month-end headcount by month and site type (the brief's first check; the last month must equal the headcount KPI), then "How the numbers are measured" and "What the data cannot show", both read from `analysis/findings.md` by `06_dashboard_data.py`, so the report and the dashboard cannot disagree. The method notes gained Periods, The reset in people, First-year resignations by source and Recruitment.
 - Tests check that the rota and pay statements moved most and career least, the correlation, that the headcount by site type adds up to the KPI, and the Method tab.
 
+### 2026-12-21: performance of leavers and involuntary turnover
+
+- `07_performance.py` measures voluntary turnover by the leaver's latest `performance_rating` and involuntary turnover by site type, reason and period. Among rated colleagues turnover only runs from 17.1% (Outstanding) to 21.5% (Developing); "Not Yet Rated" (58.7%) is the first year. In stores, Strong and Outstanding turnover fell from 24.2% to 15.2% after the reset, about 112 → 71 such leavers a year, and they are not a larger share of leavers than of headcount.
+- Involuntary turnover (385 leavers) stayed flat in stores (5.8% → 5.3%), so resignations were not replaced by dismissals; counting every leaver, stores fell 15.1 points more than the comparison sites (15.9 for voluntary only). Failed probation is 2.5% of hires. The script asserts the involuntary change stays under 2 points, so a regenerated dataset that broke this reading would fail.
+- Findings: two headline rows, a sentence in finding 1, and a "Who leaves: performance and dismissals" section, including a note that 29 of 111 capability dismissals were of colleagues last rated Strong or Outstanding.
+- Dashboard: two cards on Losing people (turnover by rating before and after; voluntary against involuntary before and after), numbers read from the data and checked in `facts.test.ts`. Gallery image retaken (1600×1643).
+
 ## Done when
 
 - `analysis/findings.md` answers the six analysis areas, with method notes and caveats.

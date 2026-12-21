@@ -88,4 +88,19 @@ export interface DashboardData {
     quartiles_women_pct: Record<string, number>;
     gap_with_equal_grade_mix_pct: number;
   };
+  performance: {
+    vol_by_rating: { rating: string; leavers: number; turnover_pct: number }[];
+    vol_by_rating_period: { group: string; rating: string; pre: number; post: number }[];
+    regretted: { group: string; period: string; top_leavers_per_year: number; top_share_of_rated_leavers_pct: number; top_share_of_rated_headcount_pct: number; top_turnover_pct: number; other_rated_turnover_pct: number }[];
+    involuntary: {
+      leavers: number;
+      voluntary_leavers: number;
+      by_site_type: { site_type: string; leavers: number; turnover_pct: number }[];
+      by_period: { group: string; kind: string; pre: number; post: number }[];
+      all_leaver_did_pp: number;
+      reasons: { reason: string; leavers: number; stores: number; pre: number; post: number }[];
+      reasons_by_rating: ({ reason: string } & Record<string, number | string>)[];
+      failed_probation: { hires: number; failed: number; pct: number; by_source: { source: string; hires: number; failed: number; pct: number }[] };
+    };
+  };
 }
