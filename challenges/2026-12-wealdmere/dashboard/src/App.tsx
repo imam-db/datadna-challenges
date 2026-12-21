@@ -1,0 +1,75 @@
+import { useEffect, useState } from 'react';
+import type { DashboardData } from './lib/types';
+import { AbsenceTab, LosingTab, PayTab, RecruitmentTab, ResetTab, SummaryTab } from './tabs/Tabs';
+
+export const TABS = [
+  { id: 'summary', label: 'Summary', blurb: 'What the People Director needs to know, and what the 2027 plan should do first.' },
+  { id: 'reset', label: 'The reset', blurb: 'Did the April 2025 Store Rota and Pay Reset work? Stores against the sites that did not take part.' },
+  { id: 'losing', label: 'Losing people', blurb: 'When colleagues resign, which channels they came through, and their age.' },
+  { id: 'recruitment', label: 'Recruitment', blurb: 'How long posts take to fill, and which channels candidates say yes to.' },
+  { id: 'absence', label: 'Absence', blurb: 'Where and when sickness absence is highest.' },
+  { id: 'pay', label: 'Pay gap', blurb: 'Is the gender pay gap unequal pay, or who works where?' },
+] as const;
+export type TabId = (typeof TABS)[number]['id'];
+
+const GITHUB = 'https://github.com/imam-db/datadna-challenges/tree/main/challenges/2026-12-wealdmere';
+
+function tabFromHash(): TabId {
+  const h = window.location.hash.replace('#', '');
+  return (TABS.find((t) => t.id === h)?.id ?? 'summary') as TabId;
+}
+
+export function App({ data }: { data: DashboardData }) {
+  const [tab, setTab] = useState<TabId>(tabFromHash);
+  useEffect(() => {
+    const on = () => setTab(tabFromHash());
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  const current = TABS.find((t) => t.id === tab)!;
+  const body = {
+    summary: <SummaryTab data={data} />,
+    reset: <ResetTab data={data} />,
+    losing: <LosingTab data={data} />,
+    recruitment: <RecruitmentTab data={data} />,
+    absence: <AbsenceTab data={data} />,
+    pay: <PayTab data={data} />,
+  }[tab];
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-line">
+        <div className="mx-auto flex max-w-[1560px] flex-wrap items-end justify-between gap-4 px-6 pb-0 pt-5">
+          <div className="pb-3">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-accent">DataDNA · December 2026</p>
+            <h1 className="font-heading text-3xl leading-tight text-body">Wealdmere Group people review</h1>
+            <p className="text-xs text-muted">{data.meta.period} · 64 sites · monthly headcount snapshots</p>
+            <p className="mt-1 flex gap-4 text-xs text-muted">
+              <a className="hover:text-accent" href="../">← Gallery entry</a>
+              <a className="hover:text-accent" href={`${GITHUB}/analysis/findings.md`}>Findings</a>
+              <a className="hover:text-accent" href={GITHUB}>Source</a>
+            </p>
+          </div>
+          <nav aria-label="Dashboard tabs" role="tablist" className="flex flex-wrap gap-1">
+            {TABS.map((t) => (
+              <a
+                key={t.id} id={`tabbtn-${t.id}`} role="tab" href={`#${t.id}`} aria-selected={t.id === tab} aria-controls={`tab-${t.id}`}
+                className={`border-b-2 px-3 pb-3 pt-1 text-sm ${t.id === tab ? 'border-accent text-accent' : 'border-transparent text-muted hover:text-body'}`}
+              >
+                {t.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </header>
+      <main id={`tab-${tab}`} role="tabpanel" aria-labelledby={`tabbtn-${tab}`} className="mx-auto max-w-[1560px] px-6 pb-6 pt-5">
+        <div className="mb-4">
+          <h2 className="font-heading text-2xl leading-tight text-body">{current.label}</h2>
+          <p className="mt-1 max-w-4xl text-sm text-muted">{current.blurb}</p>
+        </div>
+        {body}
+        <footer className="mt-6 border-t border-line pt-3 font-mono text-[11px] text-muted">{data.meta.footer}</footer>
+      </main>
+    </div>
+  );
+}

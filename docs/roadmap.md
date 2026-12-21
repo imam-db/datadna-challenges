@@ -3,7 +3,7 @@
 | Item | Status | Notes |
 | --- | --- | --- |
 | Repo, gallery and entry pages, content rules and CI | Done (2026-12-19) | [Spec](specs/gallery.md) |
-| First entries: December 2026 (Wealdmere Group), May 2026 (music streaming) | Started | May 2026 done (2026-12-19): practice entry with its React dashboard (ADR 0003), live at `/2026-05-music-streaming/dashboard/` (ADR 0004). December: not submitted (work started after the 15 Dec deadline), so `practice`; analysis done (2026-12-21), dashboard and gallery entry next ([spec](specs/2026-12-wealdmere.md)) |
+| First entries: December 2026 (Wealdmere Group), May 2026 (music streaming) | Started | May 2026 done (2026-12-19): practice entry with its React dashboard (ADR 0003), live at `/2026-05-music-streaming/dashboard/` (ADR 0004). December done (2026-12-21): not submitted (work started after the 15 Dec deadline), so `practice`; findings, dashboard live at `/2026-12-wealdmere/dashboard/` ([spec](specs/2026-12-wealdmere.md)) |
 | May 2026 upgrade lever rebuilt | Done (2026-12-20) | [Spec](specs/2026-05-upgrade-lever.md); light Free listeners at the heavy monthly rate: about 42 more paying users after a year, $526 |
 | May 2026 Free listeners who upgrade | Done (2026-12-20) | [Spec](specs/2026-05-free-upgrades.md); recent listening, not listening style or user traits; upgrade lever rebuilt the same day |
 | May 2026 cancellation cost | Done (2026-12-20) | [Spec](specs/2026-05-cancellation-cost.md); 50 of 63 paid cancellations in 2024 came back; $12.91 of MRR a month lasting; retention lever about $39, not $180 |

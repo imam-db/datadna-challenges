@@ -1,0 +1,92 @@
+import raw from '../generated/data.json';
+import type { DashboardData } from './types';
+import * as v from './views';
+
+const data = raw as unknown as DashboardData;
+
+describe('published data', () => {
+  it('holds no colleague, requisition or response identifiers (ADR 0004)', () => {
+    const text = JSON.stringify(data);
+    for (const key of ['employee_id', 'requisition_id', 'response_id', 'snapshot_id', 'absence_id', 'manager_employee_id', 'hired_employee_id']) {
+      expect(text).not.toContain(`"${key}"`);
+    }
+  });
+
+  it('shows no survey result from fewer than 10 responses', () => {
+    expect(data.reset.store_enps_vs_turnover.every((x) => x.responses >= 10)).toBe(true);
+    expect(data.reset.enps_by_group.every((x) => x.responses >= 10)).toBe(true);
+  });
+
+  it('carries the synthetic data footer and three to five findings', () => {
+    expect(data.meta.footer).toBe('Synthetic data, DataDNA December 2026 challenge.');
+    expect(data.findings.length).toBeGreaterThanOrEqual(3);
+    expect(data.findings.length).toBeLessThanOrEqual(5);
+  });
+
+  it('agrees with itself: the KPI change equals the stores and comparison sites changes', () => {
+    const k = data.kpis;
+    expect(k.store_pre_pct).toBe(data.reset.by_group.Stores['Pre-Reset']);
+    const did = k.store_post_pct - k.store_pre_pct - (k.comparison_post_pct - k.comparison_pre_pct);
+    expect(Math.abs(did - k.did_pp)).toBeLessThan(0.15);
+    expect(data.turnover.tenure_at_exit.reduce((s, x) => s + x.leavers, 0)).toBe(data.turnover.voluntary_leavers);
+  });
+});
+
+describe('views', () => {
+  const all: [string, (d: DashboardData) => v.View][] = [
+    ['turnoverTrend', v.turnoverTrend], ['resetBySiteType', v.resetBySiteType], ['storeChanges', v.storeChanges],
+    ['storeReasons', v.storeReasons], ['enpsByWave', v.enpsByWave], ['enpsScatter', v.enpsScatter],
+    ['tenureAtExit', v.tenureAtExit], ['firstYearBySource', v.firstYearBySource], ['byAgeBand', v.byAgeBand],
+    ['timeToFill', v.timeToFill], ['offerAcceptance', v.offerAcceptance], ['absenceBySiteShift', v.absenceBySiteShift],
+    ['absenceByQuarter', v.absenceByQuarter], ['absenceReasons', v.absenceReasons], ['gapByGrade', v.gapByGrade],
+    ['womenByGrade', v.womenByGrade], ['womenBySite', v.womenBySite],
+  ];
+
+  it.each(all)('%s gives a table whose rows match its columns', (_, fn) => {
+    const { table } = fn(data);
+    expect(table.rows.length).toBeGreaterThan(0);
+    for (const row of table.rows) expect(row).toHaveLength(table.columns.length);
+  });
+
+  it('turnover trend has one value per month and group, null for the first two months of the rolling rate', () => {
+    const { table } = v.turnoverTrend(data);
+    expect(table.rows).toHaveLength(33);
+    expect(table.rows[0].slice(1)).toEqual([null, null, null]);
+    expect(table.rows[2].every((c) => c !== null)).toBe(true);
+  });
+
+  it('reset by site type: stores fell from 41.8% to 24.4%', () => {
+    const store = v.resetBySiteType(data).table.rows.find((r) => r[0] === 'Store')!;
+    expect(store).toEqual(['Store', 41.8, 24.4, -17.4]);
+  });
+
+  it('store changes: all 60 stores, the table sorted from the largest fall', () => {
+    const rows = v.storeChanges(data).table.rows;
+    expect(rows).toHaveLength(60);
+    const changes = rows.map((r) => r[5] as number);
+    expect([...changes].sort((a, b) => a - b)).toEqual(changes);
+  });
+
+  it('first-year resignations: referrals lowest, job boards highest', () => {
+    const rows = v.firstYearBySource(data).table.rows;
+    expect(rows[0][0]).toBe('Employee Referral');
+    expect(rows[rows.length - 1][0]).toBe('Job Board');
+  });
+
+  it('offer acceptance leaves internal moves out of the chart but keeps them in the table', () => {
+    const view = v.offerAcceptance(data);
+    const labels = (view.option as { xAxis: { data: string[] } }).xAxis.data;
+    expect(labels).not.toContain('Internal');
+    expect(view.table.rows.map((r) => r[0])).toContain('Internal');
+  });
+
+  it('pay gap by grade leaves out the grade with one colleague', () => {
+    const labels = (v.gapByGrade(data).option as { xAxis: { data: string[] } }).xAxis.data;
+    expect(labels).not.toContain('G8');
+  });
+
+  it('formats points with a real minus sign', () => {
+    expect(v.pp(-15.9)).toBe('−15.9 pts');
+    expect(v.pp(2)).toBe('+2.0 pts');
+  });
+});

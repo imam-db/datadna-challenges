@@ -7,6 +7,27 @@ import type { Entry } from '../types';
 // - no dataset files in this repo (ADR 0002)
 export const entries: Entry[] = [
   {
+    id: '2026-12-wealdmere',
+    program: 'datadna',
+    month: '2026-12',
+    company: 'Wealdmere Group',
+    topic: 'People analytics',
+    question: 'Did the store rota and pay reset work, where is the company losing people, and what should the 2027 people plan prioritise?',
+    finding: 'Store voluntary turnover fell from 41.8% to 24.4% after the reset, 15.9 points more than at the sites that did not take part.',
+    tools: ['Python', 'pandas', 'React', 'ECharts'],
+    kind: 'practice',
+    image: {
+      src: '/entries/2026-12-wealdmere.webp',
+      alt: 'Summary of a people analytics dashboard for Wealdmere Group on synthetic data: month-end headcount 2,801, store voluntary turnover down from 41.8% to 24.4% after the April 2025 reset, 15.9 points more than at the comparison sites, 52.4% of resignations in the first year, 2.71% absence, a 6.3% median gender pay gap, a turnover line for stores against the other sites, and the top findings and 2027 priorities.',
+      width: 1600,
+      height: 1470,
+    },
+    links: {
+      challenge: 'https://datadna.onyxdata.co.uk/challenges/december-2026-datadna-wealdmere-group-people-analytics-challenge/',
+      dashboard: '/2026-12-wealdmere/dashboard/',
+    },
+  },
+  {
     id: '2026-05-music-streaming',
     program: 'datadna',
     month: '2026-05',

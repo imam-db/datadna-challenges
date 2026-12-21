@@ -1,6 +1,6 @@
 # Spec: December 2026, Wealdmere Group people analytics
 
-- Status: Approved (2026-12-21)
+- Status: Implemented (2026-12-21)
 - Challenge: [December 2026 DataDNA – Wealdmere Group People Analytics Challenge](https://datadna.onyxdata.co.uk/challenges/december-2026-datadna-wealdmere-group-people-analytics-challenge/)
 - Entry kind: `practice`. The deadline (15 December 2026) passed before the work started; nothing was submitted.
 
@@ -39,7 +39,7 @@ Every figure is reported for the whole company and, where the brief asks, store 
 
 | Script | Writes |
 | --- | --- |
-| `00_load.py` | Shared loader (`load()`): typed tables, the leaving-row flag, period labels |
+| `common.py` | Shared loader (`load()`): typed tables, the leaving-row flag, period labels; `turnover()` |
 | `01_reset.py` | `reset.json`: turnover by site type and period, monthly turnover series for stores and non-stores (rolling 3 months), per-store pre/post change, leaver reasons pre/post for stores, eNPS by wave and group, store eNPS against six-month turnover |
 | `02_turnover.py` | `turnover.json`: tenure at exit for voluntary leavers, first-year resignation by source, voluntary turnover by age band and by site type |
 | `03_recruitment.py` | `recruitment.json`: median time to fill by job family, offer acceptance and funnel by source |

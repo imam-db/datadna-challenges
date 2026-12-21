@@ -14,7 +14,7 @@ A folder may hold its own project (for example `dashboard/` with its own `packag
 
 | Folder | Status |
 | --- | --- |
-| [`2026-12-wealdmere`](2026-12-wealdmere/BRIEF.md) | Practice (not submitted). Analysis done; dashboard and gallery entry in progress |
+| [`2026-12-wealdmere`](2026-12-wealdmere/BRIEF.md) | Practice (not submitted). Analysis and dashboard done; in the gallery |
 | [`2026-05-music-streaming`](2026-05-music-streaming/BRIEF.md) | Practice (not submitted). Analysis and dashboard done; in the gallery |
 
 The gallery itself reads only `src/data/entries.ts` and images in `public/entries/`.

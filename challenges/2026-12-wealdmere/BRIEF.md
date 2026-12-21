@@ -16,9 +16,11 @@ The dataset is a people model: five dimensions (date, location, grade, job, empl
 | --- | --- |
 | `analysis/findings.md` | The findings report: headline numbers, top findings, recommendations, method notes and what the data cannot show |
 | `analysis/scripts/` | Python (pandas): `common.py` (loading, leaving rows, turnover), then `01_reset.py` to `05_pay.py`, one per analysis area |
-| `dashboard/` | The interactive dashboard (see [the spec](../../docs/specs/2026-12-wealdmere.md)) |
+| `analysis/scripts/06_dashboard_data.py` | Collects the outputs and the findings' lists into `analysis/outputs/dashboard.json` |
+| `dashboard/` | Six-tab dashboard (summary, the reset, losing people, recruitment, absence, pay gap). Vite + React + TypeScript + Tailwind 4 + ECharts ([spec](../../docs/specs/2026-12-wealdmere.md)) |
 
 ## Reproduce
 
 1. Download the dataset ZIP from the challenge page and unzip it into `data/` in this folder, so the CSVs are in `data/data/` (ignored by git, ADR 0002).
 2. From this folder, run each script in `analysis/scripts/` in order. They write `analysis/outputs/` (also ignored by git) and print the numbers in the findings.
+3. Dashboard: `cd dashboard && npm install`, then `npm run dev` (it runs `npm run data` first, which copies `analysis/outputs/dashboard.json` to `src/generated/data.json`). That file is committed so the dashboard can be published: aggregates only ([ADR 0004](../../docs/adr/0004-published-dashboards-in-the-gallery.md)). `npm test` works without the dataset. Live at [datadna.vvizh.com/2026-12-wealdmere/dashboard/](https://datadna.vvizh.com/2026-12-wealdmere/dashboard/).

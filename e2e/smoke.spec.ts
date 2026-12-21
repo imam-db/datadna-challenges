@@ -55,6 +55,37 @@ for (const tab of TABS) {
   });
 }
 
+// December 2026 (Wealdmere Group): same checks for its six tabs.
+const DEC = '/2026-12-wealdmere/dashboard/';
+const DEC_TABS = ['summary', 'reset', 'losing', 'recruitment', 'absence', 'pay'];
+
+test('the gallery lists the December 2026 entry and links to its dashboard', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('/2026-12-wealdmere/');
+  await expect(page.getByRole('link', { name: /Open the dashboard/ })).toHaveAttribute('href', DEC);
+  expect(problems).toEqual([]);
+});
+
+for (const tab of DEC_TABS) {
+  test(`December dashboard tab ${tab}: every chart draws, no errors`, async ({ page }) => {
+    const problems = watch(page);
+    await page.goto(`${DEC}#${tab}`);
+    await expect(page.getByRole('tab', { selected: true })).toBeVisible();
+    expect(await chartsDrawn(page)).toBeGreaterThan(0);
+    await expect(page.getByText('Chart could not be drawn')).toHaveCount(0);
+    await expect(page.getByText('Synthetic data, DataDNA December 2026 challenge.')).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  test(`December dashboard tab ${tab}: no wider than a phone`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'phone width only');
+    await page.goto(`${DEC}#${tab}`);
+    await chartsDrawn(page);
+    const { width, inner } = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, inner: window.innerWidth }));
+    expect(width).toBeLessThanOrEqual(inner);
+  });
+}
+
 test('the data is its own file and the code stays under budget', async ({ page }) => {
   const scripts: { url: string; size: number }[] = [];
   let dataFile = '';

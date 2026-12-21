@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | December 2026 dashboard and entry | Wealdmere Group dashboard (six tabs) live at `/2026-12-wealdmere/dashboard/`; second gallery entry, practice, newest first | [Spec](docs/specs/2026-12-wealdmere.md) |
 | 2026-12-21 | December 2026 analysis | Wealdmere Group (practice): brief, five analysis scripts and the findings report; store voluntary turnover 41.8% → 24.4% after the reset, against 27.3% → 25.9% at the comparison sites | [Spec](docs/specs/2026-12-wealdmere.md) |
 | 2026-12-20 | May 2026 image | Gallery image retaken from the live Executive tab with today's findings and recommendations; now 1600×1190 | — |
 | 2026-12-20 | headline churn numbers | May 2026: "about half of a mature cohort cancels" becomes 5.2% of 2021 signups cancelling a paid plan for good; listening before a cancellation now uses paid cancellations: sessions 14% shorter, skips unchanged | [Spec](docs/specs/2026-05-cancellation-cost.md) |
@@ -33,6 +34,17 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-21: December 2026 dashboard and entry
+
+### Added
+- `challenges/2026-12-wealdmere/dashboard/`: Vite + React + TypeScript + Tailwind 4 + ECharts, like May (ADR 0003). Six tabs in the URL hash: Summary (six KPIs, store against comparison-site turnover with the rollout shaded, top findings and 2027 priorities), The reset (site types before and after, leaving reasons, every store's change, eNPS by wave, store eNPS against the next six months' turnover), Losing people, Recruitment, Absence and Pay gap. Every chart card has a note on its measure and cut and a Table switch; every page carries the synthetic data footer. 38 unit tests.
+- `analysis/scripts/06_dashboard_data.py` collects the outputs and the findings' top findings and recommendations into one file, with checks; `dashboard/scripts/build-data.mjs` copies it to `src/generated/data.json` (57 KB, committed, aggregates only, ADR 0004) and refuses any identifier key. Survey results under 10 responses are never included.
+- Gallery entry `2026-12-wealdmere` (practice) with the Summary tab as its image (`public/entries/2026-12-wealdmere.webp`, 1600×1470, 211 KB).
+- Smoke tests for the December dashboard: every tab draws its charts without errors and fits a phone width; the gallery entry links to it.
+
+### Changed
+- CI also runs the December dashboard's unit tests.
 
 ## 2026-12-21: December 2026 analysis
 
