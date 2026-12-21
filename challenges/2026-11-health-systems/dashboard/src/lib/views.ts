@@ -246,7 +246,7 @@ export function nordicRecovery(d: DashboardData): View {
       yAxis: { type: 'value', min: 0.5, axisLabel: { formatter: '{value}×' } },
       series: countries.map((c, i) => ({
         name: c, type: 'line', showSymbol: false, itemStyle: { color: PALETTE[i % PALETTE.length] }, data: quarters.map((q) => v(c, q)),
-        ...(i === 0 ? { markLine: { silent: true, symbol: 'none', lineStyle: { color: COLORS.muted, type: 'dashed' }, label: { formatter: '2019 level', color: COLORS.muted, fontSize: 10, position: 'insideEndTop' }, data: [{ yAxis: 1 }] } } : {}),
+        ...(i === 0 ? { markLine: { silent: true, symbol: 'none', lineStyle: { color: COLORS.muted, type: 'dashed' }, label: { formatter: '2019 level', color: COLORS.muted, fontSize: 10, position: 'insideStartTop' }, data: [{ yAxis: 1 }] } } : {}),
       })),
     },
     table: { columns: ['Quarter', ...countries.map((c) => `${c} ÷ 2019`)], rows: quarters.map((q) => [q, ...countries.map((c) => v(c, q))]) },
@@ -377,16 +377,20 @@ export function burnoutScatter(d: DashboardData): View {
   const years = [...new Set(w.points.map((p) => p.year))].sort();
   return {
     option: {
-      grid: { ...GRID, top: 64 }, legend: { top: 0, left: 0, type: 'scroll' },
+      // One colour: the point is the slope, not the year (spec 2026-12-direct-labels). The year is in the tooltip and the table.
+      grid: { ...GRID, top: 40, right: 72, bottom: 28 },
       tooltip: { trigger: 'item', formatter: (p: { data: [number, number, string] }) => `${p.data[2]}<br/>Burnout ${p.data[0].toFixed(1)}, vacancies ${p.data[1].toFixed(1)}%` },
       xAxis: { type: 'value', name: 'burnout index', nameLocation: 'middle', nameGap: 24, min: Math.floor(lo / 5) * 5, max: Math.ceil(hi / 5) * 5 },
       yAxis: pctAxis({ name: 'vacancy rate', min: 0 }),
       series: [
-        ...years.map((y, i) => ({
-          name: String(y), type: 'scatter', symbolSize: 4, itemStyle: { color: PALETTE[i % PALETTE.length], opacity: 0.55 },
-          data: w.points.filter((p) => p.year === y).map((p) => [p.burnout, p.vacancy, `${p.country} (${p.code}), ${p.year}`]),
-        })),
-        { name: 'Fitted line', type: 'line', showSymbol: false, silent: true, lineStyle: { color: COLORS.body, type: 'dashed', width: 2 }, itemStyle: { color: COLORS.body }, data: [[lo, line(lo)], [hi, line(hi)]] },
+        {
+          name: 'Region-years', type: 'scatter', symbolSize: 4, itemStyle: { color: COLORS.blue, opacity: 0.45 },
+          data: w.points.map((p) => [p.burnout, p.vacancy, `${p.country} (${p.code}), ${p.year}`]),
+        },
+        {
+          name: 'Fitted line', type: 'line', showSymbol: false, silent: true, lineStyle: { color: COLORS.body, type: 'dashed', width: 2 }, itemStyle: { color: COLORS.body }, data: [[lo, line(lo)], [hi, line(hi)]],
+          endLabel: { show: true, formatter: 'Fitted line', color: COLORS.body, fontSize: 11, distance: 6 },
+        },
       ],
     },
     table: {

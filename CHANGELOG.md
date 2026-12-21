@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | Direct labels and fewer colours | Line charts name their lines at the line ends instead of in a legend, with labels pulled apart where lines end close together; legend kept on phones and for bars. Burnout scatter in one colour; eNPS and absence lines in grey with highlights | [Spec](docs/specs/2026-12-direct-labels.md) |
 | 2026-12-21 | Headline titles, short May summary, readable small text | 78 chart titles now state the finding (e.g. "Referral hires resign in their first year at less than half the job-board rate"); May's Executive shows one line per top finding and recommendation; muted text #a3a3a3 (7.4:1), no faded or 10 px text | [Spec](docs/specs/2026-12-headlines-summary-contrast.md) |
 | 2026-12-21 | Sparklines, two panels, 95% intervals | KPI tiles show their trend as a sparkline; seven dual-axis charts became two stacked panels; the numbers behind recommendations carry 95% intervals (e.g. the December reset −15.9 points, 95% CI −21.2 to −10.7; November vacancies without the UK r = 0.16, −0.21 to 0.48) | [Spec](docs/specs/2026-12-sparklines-panels-intervals.md), [ADR 0009](docs/adr/0009-intervals-and-no-dual-axes.md) |
 | 2026-12-21 | Dashboard UX: KPI colour, phone tabs, short summaries | KPI tiles neutral unless judged (ADR 0008); on phones the tab bar is one sticky row; December and November summaries show one line per finding and recommendation | [Spec](docs/specs/2026-12-dashboard-ux.md), [ADR 0008](docs/adr/0008-kpi-colour-means-a-judgement.md) |
@@ -46,6 +47,18 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-21: direct labels and fewer colours
+
+### Added
+- [Spec](docs/specs/2026-12-direct-labels.md).
+- `src/lib/labels.ts` in each dashboard (identical copies): a chart whose legend names only lines gets end labels in the line colours and no legend, when it is 420 px or wider and the names take under 30% of the width. Labels of lines that end close together are nudged at least 13 px apart. Applied in `EChart.tsx`, so options and tables are unchanged.
+- Tests for the helper in each dashboard (314 May, 88 November, 72 December).
+
+### Changed
+- November: burnout against vacancy is one colour with a labelled fitted line (was seven year colours); the "2019 level" label on the Nordic chart moves to the left end, clear of the line labels; the scatter's x-axis name has room.
+- December: eNPS by wave shows Store and the contact centre in colour and the other groups in grey; absence by quarter shows earlier years in grey and the latest in the accent colour.
+- Gallery images for November and December retaken (same sizes).
 
 ## 2026-12-21: headline titles, short May summary, readable small text
 

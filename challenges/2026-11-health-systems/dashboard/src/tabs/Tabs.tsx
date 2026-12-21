@@ -252,7 +252,7 @@ export function WorkforceTab({ data }: { data: DashboardData }) {
         <ChartCard
           title="More burnout goes with more vacancies"
           why={`Higher burnout goes with more vacancies (r = ${w.corr.pooled.toFixed(2)}, r² ${w.corr.r_squared.toFixed(2)}): about ${w.corr.vacancy_per_burnout_point.toFixed(2)} vacancy points for each burnout point.`}
-          how="Each dot is one region in one survey year, coloured by year. Dashed: least-squares line. A correlation, not a cause."
+          how="Each dot is one region in one survey year. Dashed: least-squares line. A correlation, not a cause."
           view={v.burnoutScatter(data)} height={320}
         />
         <ChartCard

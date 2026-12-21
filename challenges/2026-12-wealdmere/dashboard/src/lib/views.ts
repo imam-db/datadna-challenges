@@ -15,6 +15,8 @@ export interface View {
   table: Table;
 }
 
+/** Grey for the lines a title does not talk about: 5:1 on the card, so their labels stay readable. */
+const OTHER = '#7c8794';
 const GRID = { left: 8, right: 36, top: 36, bottom: 8, containLabel: true };
 export const pct = (v: number | null | undefined, digits = 1) => (v === null || v === undefined ? '–' : `${v.toFixed(digits)}%`);
 export const pp = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)} pts`;
@@ -139,12 +141,11 @@ export function enpsByWave(d: DashboardData): View {
       tooltip: { trigger: 'axis', valueFormatter: (x: unknown) => Number(x).toFixed(1) },
       xAxis: { type: 'category', data: WAVES },
       yAxis: { type: 'value' },
-      series: groups.map((g) => ({
-        name: g, type: 'line', symbolSize: 7,
-        lineStyle: { width: g === 'Store' ? 3 : 1.5 },
-        ...(g === 'Store' ? { itemStyle: { color: COLORS.accent } } : {}),
-        data: WAVES.map((w) => v(g, w)),
-      })),
+      // Colour for the two groups the title names; the rest in grey (spec 2026-12-direct-labels).
+      series: groups.map((g) => {
+        const color = g === 'Store' ? COLORS.accent : g === 'Contact Centre' ? COLORS.bad : OTHER;
+        return { name: g, type: 'line', symbolSize: 7, lineStyle: { width: g === 'Store' ? 3 : 1.5, color }, itemStyle: { color }, data: WAVES.map((w) => v(g, w)) };
+      }),
     },
     table: {
       columns: ['Group', ...WAVES, 'Responses (latest wave)'],
@@ -283,14 +284,15 @@ export function absenceByQuarter(d: DashboardData): View {
   const years = [...new Set(d.absence.by_year_quarter.map((x) => x.year))].sort();
   const qs = [1, 2, 3, 4];
   const v = (y: number, q: number) => d.absence.by_year_quarter.find((x) => x.year === y && x.quarter === q)?.rate_pct ?? null;
-  const colors = [COLORS.slate, COLORS.blue, COLORS.accent];
+  // Earlier years in greys, the latest in the accent colour (spec 2026-12-direct-labels).
+  const colors = years.map((_, i) => (i === years.length - 1 ? COLORS.accent : i === years.length - 2 ? COLORS.slate : OTHER));
   return {
     option: {
       grid: GRID, legend: { top: 0, left: 0 },
       tooltip: { trigger: 'axis', valueFormatter: (x: unknown) => (typeof x === 'number' ? `${x.toFixed(2)}%` : '–') },
       xAxis: { type: 'category', data: qs.map((q) => `Q${q}`) },
       yAxis: { ...pctAxis, min: 0 },
-      series: years.map((y, i) => ({ name: String(y), type: 'line', symbolSize: 7, itemStyle: { color: colors[i % colors.length] }, lineStyle: { color: colors[i % colors.length] }, data: qs.map((q) => v(y, q)) })),
+      series: years.map((y, i) => ({ name: String(y), type: 'line', symbolSize: 7, itemStyle: { color: colors[i] }, lineStyle: { color: colors[i] }, data: qs.map((q) => v(y, q)) })),
     },
     table: {
       columns: ['Quarter', ...years.map(String), 'All years'],

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { echarts, type EChartsCoreOption } from '../charts/echarts';
+import { directLabels } from '../lib/labels';
 
 export interface ChartClick {
   name: string;
@@ -25,7 +26,11 @@ export function EChart({ option, height = 260, onClick, label }: Props) {
   const chart = useRef<ReturnType<typeof echarts.init> | null>(null);
   const clickRef = useRef(onClick);
   const [failed, setFailed] = useState<string | null>(null);
+  const [width, setWidth] = useState(0);
   clickRef.current = onClick;
+  // Line charts name their lines at the line ends instead of in a legend, where there is room (lib/labels.ts).
+  const step = Math.round(width / 40) * 40;
+  const shown = useMemo(() => directLabels(option, step, height), [option, step, height]);
 
   useEffect(() => {
     const node = el.current;
@@ -33,10 +38,14 @@ export function EChart({ option, height = 260, onClick, label }: Props) {
     try {
       const instance = echarts.init(node, 'vvizh', { renderer: 'svg' });
       chart.current = instance;
+      setWidth(node.clientWidth);
       instance.on('click', (p: unknown) => clickRef.current?.(p as ChartClick));
       let observer: ResizeObserver | undefined;
       if (typeof ResizeObserver !== 'undefined') {
-        observer = new ResizeObserver(() => instance.resize());
+        observer = new ResizeObserver(() => {
+          instance.resize();
+          setWidth(node.clientWidth);
+        });
         observer.observe(node);
       }
       return () => {
@@ -53,12 +62,12 @@ export function EChart({ option, height = 260, onClick, label }: Props) {
   useEffect(() => {
     if (!chart.current) return;
     try {
-      chart.current.setOption(option, { notMerge: true });
+      chart.current.setOption(shown, { notMerge: true });
     } catch (err) {
       console.error('Chart render failed', err);
       setFailed(err instanceof Error ? err.message : 'render failed');
     }
-  }, [option]);
+  }, [shown]);
 
   if (failed) {
     return (
