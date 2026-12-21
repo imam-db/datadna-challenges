@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | Headline titles, short May summary, readable small text | 78 chart titles now state the finding (e.g. "Referral hires resign in their first year at less than half the job-board rate"); May's Executive shows one line per top finding and recommendation; muted text #a3a3a3 (7.4:1), no faded or 10 px text | [Spec](docs/specs/2026-12-headlines-summary-contrast.md) |
 | 2026-12-21 | Sparklines, two panels, 95% intervals | KPI tiles show their trend as a sparkline; seven dual-axis charts became two stacked panels; the numbers behind recommendations carry 95% intervals (e.g. the December reset −15.9 points, 95% CI −21.2 to −10.7; November vacancies without the UK r = 0.16, −0.21 to 0.48) | [Spec](docs/specs/2026-12-sparklines-panels-intervals.md), [ADR 0009](docs/adr/0009-intervals-and-no-dual-axes.md) |
 | 2026-12-21 | Dashboard UX: KPI colour, phone tabs, short summaries | KPI tiles neutral unless judged (ADR 0008); on phones the tab bar is one sticky row; December and November summaries show one line per finding and recommendation | [Spec](docs/specs/2026-12-dashboard-ux.md), [ADR 0008](docs/adr/0008-kpi-colour-means-a-judgement.md) |
 | 2026-12-21 | Smoke tests: wait for dashboard data | Dashboard smoke tests wait up to 30 s for "Loading data…" to go before checking; live runs get 60 s a test. Fixes May phone tests failing now and then against the live site | [ADR 0007](docs/adr/0007-smoke-tests-with-playwright.md) |
@@ -45,6 +46,20 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-21: headline titles, short May summary, readable small text
+
+### Added
+- [Spec](docs/specs/2026-12-headlines-summary-contrast.md).
+- May `findings.md`: "In short" and "Recommendations in short"; the parser publishes `short_findings` and `short_recommendations`.
+- Tests: the May short lines (one per top item, under 260 characters) and the fold; in each dashboard, no text under 11 px and no faded muted text (308 May, 82 November, 66 December).
+
+### Changed
+- Chart titles state the finding: 33 in November (five on the Countries tab, following the chosen country), 23 in December, 22 in May. November and December titles read their numbers from the data; May's follow the whole dataset, without numbers, because its charts follow the filters. Charts with no single point (pickers, heatmaps, cohort grid, scorecard, levers) keep descriptive titles.
+- May Executive: "In short" and "Recommendations in short" panels; the full top three fold under "Findings and recommendations in full".
+- Muted text colour `#8a8a8a` → `#a3a3a3` in the three dashboards, their chart themes and the gallery; `text-muted/70` and `/80` removed; `text-[10px]` → `text-[11px]`.
+- Smoke test for the chart-to-table switch follows the new May MRR title.
+- Gallery images retaken: May 1600×1170, December 1600×1360, November 1600×1353; May alt text.
 
 ## 2026-12-21: KPI sparklines, two panels, 95% intervals
 

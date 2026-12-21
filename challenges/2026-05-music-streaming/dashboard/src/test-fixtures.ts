@@ -42,6 +42,8 @@ export const FIXTURE: DashboardData = {
     sections: { executive: { title: 'Executive Summary', headline: 'Executive Summary', summary: 'Half the platform is bots.' } },
     top_3_findings: [{ raw: '**Finding one.** Details one.', title: 'Finding one.', body: 'Details one.' }],
     top_3_recommendations: [{ raw: '**Do one thing.** Because.', title: 'Do one thing.', body: 'Because.' }],
+    short_findings: [{ raw: '**Finding one.** Short.', title: 'Finding one.', body: 'Short.' }],
+    short_recommendations: [{ raw: '**Do one thing.** Short.', title: 'Do one thing.', body: 'Short.' }],
     headline_table: [],
   },
 };

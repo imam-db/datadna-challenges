@@ -16,6 +16,7 @@
 | [`specs/2026-05-early-listeners.md`](specs/2026-05-early-listeners.md) | May 2026: heavy early listeners have more churn events but keep paying; the Segments card that shows it |
 | [`specs/2026-05-december-upgrades.md`](specs/2026-05-december-upgrades.md) | May 2026: the December upgrade peaks, a last-day reconciliation batch, and the card that shows it |
 | [`specs/2026-05-loading-and-smoke-tests.md`](specs/2026-05-loading-and-smoke-tests.md) | May 2026 dashboard: data as its own file, and Playwright smoke tests of the built site |
+| [`specs/2026-12-headlines-summary-contrast.md`](specs/2026-12-headlines-summary-contrast.md) | All three dashboards: chart titles that state the finding, a short May summary, small text at 7.4:1 contrast and 11 px or more |
 | [`specs/2026-12-sparklines-panels-intervals.md`](specs/2026-12-sparklines-panels-intervals.md) | All three dashboards: KPI sparklines, two panels instead of two value axes, 95% intervals behind the recommendations |
 | [`specs/2026-12-dashboard-ux.md`](specs/2026-12-dashboard-ux.md) | All three dashboards: KPI colour as a judgement, a sticky one-row tab bar on phones, short summaries |
 | [`specs/2026-05-chart-tables.md`](specs/2026-05-chart-tables.md) | May 2026 dashboard: a "Table" switch on every chart, for screen readers and copying numbers |

@@ -91,16 +91,27 @@ describe('Executive tab', () => {
 
   it('shows findings and recommendations text from the narratives', () => {
     render(<App data={FIXTURE} />);
-    expect(screen.getByText('Finding one.')).toBeInTheDocument();
-    expect(screen.getByText('Do one thing.')).toBeInTheDocument();
+    // The short line, and the full text in the fold.
+    expect(screen.getAllByText('Finding one.')).toHaveLength(2);
+    expect(screen.getAllByText('Do one thing.')).toHaveLength(2);
     expect(screen.getByText('Half the platform is bots.')).toBeInTheDocument();
+    expect(screen.getByText('In short')).toBeInTheDocument();
+    expect(screen.getByText('Findings and recommendations in full')).toBeInTheDocument();
+  });
+
+  it('the published short lines are one per top item and short', async () => {
+    const { default: data } = await import('./generated/data.json');
+    const n = (data as unknown as { _narratives: { short_findings: { raw: string }[]; short_recommendations: { raw: string }[]; top_3_findings: unknown[]; top_3_recommendations: unknown[] } })._narratives;
+    expect(n.short_findings).toHaveLength(n.top_3_findings.length);
+    expect(n.short_recommendations).toHaveLength(n.top_3_recommendations.length);
+    for (const x of [...n.short_findings, ...n.short_recommendations]) expect(x.raw.length).toBeLessThan(260);
   });
 
   it('shows "Data not available" for the MRR chart when its dataset is missing', () => {
     const { mrr_decomposition: _omit, ...rest } = FIXTURE;
     void _omit;
     render(<App data={rest} />);
-    const card = screen.getByRole('region', { name: 'Monthly recurring revenue' });
+    const card = screen.getByRole('region', { name: "MRR rose every month for four years" });
     expect(within(card).getByText('Data not available')).toBeInTheDocument();
   });
 });
@@ -219,7 +230,7 @@ describe('global filters', () => {
     render(<App data={FIXTURE} />);
     await userEvent.click(screen.getByRole('button', { name: /Country/ }));
     await userEvent.click(screen.getByRole('checkbox', { name: 'France' }));
-    const card = screen.getByRole('region', { name: 'Monthly recurring revenue' });
+    const card = screen.getByRole('region', { name: "MRR rose every month for four years" });
     expect(within(card).getByText(/Not filtered by country/)).toBeInTheDocument();
   });
 
@@ -228,7 +239,7 @@ describe('global filters', () => {
     render(<App data={FIXTURE} />);
     await userEvent.click(screen.getByRole('button', { name: /Country/ }));
     await userEvent.click(screen.getByRole('checkbox', { name: 'France' }));
-    const table = screen.getByRole('region', { name: 'Engagement by tier' });
+    const table = screen.getByRole('region', { name: "Paid listeners use the service twice as much and skip half as often" });
     expect(within(table).getByText(/Not filtered by country/)).toBeInTheDocument();
     window.location.hash = '';
   });
@@ -290,7 +301,7 @@ describe('royalty leakage card', () => {
       non_fraud: { headline_numbers: { ...FIXTURE.headline_numbers!, total_sessions: 300 }, track_performance: [{ track_id: 1, plays: 10 }] },
     };
     render(<App data={data} />);
-    const card = screen.getByRole('region', { name: 'Royalty leakage on the top tracks' });
+    const card = screen.getByRole('region', { name: "The biggest hits are played almost only by flagged accounts" });
     expect(within(card).queryByText('Data not available')).not.toBeInTheDocument();
     expect(card).toHaveTextContent('90.0% of the plays of the top 20 tracks, against 70.0% of all plays');
   });
@@ -303,7 +314,7 @@ describe('royalty leakage card', () => {
       non_fraud: { headline_numbers: FIXTURE.headline_numbers!, artist_performance: [{ artist_id: 1, total_revenue: 4 }] },
     };
     render(<App data={data} />);
-    const card = screen.getByRole('region', { name: 'Royalty leakage by artist' });
+    const card = screen.getByRole('region', { name: "Flagged accounts bring most of the top artists' revenue" });
     expect(card).toHaveTextContent('60.0% of the revenue of the 20 highest-earning artists');
     expect(card).toHaveTextContent('1 of 1 artists get more than half');
   });
@@ -311,7 +322,7 @@ describe('royalty leakage card', () => {
   it('says data is not available without the non-fraud set', () => {
     window.history.replaceState(null, '', '/#fraud');
     render(<App data={FIXTURE} />);
-    const card = screen.getByRole('region', { name: 'Royalty leakage on the top tracks' });
+    const card = screen.getByRole('region', { name: "The biggest hits are played almost only by flagged accounts" });
     expect(within(card).getByText('Data not available')).toBeInTheDocument();
   });
 });
@@ -356,19 +367,19 @@ describe('charts as tables', () => {
   it('switches a chart to a table with a caption and back', async () => {
     window.history.replaceState(null, '', '/#executive');
     render(<App data={await real()} />);
-    const card = screen.getByRole('region', { name: 'Monthly recurring revenue' });
-    fireEvent.click(within(card).getByRole('button', { name: 'Show Monthly recurring revenue as a table' }));
-    const table = within(card).getByRole('table', { name: 'Monthly recurring revenue' });
+    const card = screen.getByRole('region', { name: "MRR rose every month for four years" });
+    fireEvent.click(within(card).getByRole('button', { name: "Show MRR rose every month for four years as a table" }));
+    const table = within(card).getByRole('table', { name: "MRR rose every month for four years" });
     expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Month', 'MRR']);
     expect(within(table).getAllByRole('row')).toHaveLength(49);
-    fireEvent.click(within(card).getByRole('button', { name: 'Show Monthly recurring revenue as a chart', pressed: true }));
+    fireEvent.click(within(card).getByRole('button', { name: "Show MRR rose every month for four years as a chart", pressed: true }));
     expect(within(card).queryByRole('table')).not.toBeInTheDocument();
   });
 
   it('follows the filters', async () => {
     window.history.replaceState(null, '', '/?country=FR#executive');
     render(<App data={await real()} />);
-    const card = screen.getByRole('region', { name: 'Monthly recurring revenue' });
+    const card = screen.getByRole('region', { name: "MRR rose every month for four years" });
     fireEvent.click(within(card).getByRole('button', { name: /as a table/ }));
     const last = within(card).getAllByRole('row').at(-1)!;
     expect(last).toHaveTextContent('2024-12');
@@ -378,7 +389,7 @@ describe('charts as tables', () => {
   it('has no switch where data is missing', () => {
     window.history.replaceState(null, '', '/#fraud');
     render(<App data={FIXTURE} />);
-    const card = screen.getByRole('region', { name: 'Royalty leakage on the top tracks' });
+    const card = screen.getByRole('region', { name: "The biggest hits are played almost only by flagged accounts" });
     expect(within(card).queryByRole('button', { name: /as a table/ })).not.toBeInTheDocument();
   });
 
@@ -408,13 +419,13 @@ describe('upgrades by trigger (Revenue tab)', () => {
     const real = (await import('./generated/data.json')).default as unknown as typeof FIXTURE;
     window.history.replaceState(null, '', '/#revenue');
     const { unmount } = render(<App data={real} />);
-    const card = screen.getByRole('region', { name: 'Upgrades by month, by trigger' });
+    const card = screen.getByRole('region', { name: "The December 2024 peak is a reconciliation batch, not customers upgrading" });
     expect(card).toHaveTextContent('76 upgrades stamped 00:00 on the last day of the data');
     expect(card).toHaveTextContent('Without it the month had 38 upgrades, against 26.5 a month in the rest of 2024');
     unmount();
     window.history.replaceState(null, '', '/?from=2023-01&to=2023-12#revenue');
     render(<App data={real} />);
-    expect(screen.getByRole('region', { name: 'Upgrades by month, by trigger' })).toHaveTextContent('do not include the last-day reconciliation batch');
+    expect(screen.getByRole('region', { name: "The December 2024 peak is a reconciliation batch, not customers upgrading" })).toHaveTextContent('do not include the last-day reconciliation batch');
   });
 });
 
@@ -423,7 +434,7 @@ describe('churn by early engagement (Segments tab)', () => {
     const real = (await import('./generated/data.json')).default as unknown as typeof FIXTURE;
     window.history.replaceState(null, '', '/#segments');
     render(<App data={real} />);
-    expect(screen.getByRole('region', { name: 'Churn by early engagement' })).toHaveTextContent(
+    expect(screen.getByRole('region', { name: "Early heavy listeners have more churn events but do not leave" })).toHaveTextContent(
       'The heaviest early listeners have the most churn events (63%), but they do not leave: 90% pay now, 66 of 70 who cancelled a paid plan upgraded again, and none stopped listening.',
     );
   });
@@ -434,7 +445,7 @@ describe('upgrades from Free (Segments tab)', () => {
     const real = (await import('./generated/data.json')).default as unknown as typeof FIXTURE;
     window.history.replaceState(null, '', '/#segments');
     render(<App data={real} />);
-    expect(screen.getByRole('region', { name: "Upgrades from Free by last month's listening" })).toHaveTextContent(
+    expect(screen.getByRole('region', { name: "Free users who listened more last month upgrade more" })).toHaveTextContent(
       'After 30 days with 16+ sessions on Free, 15.1% upgraded in the next 30 days, against 5.7% after none.',
     );
   });

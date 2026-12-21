@@ -22,7 +22,7 @@ echarts.use([
 export const COLORS = {
   accent: '#39ff8f',
   body: '#e8e8e8',
-  muted: '#8a8a8a',
+  muted: '#a3a3a3',
   line: '#1a2a22',
   surface: '#0b1511',
   warn: '#ffb74d',

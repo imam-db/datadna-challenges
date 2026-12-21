@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, render, screen, within } from '@testing-library/react';
 import raw from './generated/data.json';
 import { App, TABS } from './App';
@@ -22,7 +23,7 @@ describe('App', () => {
     expect(screen.getAllByTestId('kpi-tile')).toHaveLength(6);
     expect(screen.getByText('81.8%')).toBeInTheDocument();
     expect(screen.getByText('1.35×')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /ICU occupancy and emergency department performance/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Intensive care emptied again after the pandemic/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Top findings' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Recommendations for the board' })).toBeInTheDocument();
   });
@@ -57,7 +58,7 @@ describe('App', () => {
 
   it('the shock tab shows excess deaths, still above zero', () => {
     show('shock');
-    expect(screen.getByRole('heading', { name: 'Excess deaths by quarter' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^Excess deaths peaked in 2021 Q1 and are still above zero$/ })).toBeInTheDocument();
     expect(screen.getByText(/Mexico is the only one below it/)).toBeInTheDocument();
   });
 
@@ -72,13 +73,13 @@ describe('App', () => {
   it('the countries tab opens on the United Kingdom and follows a country in the hash', () => {
     show('countries');
     expect(screen.getByRole('combobox', { name: 'Country' })).toHaveValue('United Kingdom');
-    expect(screen.getByRole('heading', { name: 'United Kingdom: elective wait by year' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^United Kingdom: waits 1\.99× their 2019 level in 2024$/ })).toBeInTheDocument();
     act(() => {
       window.location.hash = '#countries/New%20Zealand';
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
     expect(screen.getByRole('combobox', { name: 'Country' })).toHaveValue('New Zealand');
-    expect(screen.getByRole('heading', { name: 'New Zealand: elective wait by year' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^New Zealand: waits .+× their 2019 level in 2024$/ })).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'Key measures for every country' })).toBeInTheDocument();
   });
 
@@ -130,5 +131,16 @@ describe('App', () => {
     expect(within(card).getByRole('table')).toBeInTheDocument();
     expect(within(card).getByRole('cell', { name: '2024' })).toBeInTheDocument();
     expect(within(card).getByRole('button', { name: 'Chart' })).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+describe('small text is readable (spec 2026-12-headlines-summary-contrast)', () => {
+  it('no text under 11 px and no faded muted text in the source', () => {
+    const files = import.meta.glob(['./**/*.tsx'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+    expect(Object.keys(files).length).toBeGreaterThan(5);
+    for (const [name, src] of Object.entries(files)) {
+      expect([name, /text-\[(?:[0-9]|10)px\]|text-muted\/\d/.test(src)]).toEqual([name, false]);
+    }
+    expect(readFileSync('src/index.css', 'utf8')).toContain('--color-muted: #a3a3a3');
   });
 });

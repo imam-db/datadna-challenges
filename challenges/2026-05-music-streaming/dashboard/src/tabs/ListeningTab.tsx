@@ -51,7 +51,7 @@ export function ListeningTab() {
       <div className="grid gap-3 xl:grid-cols-3">
         <ChartCard
           className="xl:col-span-2"
-          title="Sessions by hour of day"
+          title="The 3–6 AM sessions come almost entirely from flagged accounts"
           why="Share of sessions by starting hour; the lower panel is skip rate. The highlighted 3–6 AM block comes almost entirely from fraud-flagged accounts."
           raw={data.hourly_patterns}
           rows={hourly}
@@ -60,7 +60,7 @@ export function ListeningTab() {
           build={() => sessionBar(hourly, 'hour', (r) => n(r.hour) >= 3 && n(r.hour) <= 5)}
         />
         <ChartCard
-          title="Sessions by day of week"
+          title="Friday to Sunday are the busiest days"
           why="Share of sessions by weekday; the lower panel is skip rate. Friday to Sunday each have about half again the sessions of a weekday."
           raw={data.daily_patterns}
           rows={daily}
@@ -73,7 +73,7 @@ export function ListeningTab() {
       <div className="mt-3 grid gap-3 xl:grid-cols-3">
         <ChartCard
           className="xl:col-span-2"
-          title="Monthly listening trend"
+          title="Sessions grow with the user base"
           why="Sessions per month and average session length. Sessions grow with the user base; session length shows whether people listen for longer."
           raw={data.monthly_trends}
           rows={trends}
@@ -106,7 +106,7 @@ export function ListeningTab() {
 
       <div className="mt-3 grid gap-3 xl:grid-cols-2">
         <ChartCard
-          title="Listening before a cancellation"
+          title="Sessions get shorter in the 90 days before a cancellation"
           why="Paying users in the 90 and 180 days before they cancel a paid plan, against paying users who never cancelled (100). Only sessions on a paid tier count. Sessions get shorter in the last 90 days; skips hardly change."
           raw={preV === null ? null : pre}
           supports={preV !== undefined ? ['country', 'tier'] : []}
@@ -137,7 +137,7 @@ export function ListeningTab() {
           }}
           note="Paying users who never cancelled a paid plan = 100."
         />
-        <Panel title="Engagement by tier" supports={users ?? ['tier']} why="Listening by the tier each session was played on. Paid listeners have about twice the sessions of Free listeners and skip half as often.">
+        <Panel title="Paid listeners use the service twice as much and skip half as often" supports={users ?? ['tier']} why="Listening by the tier each session was played on. Paid listeners have about twice the sessions of Free listeners and skip half as often.">
           {tiers.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted">{data.engagement_by_tier ? 'No data for current filter selection' : 'Data not available'}</p>
           ) : (

@@ -23,7 +23,7 @@ export function TabShell({ tab, children }: { tab: TabId; children: ReactNode })
         <h2 className="font-heading text-2xl leading-tight text-body">{TAB_LABELS[tab]}</h2>
         {narrative && <p className="mt-1 max-w-4xl text-sm leading-relaxed text-muted">{narrative.summary}</p>}
         {narrative && scoped && (
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted/80" data-testid="headline-scope">
+          <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-muted" data-testid="headline-scope">
             This line is about all users and all months; the cards below follow your selection.
           </p>
         )}

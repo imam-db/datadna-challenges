@@ -34,7 +34,7 @@ export function ChartCard({ title, why, how, view, height = 280, className = '' 
         <h3 className="text-sm font-medium text-body">{title}</h3>
         <button
           type="button" aria-pressed={asTable} onClick={() => setAsTable((v) => !v)}
-          className="shrink-0 rounded border border-line px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted hover:border-accent hover:text-accent"
+          className="shrink-0 rounded border border-line px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-muted hover:border-accent hover:text-accent"
         >
           {asTable ? 'Chart' : 'Table'}
         </button>
@@ -43,7 +43,7 @@ export function ChartCard({ title, why, how, view, height = 280, className = '' 
       <div className="flex-1">
         {asTable ? <DataTable caption={title} columns={view.table.columns} rows={view.table.rows} /> : <EChart option={view.option} height={height} label={title} />}
       </div>
-      <p className="mt-2 font-mono text-[10px] leading-relaxed text-muted/80">{how}</p>
+      <p className="mt-2 font-mono text-[11px] leading-relaxed text-muted">{how}</p>
     </section>
   );
 }
@@ -56,7 +56,7 @@ export function Kpi({ label, value, caption, tone = 'neutral', spark }: { label:
   const color = TONE_CLASS[tone];
   return (
     <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4" data-testid="kpi-tile">
-      <span className="font-mono text-[10px] uppercase tracking-wider text-muted">{label}</span>
+      <span className="font-mono text-[11px] uppercase tracking-wider text-muted">{label}</span>
       <span className={`font-heading text-3xl leading-tight ${color}`}>{value}</span>
       {spark && <Sparkline spark={spark} toneClass={color} />}
       <span className="text-xs text-muted">{caption}</span>

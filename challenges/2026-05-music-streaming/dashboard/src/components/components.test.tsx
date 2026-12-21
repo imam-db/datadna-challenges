@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ChartCard } from './ChartCard';
@@ -102,5 +103,16 @@ describe('ChartCard', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Because it matters.');
     act(() => btn.blur());
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  });
+});
+
+describe('small text is readable (spec 2026-12-headlines-summary-contrast)', () => {
+  it('no text under 11 px and no faded muted text in the source', () => {
+    const files = import.meta.glob(['../**/*.tsx'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+    expect(Object.keys(files).length).toBeGreaterThan(10);
+    for (const [name, src] of Object.entries(files)) {
+      expect([name, /text-\[(?:[0-9]|10)px\]|text-muted\/\d/.test(src)]).toEqual([name, false]);
+    }
+    expect(readFileSync('src/index.css', 'utf8')).toContain('--color-muted: #a3a3a3');
   });
 });

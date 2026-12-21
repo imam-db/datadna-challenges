@@ -72,6 +72,9 @@ export function parseFindings(md) {
   const findSub = (title) => sections.flatMap((s) => s.subs).find((s) => title.test(s.title));
   const top_3_findings = numberedItems(findSub(/top 3 findings/i)?.lines ?? []);
   const top_3_recommendations = numberedItems(findSub(/top 3 recommendations/i)?.lines ?? []);
+  // One line per top finding and recommendation, for the Executive tab (spec 2026-12-headlines-summary-contrast).
+  const short_findings = numberedItems(findSub(/^in short$/i)?.lines ?? []);
+  const short_recommendations = numberedItems(findSub(/^recommendations in short$/i)?.lines ?? []);
 
   const headline_table = [];
   for (const l of findSub(/headline numbers/i)?.lines ?? []) {
@@ -99,5 +102,5 @@ export function parseFindings(md) {
     out[key] = { title: sec.title, headline: sec.title, summary: firstSentences(lead, 2) };
   }
 
-  return { meta, sections: out, top_3_findings, top_3_recommendations, headline_table };
+  return { meta, sections: out, top_3_findings, top_3_recommendations, short_findings, short_recommendations, headline_table };
 }

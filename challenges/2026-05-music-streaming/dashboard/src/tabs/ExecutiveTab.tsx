@@ -19,12 +19,27 @@ const STATUS_STYLE: Record<Status, { dot: string; text: string }> = {
   unknown: { dot: 'bg-muted', text: 'No data' },
 };
 
+function Numbered({ items }: { items: { raw: string }[] }) {
+  return (
+    <ol className="space-y-2 text-[13px] leading-snug text-muted">
+      {items.map((item, i) => (
+        <li key={i} className="flex gap-3">
+          <span className="font-mono text-accent">{i + 1}</span>
+          <p><Inline text={item.raw} /></p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function ExecutiveTab() {
   const data = useData();
   const { state } = useFilters();
   const h = data.headline_numbers;
   const f = data.fraud_impact;
   const n = data._narratives;
+  // One line per item when findings.md has the short lists; the full texts fold out below.
+  const short = !!n && n.short_findings.length > 0 && n.short_recommendations.length > 0;
   // With filter cubes (ADR 0005) every number here follows the filters; without them, the fixed tables.
   const sel = selectionFrom(state, data);
   const k = kpis(data, sel);
@@ -68,7 +83,7 @@ export function ExecutiveTab() {
 
       <div className="mt-3 grid gap-3 xl:grid-cols-[2fr_1fr]">
         <ChartCard
-          title="Monthly recurring revenue"
+          title="MRR rose every month for four years"
           why="Subscription revenue per month. It rose every month for four years, but half of today's MRR comes from fraud-flagged users."
           raw={data.mrr_decomposition}
           rows={mrr}
@@ -94,7 +109,7 @@ export function ExecutiveTab() {
                 <div className="min-w-0 flex-1">
                   <div className="text-sm text-body">{s.label}</div>
                   <div className="text-[11px] text-muted">{s.detail}</div>
-                  <div className="text-[10px] text-muted/70">{s.thresholds}</div>
+                  <div className="text-[11px] text-muted">{s.thresholds}</div>
                 </div>
                 <div className="text-right">
                   <div className="font-mono text-sm text-body">{s.value}</div>
@@ -107,28 +122,25 @@ export function ExecutiveTab() {
       </div>
 
       {n && (
-        <div className="mt-3 grid gap-3 lg:grid-cols-2">
-          <Panel title="Top 3 findings">
-            <ol className="space-y-2 text-[13px] leading-snug text-muted">
-              {n.top_3_findings.map((item, i) => (
-                <li key={i} className="flex gap-3">
-                  <span className="font-mono text-accent">{i + 1}</span>
-                  <p><Inline text={item.raw} /></p>
-                </li>
-              ))}
-            </ol>
-          </Panel>
-          <Panel title="Top 3 recommendations">
-            <ol className="space-y-2 text-[13px] leading-snug text-muted">
-              {n.top_3_recommendations.map((item, i) => (
-                <li key={i} className="flex gap-3">
-                  <span className="font-mono text-accent">{i + 1}</span>
-                  <p><Inline text={item.raw} /></p>
-                </li>
-              ))}
-            </ol>
-          </Panel>
-        </div>
+        <>
+          <div className="mt-3 grid gap-3 lg:grid-cols-2">
+            <Panel title={short ? 'In short' : 'Top 3 findings'}>
+              <Numbered items={short ? n.short_findings : n.top_3_findings} />
+            </Panel>
+            <Panel title={short ? 'Recommendations in short' : 'Top 3 recommendations'}>
+              <Numbered items={short ? n.short_recommendations : n.top_3_recommendations} />
+            </Panel>
+          </div>
+          {short && (
+            <details className="mt-3 rounded-xl border border-line bg-surface p-4">
+              <summary className="cursor-pointer text-sm font-medium text-body">Findings and recommendations in full</summary>
+              <div className="mt-3 grid gap-3 lg:grid-cols-2">
+                <section><h3 className="mb-2 text-sm font-medium text-body">Top 3 findings</h3><Numbered items={n.top_3_findings} /></section>
+                <section><h3 className="mb-2 text-sm font-medium text-body">Top 3 recommendations</h3><Numbered items={n.top_3_recommendations} /></section>
+              </div>
+            </details>
+          )}
+        </>
       )}
     </TabShell>
   );

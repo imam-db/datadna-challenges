@@ -42,7 +42,7 @@ export function SortableTable({ columns, rows, defaultSort, limit, caption }: Pr
                   key={c.key}
                   scope="col"
                   aria-sort={active ? (sort!.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className={`py-1.5 pr-3 font-mono text-[10px] font-normal uppercase tracking-wider ${c.align === 'right' ? 'text-right' : ''}`}
+                  className={`py-1.5 pr-3 font-mono text-[11px] font-normal uppercase tracking-wider ${c.align === 'right' ? 'text-right' : ''}`}
                 >
                   <button
                     type="button"

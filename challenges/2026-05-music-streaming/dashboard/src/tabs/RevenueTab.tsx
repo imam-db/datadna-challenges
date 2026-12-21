@@ -185,7 +185,7 @@ export function RevenueTab() {
 
       <div className="mt-3">
         <ChartCard
-          title="Upgrades by month, by trigger"
+          title="The December 2024 peak is a reconciliation batch, not customers upgrading"
           why="Upgrade events each month, split by what triggered them. User-driven: organic, ads, promotions, referrals and content launches. Reconciliation: tier changes the system records to bring a subscription in line. The December peaks were the open question in the findings."
           raw={upgrades}
           rows={upgrades ?? undefined}

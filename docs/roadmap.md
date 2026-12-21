@@ -19,6 +19,7 @@
 | `datadna.vvizh.com` live | Done (2026-12-19) | Deployed with `wrangler deploy`; the custom domain is in `wrangler.jsonc` |
 | Connect Workers Builds (deploy on push to `main`) | Done (2026-12-19) | Build `npm run build`, deploy `npx wrangler deploy`, preview builds for other branches |
 | Link from vvizh.com Series | Done (2026-12-19) | Card with the May 2026 image links to datadna.vvizh.com |
+| Headline titles, short May summary, small text contrast | Done (2026-12-21) | [Spec](specs/2026-12-headlines-summary-contrast.md); all three dashboards |
 | KPI sparklines, two panels, 95% intervals | Done (2026-12-21) | [Spec](specs/2026-12-sparklines-panels-intervals.md), [ADR 0009](adr/0009-intervals-and-no-dual-axes.md); all three dashboards |
 | Dashboard UX: KPI colour, phone tabs, short summaries | Done (2026-12-21) | [Spec](specs/2026-12-dashboard-ux.md), [ADR 0008](adr/0008-kpi-colour-means-a-judgement.md); all three dashboards |
 | Per-page `<title>`, Open Graph image and sitemap | Not started | Entry pages are routed in the browser; consider prerendering when there are a few entries |

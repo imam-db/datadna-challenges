@@ -23,6 +23,18 @@ All data is synthetic, from the DataDNA May 2026 challenge. The first sentence u
 | **Fraud-flagged users** | **482 (50.2%)** |
 | **MRR from fraud-flagged users** | **$4,032 a month (49.5%)** |
 
+### In short
+
+1. **Half the users are flagged as fraud.** 482 of 961 users (50.2%); they bring 67.7% of session revenue and 49.5% of current MRR.
+2. **Premium earns the most; Family is worth the most per customer.** Premium has 42% of session revenue; a Family customer is worth $258 over a lifetime, against $201.
+3. **Paying users' sessions get shorter before they cancel.** 85 s in the last 90 days against 99 s before; skips hardly change.
+
+### Recommendations in short
+
+1. **Report every number with and without fraud-flagged users.** Revenue, retention and royalties all change when the flagged half is taken out.
+2. **Act on falling listening before a cancellation.** Flag paying users whose 30-day average session falls 15% or more below their own usual length, and test a retention offer.
+3. **Aim upgrade offers at Free users who listened a lot in the last 30 days.** 15.1% upgrade after 16 or more sessions, against 5.7% after none; start in the UK and Japan.
+
 ### Top 3 findings
 
 1. **Half the users are flagged as fraud.** 482 of 961 users (50.2%) carry the flag. They account for 67.7% of session revenue and 49.5% of current MRR, and for 97.5% of sessions that start between 3:00 and 5:59 AM.

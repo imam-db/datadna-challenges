@@ -27,7 +27,7 @@ const TREND_COLOR = { up: 'text-accent', down: 'text-bad', flat: 'text-muted' } 
 export function KpiTile({ label, value, format = 'raw', caption, trend, tone = 'neutral', compare, spark }: Props) {
   return (
     <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4" data-testid="kpi-tile">
-      <span className="font-mono text-[10px] uppercase tracking-wider text-muted">{label}</span>
+      <span className="font-mono text-[11px] uppercase tracking-wider text-muted">{label}</span>
       <span className={`font-heading text-3xl leading-tight ${TONE_CLASS[tone]}`}>
         {formatValue(value, format)}
       </span>
@@ -39,7 +39,7 @@ export function KpiTile({ label, value, format = 'raw', caption, trend, tone = '
       )}
       {caption && <span className="text-xs text-muted">{caption}</span>}
       {compare !== undefined && Number.isFinite(compare) && (
-        <span className="font-mono text-[10px] text-muted/80" data-testid="kpi-compare">Without filters: {formatValue(compare, format)}</span>
+        <span className="font-mono text-[11px] text-muted" data-testid="kpi-compare">Without filters: {formatValue(compare, format)}</span>
       )}
     </div>
   );

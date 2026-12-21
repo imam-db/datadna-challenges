@@ -131,7 +131,7 @@ export function SegmentsTab() {
         />
         {fm ? (
         <ChartCard
-          title="Upgrades from Free by last month's listening"
+          title="Free users who listened more last month upgrade more"
           why="Users who signed up on Free, each 30-day stretch until their first upgrade: the share that upgraded, grouped by how many sessions they had on Free in the 30 days before. User-driven upgrades have a trigger such as organic, ads or promotions; reconciliation upgrades are recorded by the system."
           raw={fm}
           rows={fm}
@@ -170,18 +170,18 @@ export function SegmentsTab() {
           }
         />
         ) : (
-        <Panel title="Free-to-paid conversion" supports={fcV ? ['country', 'tier'] : []} why={`Share of Free listeners who later upgraded. Heavy listeners (the top quarter by sessions${fc ? `, ${fc.heavy_threshold_sessions} or more` : ""}) upgrade far more often than light ones.`}>
+        <Panel title="Heavy Free listeners upgrade far more often than light ones" supports={fcV ? ['country', 'tier'] : []} why={`Share of Free listeners who later upgraded. Heavy listeners (the top quarter by sessions${fc ? `, ${fc.heavy_threshold_sessions} or more` : ""}) upgrade far more often than light ones.`}>
           {fc && fc.heavy_free_users + fc.light_free_users === 0 ? (
             <p className="py-10 text-center text-sm text-muted">No Free listeners in this selection.</p>
           ) : fc ? (
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-lg border border-line p-3">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-muted">Heavy free users</div>
+                <div className="font-mono text-[11px] uppercase tracking-wider text-muted">Heavy free users</div>
                 <div className="font-heading text-3xl text-accent">{formatPercent(fc.heavy_free_conversion_pct, { inputRange: '0-100' })}</div>
                 <div className="text-xs text-muted">{fc.heavy_free_users} users, {fc.heavy_threshold_sessions}+ sessions</div>
               </div>
               <div className="rounded-lg border border-line p-3">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-muted">Light free users</div>
+                <div className="font-mono text-[11px] uppercase tracking-wider text-muted">Light free users</div>
                 <div className="font-heading text-3xl text-body">{formatPercent(fc.light_free_conversion_pct, { inputRange: '0-100' })}</div>
                 <div className="text-xs text-muted">{fc.light_free_users} users</div>
               </div>
@@ -192,7 +192,7 @@ export function SegmentsTab() {
         </Panel>
         )}
         <ChartCard
-          title="Churn by early engagement"
+          title="Early heavy listeners have more churn events but do not leave"
           why="Users grouped by how much they listened in their first 90 days. A churn event in this data is often not a user leaving: most are Free-to-Free records with no MRR, and most users keep listening after one. A paid cancellation is a churn event from Premium or Family."
           raw={data.churn_by_engagement}
           rows={churn}

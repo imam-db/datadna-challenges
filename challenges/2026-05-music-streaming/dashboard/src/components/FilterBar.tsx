@@ -77,7 +77,7 @@ export function FilterBar({ extra }: { extra?: ReactNode } = {}) {
   return (
     <div className="z-30 border-b md:sticky md:top-0 border-line bg-background/95 backdrop-blur" role="search" aria-label="Global filters">
       <div className="mx-auto flex max-w-[1560px] flex-wrap items-center gap-x-3 gap-y-2 px-6 py-2.5">
-        <span className="font-mono text-[10px] uppercase tracking-wider text-muted">Filters</span>
+        <span className="font-mono text-[11px] uppercase tracking-wider text-muted">Filters</span>
         <MultiSelect label="Country" options={countries} selected={state.countries} onToggle={actions.toggleCountry} />
         <MultiSelect label="Tier" options={TIERS.map((t) => ({ value: t, label: t }))} selected={state.tiers} onToggle={actions.toggleTier} />
         {months.length > 0 && (

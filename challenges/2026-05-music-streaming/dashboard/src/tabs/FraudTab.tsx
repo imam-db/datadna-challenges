@@ -73,7 +73,7 @@ export function FraudTab() {
     <TabShell tab="fraud">
       <div className="grid gap-3 xl:grid-cols-3">
         <ChartCard
-          title="How flagged accounts listen"
+          title="Flagged accounts listen like machines: many short sessions, few skips"
           why="Flagged accounts against the rest (100). They have many more, much shorter sessions and rarely skip or find new artists, the pattern expected from automated streaming."
           raw={data.fraud_behavior_comparison}
           rows={real && fraud ? [real, fraud] : []}
@@ -98,7 +98,7 @@ export function FraudTab() {
           })}
         />
         <ChartCard
-          title="Fraud share by country"
+          title="Japan and Sweden have the highest share of flagged users"
           why="Share of users flagged in each market; highest in Japan and Sweden. Click a bar to filter the dashboard to that market."
           raw={data.fraud_by_country}
           rows={byCountry}
@@ -117,7 +117,7 @@ export function FraudTab() {
           })}
         />
         <ChartCard
-          title="Device fraud risk"
+          title="Smart speakers and smart TVs carry the most flagged sessions"
           why="Share of sessions from flagged accounts, by device. Smart speakers and smart TVs are highest."
           raw={data.device_fraud}
           rows={devices}
@@ -135,7 +135,7 @@ export function FraudTab() {
 
       <div className="mt-3">
         <ChartCard
-          title="Fraud share of sessions by hour"
+          title="Almost every session between midnight and 6 AM is flagged"
           why="Share of each hour's sessions from flagged accounts. Almost every session between midnight and 6 AM is flagged."
           raw={data.hourly_fraud}
           rows={hourly}
@@ -164,7 +164,7 @@ export function FraudTab() {
 
       <div className="mt-3 grid gap-3 xl:grid-cols-2">
         <ChartCard
-          title="Royalty leakage on the top tracks"
+          title="The biggest hits are played almost only by flagged accounts"
           why="Royalties are paid per play. For the 15 most-played tracks, plays from fraud-flagged accounts against plays from other users. The biggest hits are played almost only by flagged accounts, so most of their royalties go to flagged listening."
           raw={data.non_fraud?.track_performance}
           rows={leaks}
@@ -204,7 +204,7 @@ export function FraudTab() {
           })}
         />
         <ChartCard
-          title="Royalty leakage by artist"
+          title="Flagged accounts bring most of the top artists' revenue"
           why="The 15 highest-earning artists, their session revenue split into revenue from fraud-flagged accounts and from other users. Royalties are paid out of this revenue; the data has no royalty rate, so the card shows revenue, not payouts. The note counts every artist, not only these 15."
           raw={data.non_fraud?.artist_performance}
           rows={artistsShown}
@@ -247,7 +247,7 @@ export function FraudTab() {
 
       <div className="mt-3 grid gap-3 xl:grid-cols-4">
         <ChartCard
-          title="Fraud rate by tier"
+          title="About half the users in every tier are flagged"
           why="Share of users flagged in each tier: about half in every tier."
           raw={data.fraud_by_tier}
           rows={byTier}
@@ -256,7 +256,7 @@ export function FraudTab() {
           build={() => rateBars(byTier, 'subscription_tier')}
         />
         <ChartCard
-          title="Fraud rate by age group"
+          title="Every age group is 43% to 53% flagged"
           why="Share of users flagged in each age group: between 43% and 53%."
           raw={data.fraud_by_age}
           rows={byAge}
@@ -264,7 +264,7 @@ export function FraudTab() {
           height={200}
           build={() => rateBars(byAge, 'age_group')}
         />
-        <Panel title="Revenue from flagged users" supports={[]} why="Flagged users pay real subscriptions and bring most session revenue. Taking them out would halve MRR.">
+        <Panel title="Flagged users bring half of MRR" supports={[]} why="Flagged users pay real subscriptions and bring most session revenue. Taking them out would halve MRR.">
           <div className="grid grid-cols-1 gap-2">
             <KpiTile label="Session revenue share" value={impact?.fraud_session_revenue_pct} format="percent100" tone="bad" />
             <KpiTile label="MRR share" value={impact?.fraud_mrr_pct} format="percent100" tone="bad" />

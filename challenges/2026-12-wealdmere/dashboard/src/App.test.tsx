@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, render, screen, within } from '@testing-library/react';
 import raw from './generated/data.json';
 import { App, TABS } from './App';
@@ -21,7 +22,7 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Summary' })).toBeInTheDocument();
     expect(screen.getAllByTestId('kpi-tile')).toHaveLength(6);
     expect(screen.getByText('24.4%')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /stores against the sites without the reset/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Store turnover fell after the reset/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Top findings' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Priorities for the 2027 people plan' })).toBeInTheDocument();
   });
@@ -46,7 +47,7 @@ describe('App', () => {
   it('the reset tab states what the reset is worth, from the data', () => {
     show('reset');
     expect(screen.getByText('about 287')).toBeInTheDocument();
-    expect(screen.getByText(/Turnover fell in 50 of 60 stores/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Turnover fell in 50 of 60 stores' })).toBeInTheDocument();
   });
 
   it('the method tab lists how numbers are measured and what the data cannot show', () => {
@@ -93,5 +94,16 @@ describe('App', () => {
     expect(within(card).getByRole('table')).toBeInTheDocument();
     expect(within(card).getByRole('cell', { name: 'Store' })).toBeInTheDocument();
     expect(within(card).getByRole('button', { name: 'Chart' })).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+describe('small text is readable (spec 2026-12-headlines-summary-contrast)', () => {
+  it('no text under 11 px and no faded muted text in the source', () => {
+    const files = import.meta.glob(['./**/*.tsx'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+    expect(Object.keys(files).length).toBeGreaterThan(5);
+    for (const [name, src] of Object.entries(files)) {
+      expect([name, /text-\[(?:[0-9]|10)px\]|text-muted\/\d/.test(src)]).toEqual([name, false]);
+    }
+    expect(readFileSync('src/index.css', 'utf8')).toContain('--color-muted: #a3a3a3');
   });
 });

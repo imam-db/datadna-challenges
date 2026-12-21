@@ -144,9 +144,9 @@ test('the data is its own file and the code stays under budget', async ({ page }
 
 test('a chart switches to a table and back', async ({ page }) => {
   await openDashboard(page, `${DASHBOARD}#executive`);
-  const card = page.getByRole('region', { name: 'Monthly recurring revenue' });
+  const card = page.getByRole('region', { name: /^MRR rose every month/ });
   await card.getByRole('button', { name: /as a table/ }).click();
-  const table = card.getByRole('table', { name: 'Monthly recurring revenue' });
+  const table = card.getByRole('table', { name: /^MRR rose every month/ });
   await expect(table.locator('tbody tr')).toHaveCount(48);
   await card.getByRole('button', { name: /as a chart/ }).click();
   await expect(card.locator('[role="img"] svg')).toBeVisible();

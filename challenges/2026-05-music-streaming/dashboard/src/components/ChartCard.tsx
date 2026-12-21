@@ -19,7 +19,7 @@ export function WhyThisMatters({ text }: { text: string }) {
         onMouseLeave={() => setOpen(false)}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
-        className="flex h-4 w-4 items-center justify-center rounded-full border border-muted/60 font-mono text-[10px] leading-none text-muted hover:border-accent hover:text-accent focus:outline-none focus-visible:border-accent focus-visible:text-accent"
+        className="flex h-4 w-4 items-center justify-center rounded-full border border-muted/60 font-mono text-[11px] leading-none text-muted hover:border-accent hover:text-accent focus:outline-none focus-visible:border-accent focus-visible:text-accent"
       >
         i
       </button>
@@ -57,7 +57,7 @@ function FilterNote({ supports }: { supports: FilterDimension[] }) {
   const unsupported = activeDimensions(state).filter((d) => !supports.includes(d));
   if (unsupported.length === 0) return null;
   return (
-    <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-warn">
+    <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-warn">
       Not filtered by {unsupported.map((d) => DIM_LABEL[d]).join(', ')}
     </p>
   );
@@ -80,7 +80,7 @@ function DataTable({ table, title, height }: { table: ChartTable; title: string;
         <thead className="sticky top-0 bg-surface">
           <tr>
             {table.columns.map((c, i) => (
-              <th key={i} scope="col" className={`border-b border-line px-2 py-1.5 font-mono text-[10px] font-normal uppercase tracking-wider text-muted ${i ? 'text-right' : 'text-left'}`}>
+              <th key={i} scope="col" className={`border-b border-line px-2 py-1.5 font-mono text-[11px] font-normal uppercase tracking-wider text-muted ${i ? 'text-right' : 'text-left'}`}>
                 {c}
               </th>
             ))}
@@ -146,7 +146,7 @@ export function ChartCard({ title, why, raw, rows, supports = [], height = 260, 
               aria-pressed={asTable}
               aria-label={asTable ? `Show ${title} as a chart` : `Show ${title} as a table`}
               onClick={() => setAsTable((v) => !v)}
-              className="rounded border border-line px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted hover:border-accent hover:text-accent focus:outline-none focus-visible:border-accent focus-visible:text-accent"
+              className="rounded border border-line px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-muted hover:border-accent hover:text-accent focus:outline-none focus-visible:border-accent focus-visible:text-accent"
             >
               {asTable ? 'Chart' : 'Table'}
             </button>
