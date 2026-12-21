@@ -40,11 +40,12 @@ Not in scope: Power BI, a LinkedIn post, filters that recompute every card.
 | `03_spending.py` | `spending.json`: spending per person, United Kingdom against the EU, whole period and by year; EU countries one by one |
 | `04_workforce.py` | `workforce.json`: burnout and vacancies by year; correlation (pooled, within, between); United Kingdom against the EU on vacancies; burnout 2022 → 2024 for the United Kingdom and the other high-income countries; region-year points for the scatter |
 | `05_disease.py` | `disease.json`: cardiovascular disease and diabetes by WHO region and year with slopes; cancer incidence by income group and year with slopes and yearly change |
+| `07_countries.py` | `countries.json`: per country, the phase means (ICU, ED, excess deaths, respiratory illness), yearly waits and spending, survey-year burnout and vacancies, quarterly excess deaths and a summary row; the same for all regions and the EU members. Run before 06 |
 | `06_dashboard_data.py` | `dashboard.json`: everything the dashboard reads, with the findings' lists parsed from `findings.md`, and checks |
 
 ## Dashboard
 
-Tabs in the URL hash: Summary (KPIs, the shock over time with phases shaded, top findings, recommendations), Pandemic shock, Electives, Spending, Workforce, Disease trends, Method. Every chart has a one-line "why" whose numbers come from the data and a "how" note with the measure and cut; the footer "Synthetic data, DataDNA November 2026 challenge." is on every page.
+Tabs in the URL hash: Summary (KPIs, the shock over time with phases shaded, one line per finding, recommendations, the full findings folded away), Pandemic shock, Electives, Spending, Workforce, Disease trends, Countries (a country picker, `#countries/<name>`), Method. Every chart has a one-line "why" whose numbers come from the data and a "how" note with the measure and cut; the footer "Synthetic data, DataDNA November 2026 challenge." is on every page.
 
 ## Data published
 
@@ -66,6 +67,13 @@ From the first review of the entry.
 - **Excess deaths** (`excess_mortality_per_100k`) answer "how long the shock lasted" better than ICU occupancy, which was back to normal by 2023: they peak at 31.7 per 100,000 in 2021 Q1 and are still 10.3 Post-Pandemic, above zero in 31 of 32 countries. `01_shock.py` adds them by quarter and by country (all phases); the Pandemic shock tab gets "Excess deaths by quarter" and "Excess deaths after the pandemic, by country". Finding 1 and recommendation 3 mention them.
 - **Health system model** (`dim_country[healthcare_model]`): `02_electives.py` adds, per model, the median 2021 ÷ 2019 and 2024 ÷ 2019 ratios with the range and the countries, and each Beveridge country's 2024 ÷ 2019. The reading is "no pattern": the ranges overlap, national health insurance looks low only because of its three Western Pacific countries, and the Beveridge systems end 2024 from 1.01 (Sweden) to 1.99 (United Kingdom). The Electives tab gets two cards; finding 2 and recommendation 4 say the model is not the lesson.
 - **Diabetes is age-adjusted** (the data dictionary: adults aged 20 to 79, comparative prevalence), unlike cardiovascular disease and cancer. Its rise is therefore not population ageing. Finding 5, recommendation 5, the caveat on true incidence and the two disease charts now say so.
+
+### 2026-12-21: a view by country, a shorter summary
+
+From the same review.
+
+- **Countries tab.** The brief asks to look at countries, not only the overall average. A picker (default United Kingdom; the choice is in the hash, `#countries/Japan`) shows six KPIs against all regions and five charts: ICU and ED by phase, excess deaths by quarter, the elective wait, vacancies and burnout by year, each against all regions (and the EU members for the yearly ones). Below, one table with the key measures for every country. Data from the new `07_countries.py`; tests check that the United Kingdom's numbers equal the ones on the other tabs.
+- **Shorter summary.** `findings.md` gets an "In short" section, one sentence with its numbers per top finding; the Summary tab shows it and folds the full findings away ("Findings in full, with every cut"). `06_dashboard_data.py` checks there is one short line per finding.
 
 ## Done when
 

@@ -68,6 +68,26 @@ describe('App', () => {
     expect(screen.getByText(/United Kingdom and United States have 12 regions each/)).toBeInTheDocument();
   });
 
+  it('the summary shows one line per finding, with the full findings folded away', () => {
+    render(<App data={data} />);
+    expect(screen.getByText(data.short[0].title)).toBeInTheDocument();
+    expect(screen.getByText('Findings in full, with every cut')).toBeInTheDocument();
+    expect(data.short.every((x, i) => x.text.length < data.findings[i].text.length / 2)).toBe(true);
+  });
+
+  it('the countries tab opens on the United Kingdom and follows a country in the hash', () => {
+    show('countries');
+    expect(screen.getByRole('combobox', { name: 'Country' })).toHaveValue('United Kingdom');
+    expect(screen.getByRole('heading', { name: 'United Kingdom: elective wait by year' })).toBeInTheDocument();
+    act(() => {
+      window.location.hash = '#countries/New%20Zealand';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(screen.getByRole('combobox', { name: 'Country' })).toHaveValue('New Zealand');
+    expect(screen.getByRole('heading', { name: 'New Zealand: elective wait by year' })).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Key measures for every country' })).toBeInTheDocument();
+  });
+
   it('an unknown hash falls back to the summary', () => {
     show('nope');
     expect(screen.getByRole('heading', { level: 2, name: 'Summary' })).toBeInTheDocument();

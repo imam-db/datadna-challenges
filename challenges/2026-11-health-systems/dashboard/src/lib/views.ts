@@ -2,7 +2,7 @@
 // Every chart card can show its table instead of the chart ("Table" switch).
 import type { EChartsCoreOption } from '../charts/echarts';
 import { COLORS, PALETTE } from '../charts/echarts';
-import type { ByPhase, DashboardData, Phase, Trend } from './types';
+import type { ByPhase, CountryProfile, DashboardData, Phase, Profile, Trend } from './types';
 
 export type Cell = string | number | null;
 export interface Table {
@@ -525,3 +525,67 @@ export function regionsPerCountry(d: DashboardData): View {
     table: { columns: ['Country', 'Income group', 'WHO region', 'EU member', 'Regions'], rows: [...c].reverse().map((x) => [x.country, x.income_group, x.who_region, x.eu ? 'Yes' : 'No', x.regions]) },
   };
 }
+
+// Countries tab: one country against all regions and the EU members. Each view takes the chosen country.
+const CUTS = (c: CountryProfile, d: DashboardData): [string, Profile, string][] => [
+  [c.country, c, COLORS.accent], ['All regions', d.by_country.all, COLORS.slate], ['EU members', d.by_country.eu, COLORS.blue],
+];
+const lineSeries = (name: string, color: string, data: (number | null)[], width = 2) => ({ name, type: 'line', symbolSize: 6, lineStyle: { width, color }, itemStyle: { color }, data });
+
+/** ICU occupancy and ED 4-hour performance by phase, for one country against all regions. */
+export function countryPhases(d: DashboardData, c: CountryProfile): View {
+  const all = d.by_country.all;
+  return {
+    option: {
+      grid: { ...GRID, top: 52 }, legend: { top: 0, left: 0 }, tooltip: tip(),
+      xAxis: { type: 'category', data: PHASES },
+      yAxis: pctAxis({ min: 40, max: 100 }),
+      series: [
+        lineSeries(`${c.country}: ICU occupancy`, COLORS.bad, c.phases.map((x) => x.icu), 3),
+        lineSeries('All regions: ICU occupancy', COLORS.bad, all.phases.map((x) => x.icu), 1),
+        lineSeries(`${c.country}: ED within 4 hours`, COLORS.blue, c.phases.map((x) => x.ed), 3),
+        lineSeries('All regions: ED within 4 hours', COLORS.blue, all.phases.map((x) => x.ed), 1),
+      ].map((s, i) => (i % 2 ? { ...s, lineStyle: { ...s.lineStyle, type: 'dashed' }, symbol: 'none' } : s)),
+    },
+    table: {
+      columns: ['Phase', `${c.country} ICU %`, 'All regions ICU %', `${c.country} ED %`, 'All regions ED %'],
+      rows: PHASES.map((p, i) => [p, c.phases[i].icu, all.phases[i].icu, c.phases[i].ed, all.phases[i].ed]),
+    },
+  };
+}
+
+/** Excess deaths by quarter, one country against all regions. */
+export function countryExcess(d: DashboardData, c: CountryProfile): View {
+  const q = d.by_country.quarters;
+  return {
+    option: {
+      grid: { ...GRID, top: 44 }, legend: { top: 0, left: 0 }, tooltip: tip(' per 100,000', 1),
+      xAxis: { type: 'category', data: q, axisLabel: { formatter: quarterLabel, interval: 0 } },
+      yAxis: { type: 'value' },
+      series: [
+        { name: c.country, type: 'bar', barWidth: '70%', itemStyle: { color: COLORS.warn }, data: c.excess_quarters, markArea: phaseBands(d.shock.quarters) },
+        { ...lineSeries('All regions', COLORS.body, d.by_country.all.excess_quarters), showSymbol: false, lineStyle: { color: COLORS.body, type: 'dashed', width: 2 } },
+      ],
+    },
+    table: { columns: ['Quarter', `${c.country} per 100,000`, 'All regions per 100,000'], rows: q.map((x, i) => [x, c.excess_quarters[i], d.by_country.all.excess_quarters[i]]) },
+  };
+}
+
+/** A yearly measure for the country, all regions and the EU members. */
+function countryYears(d: DashboardData, c: CountryProfile, key: 'wait' | 'spend' | 'burnout' | 'vacancy', unit: string, axis: Record<string, unknown>): View {
+  const cuts = CUTS(c, d);
+  const years = c.years.map((y) => String(y.year));
+  return {
+    option: {
+      grid: { ...GRID, top: 44 }, legend: { top: 0, left: 0 }, tooltip: tip(unit, key === 'spend' ? 0 : 1),
+      xAxis: { type: 'category', data: years },
+      yAxis: { type: 'value', ...axis },
+      series: cuts.map(([name, prof, color], i) => lineSeries(name, color, prof.years.map((y) => y[key]), i === 0 ? 3 : 2)),
+    },
+    table: { columns: ['Year', ...cuts.map(([name]) => name)], rows: years.map((y, i) => [y, ...cuts.map(([, prof]) => prof.years[i][key])]) },
+  };
+}
+
+export const countryWaits = (d: DashboardData, c: CountryProfile) => countryYears(d, c, 'wait', ' weeks', { min: 0 });
+export const countryVacancy = (d: DashboardData, c: CountryProfile) => countryYears(d, c, 'vacancy', '%', { min: 0, axisLabel: { formatter: '{value}%' } });
+export const countryBurnout = (d: DashboardData, c: CountryProfile) => countryYears(d, c, 'burnout', '', { min: 40, max: 85 });

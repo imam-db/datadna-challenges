@@ -103,10 +103,24 @@ describe('views', () => {
     expect(v.beveridgeRecovery(data).table.rows).toHaveLength(12);
   });
 
+  it('country views work for every country and agree with the other tabs', () => {
+    for (const c of data.by_country.countries) {
+      for (const f of [v.countryPhases, v.countryExcess, v.countryWaits, v.countryVacancy, v.countryBurnout]) {
+        const t = f(data, c).table;
+        expect(t.rows.length, c.country).toBeGreaterThan(0);
+        for (const r of t.rows) expect(r.length).toBe(t.columns.length);
+      }
+    }
+    const uk = data.by_country.countries.find((c) => c.country === 'United Kingdom')!;
+    expect(uk.summary.wait_2024_2019).toBe(data.electives.uk_eu_by_year.find((x) => x.year === 2024)!.uk_vs_2019);
+    expect(uk.summary.excess_post).toBe(data.shock.excess_by_country.find((x) => x.country === 'United Kingdom')!.post);
+    expect(data.by_country.all.summary.wait_2021_2019).toBe(data.electives.ratio_2021_2019);
+  });
+
   it('every view has a table with as many cells per row as columns', () => {
     const views = Object.entries(v).filter(([name, f]) => typeof f === 'function' && !['pct', 'shortRegion'].includes(name));
     for (const [name, f] of views) {
-      const t = (f as unknown as (d: DashboardData) => v.View)(data).table;
+      const t = (f as unknown as (d: DashboardData, c: unknown) => v.View)(data, data.by_country.countries[0]).table;
       expect(t.rows.length, name).toBeGreaterThan(0);
       for (const r of t.rows) expect(r.length, name).toBe(t.columns.length);
     }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { DashboardData } from './lib/types';
-import { DiseaseTab, ElectivesTab, MethodTab, ShockTab, SpendingTab, SummaryTab, WorkforceTab } from './tabs/Tabs';
+import { CountriesTab, DiseaseTab, ElectivesTab, MethodTab, ShockTab, SpendingTab, SummaryTab, WorkforceTab } from './tabs/Tabs';
 
 export const TABS = [
   { id: 'summary', label: 'Summary', blurb: 'What the board needs to know about 2018 to 2024, and what to do first.' },
@@ -9,6 +9,7 @@ export const TABS = [
   { id: 'spending', label: 'Spending', blurb: 'Health spending per person, the United Kingdom against the EU members.' },
   { id: 'workforce', label: 'Workforce', blurb: 'Burnout and vacancies over time, how they relate, and the United Kingdom against its peers.' },
   { id: 'disease', label: 'Disease trends', blurb: 'Recorded chronic disease and cancer, by WHO region and income group.' },
+  { id: 'countries', label: 'Countries', blurb: 'One country at a time, against all regions and the EU members. The brief: look at countries, not only the overall average.' },
   { id: 'method', label: 'Method', blurb: 'How each number is measured, the rows behind it, and what the data cannot show.' },
 ] as const;
 export type TabId = (typeof TABS)[number]['id'];
@@ -16,14 +17,28 @@ export type TabId = (typeof TABS)[number]['id'];
 const GITHUB = 'https://github.com/imam-db/datadna-challenges/tree/main/challenges/2026-11-health-systems';
 
 function tabFromHash(): TabId {
-  const h = window.location.hash.replace('#', '');
+  const h = window.location.hash.replace('#', '').split('/')[0];
   return (TABS.find((t) => t.id === h)?.id ?? 'summary') as TabId;
+}
+
+/** What follows the tab id in the hash, e.g. the country in #countries/Japan. */
+function paramFromHash(): string {
+  const rest = window.location.hash.replace('#', '').split('/').slice(1).join('/');
+  try {
+    return decodeURIComponent(rest);
+  } catch {
+    return '';
+  }
 }
 
 export function App({ data }: { data: DashboardData }) {
   const [tab, setTab] = useState<TabId>(tabFromHash);
+  const [param, setParam] = useState(paramFromHash);
   useEffect(() => {
-    const on = () => setTab(tabFromHash());
+    const on = () => {
+      setTab(tabFromHash());
+      setParam(paramFromHash());
+    };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
@@ -35,6 +50,7 @@ export function App({ data }: { data: DashboardData }) {
     spending: <SpendingTab data={data} />,
     workforce: <WorkforceTab data={data} />,
     disease: <DiseaseTab data={data} />,
+    countries: <CountriesTab data={data} country={param} />,
     method: <MethodTab data={data} />,
   }[tab];
 

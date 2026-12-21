@@ -16,6 +16,7 @@ export interface DashboardData {
     elective_ratio: number; uk_vs_2019_2024: number; uk_to_eu_2024: number;
     spend_ratio: number; vacancy_ratio: number; burnout_peak_year: number; burnout_peak: number;
   };
+  short: Item[];
   findings: Item[];
   recommendations: Item[];
   method: Item[];
@@ -61,12 +62,33 @@ export interface DashboardData {
     burnout_uk_other_hi: { year: number; uk: number; other_high_income: number }[];
     burnout_change_2022_2024: { uk: number; other_high_income: number };
   };
+  by_country: { quarters: string[]; all: Profile; eu: Profile; countries: CountryProfile[] };
   disease: {
     years: number[];
     cvd: Trend[];
     diabetes: Trend[];
     cancer: { income_group: string; y2018: number; y2024: number; slope: number; pct_a_year: number; years: number[]; falls_every_year: boolean; rises_every_year: boolean }[];
   };
+}
+
+/** One cut (a country, all regions or the EU members) for the Countries tab. */
+export interface Profile {
+  phases: { phase: Phase; icu: number; ed: number; excess: number; respiratory: number }[];
+  years: { year: number; wait: number; spend: number; burnout: number; vacancy: number }[];
+  excess_quarters: number[];
+  summary: {
+    icu_change: number; ed_recovery: number; ed_post_gap: number; excess_post: number;
+    wait_2021_2019: number; wait_2024_2019: number; spend: number; vacancy: number; burnout_2024: number;
+  };
+}
+
+export interface CountryProfile extends Profile {
+  country: string;
+  who_region: string;
+  income_group: string;
+  model: string;
+  eu: boolean;
+  regions: number;
 }
 
 export interface Trend {

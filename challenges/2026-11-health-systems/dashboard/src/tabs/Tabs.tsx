@@ -1,4 +1,4 @@
-import { ChartCard, Kpi } from '../components/Card';
+import { ChartCard, DataTable, Kpi } from '../components/Card';
 import { facts, listOf, words } from '../lib/facts';
 import type { DashboardData, Item } from '../lib/types';
 import * as v from '../lib/views';
@@ -42,9 +42,15 @@ export function SummaryTab({ data }: { data: DashboardData }) {
         view={v.shockTrend(data)} height={300}
       />
       <div className="grid gap-4 xl:grid-cols-2">
-        <List title="Top findings" items={data.findings} />
+        <List title="Top findings" items={data.short} />
         <List title="Recommendations for the board" items={data.recommendations} />
       </div>
+      <details className="rounded-xl border border-line bg-surface p-4">
+        <summary className="cursor-pointer text-sm font-medium text-body">Findings in full, with every cut</summary>
+        <div className="mt-3">
+          <List title="Top findings in full" items={data.findings} />
+        </div>
+      </details>
     </div>
   );
 }
@@ -281,6 +287,89 @@ export function MethodTab({ data }: { data: DashboardData }) {
         <List title="How the numbers are measured" items={data.method} />
         <List title="What the data cannot show" items={data.caveats} />
       </div>
+    </div>
+  );
+}
+
+export function CountriesTab({ data, country }: { data: DashboardData; country: string }) {
+  const list = data.by_country.countries;
+  const c = list.find((x) => x.country === country) ?? list.find((x) => x.country === 'United Kingdom')!;
+  const all = data.by_country.all.summary;
+  const s = c.summary;
+  const choose = (name: string) => {
+    window.location.hash = `countries/${encodeURIComponent(name)}`;
+  };
+  const diff = (x: number, y: number, d = 1, unit = '') => `${x >= y ? '+' : '−'}${Math.abs(x - y).toFixed(d)}${unit}`;
+  const rows = [...list].sort((a, b) => a.country.localeCompare(b.country));
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-xs text-muted">
+          Country
+          <select
+            value={c.country} onChange={(e) => choose(e.target.value)}
+            className="rounded border border-line bg-surface px-2 py-1.5 text-sm text-body"
+          >
+            {rows.map((x) => <option key={x.country} value={x.country}>{x.country}</option>)}
+          </select>
+        </label>
+        <p className="pb-1.5 text-xs text-muted">
+          {c.who_region} · {c.income_group} · {c.model} model · {c.eu ? 'EU member' : 'not an EU member'} · {c.regions} health system regions
+        </p>
+      </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <Kpi label="ICU rise, acute phase" value={`+${s.icu_change.toFixed(1)} pts`} caption={`all regions +${all.icu_change.toFixed(1)}`} />
+        <Kpi label="ED within 4 hours, Recovery" value={fmtPct(s.ed_recovery)} caption={`all regions ${fmtPct(all.ed_recovery)}`} tone={s.ed_recovery < all.ed_recovery ? 'bad' : 'accent'} />
+        <Kpi label="Excess deaths after" value={s.excess_post.toFixed(1)} caption={`per 100,000 a quarter; all regions ${all.excess_post.toFixed(1)}`} tone={s.excess_post > all.excess_post ? 'bad' : 'accent'} />
+        <Kpi label="Elective wait, 2024 ÷ 2019" value={times(s.wait_2024_2019)} caption={`2021: ${times(s.wait_2021_2019)}; all regions ${times(all.wait_2024_2019)} in 2024`} tone={s.wait_2024_2019 > all.wait_2024_2019 ? 'bad' : 'accent'} />
+        <Kpi label="Spending per person" value={usd(s.spend)} caption={`2018–2024; all regions ${usd(all.spend)}`} />
+        <Kpi label="Vacancy rate" value={fmtPct(s.vacancy)} caption={`all survey years; all regions ${fmtPct(all.vacancy)}`} tone={s.vacancy > all.vacancy ? 'warn' : 'accent'} />
+      </div>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <ChartCard
+          title={`${c.country}: acute care by phase`}
+          why={`ICU occupancy rose ${s.icu_change.toFixed(1)} points in the acute phase (all regions ${all.icu_change.toFixed(1)}). After the pandemic, ED 4-hour performance is ${diff(s.ed_post_gap, 0)} points against its own Pre-Pandemic level (all regions ${diff(all.ed_post_gap, 0)}).`}
+          how="Mean of the country's region-quarters in each phase. Dashed: all regions."
+          view={v.countryPhases(data, c)}
+        />
+        <ChartCard
+          title={`${c.country}: excess deaths by quarter`}
+          why={`After the pandemic ${c.country} averages ${s.excess_post.toFixed(1)} excess deaths per 100,000 a quarter, ${diff(s.excess_post, all.excess_post)} against all regions.`}
+          how="Deaths above the 2015–2019 expected level, per 100,000; can be negative. Dashed: all regions."
+          view={v.countryExcess(data, c)}
+        />
+        <ChartCard
+          className="xl:col-span-2"
+          title={`${c.country}: elective wait by year`}
+          why={`The wait was ${times(s.wait_2021_2019)} its 2019 level in 2021 and ${times(s.wait_2024_2019)} in 2024; for all regions ${times(all.wait_2021_2019)} and ${times(all.wait_2024_2019)}.`}
+          how="Median elective wait in weeks; mean of the region-quarters in each year."
+          view={v.countryWaits(data, c)}
+        />
+        <ChartCard
+          title={`${c.country}: vacancy rate`}
+          why={`Vacancies average ${fmtPct(s.vacancy)} over the survey years, against ${fmtPct(all.vacancy)} for all regions.`}
+          how="Funded clinical posts vacant at the survey date; mean of the country's regions in each survey year."
+          view={v.countryVacancy(data, c)}
+        />
+        <ChartCard
+          title={`${c.country}: burnout`}
+          why={`Burnout was ${s.burnout_2024.toFixed(1)} in 2024, against ${all.burnout_2024.toFixed(1)} for all regions.`}
+          how="Burnout index, 0 (none) to 100 (severe), annual staff survey; mean of the country's regions in each year."
+          view={v.countryBurnout(data, c)}
+        />
+      </div>
+      <section className="rounded-xl border border-line bg-surface p-4" aria-labelledby="all-countries">
+        <h3 id="all-countries" className="mb-1 text-sm font-medium text-body">All countries</h3>
+        <p className="mb-3 text-xs text-muted">The same numbers for every country, to see how widely they vary. Choose a row's country above to see its charts.</p>
+        <DataTable
+          caption="Key measures for every country"
+          columns={['Country', 'Model', 'ICU rise (pts)', 'ED in Recovery %', 'Excess deaths after', 'Wait 2021 ÷ 2019', 'Wait 2024 ÷ 2019', 'Spend per person ($)', 'Vacancy %', 'Burnout 2024']}
+          rows={[
+            ...rows.map((x) => [x.country, x.model, x.summary.icu_change, x.summary.ed_recovery, x.summary.excess_post, x.summary.wait_2021_2019, x.summary.wait_2024_2019, x.summary.spend, x.summary.vacancy, x.summary.burnout_2024]),
+            ['All regions', '', all.icu_change, all.ed_recovery, all.excess_post, all.wait_2021_2019, all.wait_2024_2019, all.spend, all.vacancy, all.burnout_2024],
+          ]}
+        />
+      </section>
     </div>
   );
 }

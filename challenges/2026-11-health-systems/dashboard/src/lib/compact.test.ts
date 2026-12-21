@@ -54,7 +54,8 @@ describe('compact chart layout for narrow screens', () => {
     const views = Object.entries(v).filter(([name, f]) => typeof f === 'function' && !['pct', 'shortRegion'].includes(name));
     expect(views.length).toBeGreaterThan(18);
     for (const [, f] of views) {
-      const view = (f as unknown as (d: DashboardData) => v.View)(data);
+      // Country views also take a country; the others ignore the second argument.
+      const view = (f as unknown as (d: DashboardData, c: unknown) => v.View)(data, data.by_country.countries[0]);
       expect(() => compact(view.option, 340)).not.toThrow();
     }
   });

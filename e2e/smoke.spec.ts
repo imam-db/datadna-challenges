@@ -86,9 +86,9 @@ for (const tab of DEC_TABS) {
   });
 }
 
-// November 2026 (health system performance): same checks for its seven tabs.
+// November 2026 (health system performance): same checks for its eight tabs.
 const NOV = '/2026-11-health-systems/dashboard/';
-const NOV_TABS = ['summary', 'shock', 'electives', 'spending', 'workforce', 'disease', 'method'];
+const NOV_TABS = ['summary', 'shock', 'electives', 'spending', 'workforce', 'disease', 'countries', 'method'];
 
 test('the gallery lists the November 2026 entry and links to its dashboard', async ({ page }) => {
   const problems = watch(page);

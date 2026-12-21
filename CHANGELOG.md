@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | November 2026: countries and a shorter summary | Countries tab with a country picker (six KPIs and five charts against all regions, plus a table of every country); Summary shows one line per finding, the full findings fold out | [Spec](docs/specs/2026-11-health-systems.md#2026-12-21-a-view-by-country-a-shorter-summary) |
 | 2026-12-21 | November 2026: excess deaths, model, diabetes | Excess deaths still 10.3 per 100,000 a quarter after the pandemic, above zero in 31 of 32 countries; health system model does not explain elective recovery (Beveridge systems 1.01× to 1.99× their 2019 wait in 2024); diabetes is age-adjusted, so its rise is not ageing | [Spec](docs/specs/2026-11-health-systems.md#2026-12-21-excess-deaths-health-system-model-diabetes-age-adjusted) |
 | 2026-12-21 | November 2026 analysis, dashboard and entry | Health system performance (practice): five analysis scripts, findings, a seven-tab dashboard live at `/2026-11-health-systems/dashboard/` and a third gallery entry; elective waits 1.88× in 2021, the United Kingdom 1.35× the EU in 2024 | [Spec](docs/specs/2026-11-health-systems.md) |
 | 2026-12-21 | December 2026: narrow charts | Compact chart layout below 420 px: wrapped labels, one legend line at the top, no colliding text on phones or 1280 px laptops | [Spec](docs/specs/2026-12-wealdmere.md#2026-12-21-narrow-charts-phones-and-the-three-column-grid) |
@@ -40,6 +41,16 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-21: November 2026, countries and a shorter summary
+
+### Added
+- `analysis/scripts/07_countries.py`: per-country phase, year and quarter means for the dashboard, with the same for all regions and the EU members, and checks against the other scripts (UK wait 1.99× its 2019 level, excess deaths 15.1; all regions 1.88×).
+- Countries tab: a country picker kept in the hash (`#countries/Japan`), six KPIs against all regions, five charts (acute care by phase, excess deaths by quarter, elective wait, vacancy rate, burnout) and a table of the key measures for every country. 4 dashboard tests (42 in all); the smoke tests cover the new tab, including phone width.
+- `findings.md`: an "In short" section, one sentence per top finding.
+
+### Changed
+- Summary tab: one line per finding; the full findings are folded into "Findings in full, with every cut". Gallery image retaken, now 1600×1423.
 
 ## 2026-12-21: November 2026, excess deaths, health system model, diabetes
 

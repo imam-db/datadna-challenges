@@ -19,6 +19,16 @@ Every number is the mean of the rows in its cut (region-quarters, or region-year
 | Burnout and vacancy rate, correlation | **r = 0.58** | 1,484 region-years; 0.73 within countries, 0.16 between country averages |
 | Recorded cancer incidence, per 100,000 a year | **+3.9 high income, −1.4 low income** | Least-squares slope of yearly averages, 2018–2024 |
 
+## In short
+
+One line per top finding, for the dashboard's summary; the full findings, with every cut, follow.
+
+1. **Emergency care and excess deaths have not recovered.** ICU occupancy went from 72.3% to 81.8% and back, but only 70.3% of ED patients are seen within 4 hours after the pandemic (81.1% before), and excess deaths are still above zero in 31 of 32 countries.
+2. **Elective waits nearly doubled; the UK has not come back.** Waits were 1.88 times longer in 2021 than 2019. The Nordic countries and Germany were near 2019 by late 2022; the UK was 1.99 times its 2019 wait in 2024, 1.35 times the EU's.
+3. **The UK spends 14% less per person than the EU.** $4,781 against $5,537, 0.86 times in every year from 2018 to 2024.
+4. **Burnout moves with vacancies; the UK is recovering half as fast.** Burnout peaked at 72.3 in 2022 and correlates with vacancies at r = 0.58. UK vacancies are 1.66 times the EU's, and UK burnout fell 4.2 points after 2022 against 8.8 elsewhere.
+5. **Chronic disease rises everywhere at the same pace.** Cardiovascular disease rises 0.13 to 0.19 points a year and age-adjusted diabetes 0.11 to 0.13 in every region; recorded cancer falls in low-income countries, likely a recording effect.
+
 ## Top findings
 
 1. **The shock hit intensive care first; emergency departments and excess deaths have not recovered.** ICU occupancy rose from 72.3% (Pre-Pandemic) to 81.8% in the Acute Pandemic phase and was back at 72.2% Post-Pandemic; the rise ran from 0.5 points (Australia) to 19.9 (Egypt), and the five Western Pacific countries and Norway peaked in Recovery instead. Emergency department 4-hour performance fell furthest in Recovery, 65.1% against 81.1% before (lowest quarter 2022 Q3, 64.6%), and is 70.3% Post-Pandemic, still 10.8 points short. Excess deaths peaked at 31.7 per 100,000 in 2021 Q1 and averaged 10.3 Post-Pandemic, still above zero in 31 of 32 countries, though down to 5.9 by 2024 Q4. Recorded respiratory illness rose 20% in the Acute phase (8.88% to 10.69% of the population a quarter) and was back at 8.86% Post-Pandemic.
@@ -117,7 +127,7 @@ Diabetes is age-adjusted (adults aged 20 to 79); cardiovascular disease is crude
 - **Trend slopes.** Least-squares slope of the yearly averages on the year, 2018–2024, in points (or cases per 100,000) a year; the endpoint estimate is shown beside it in the dashboard.
 - **Burnout and vacancies.** Pearson correlation across all 1,484 region-years; within countries after removing each country's own mean; between the 32 country averages.
 - **Check.** The scripts assert the row counts (5,936 and 1,484), 32 countries, 10 EU members, the United Kingdom outside the EU, and that every fact row's country matches its region's country.
-- **Scripts.** `analysis/scripts/01_shock.py` to `05_disease.py`, then `06_dashboard_data.py` for the dashboard, run from `challenges/2026-11-health-systems/`.
+- **Scripts.** `analysis/scripts/01_shock.py` to `05_disease.py`, `07_countries.py` for the per-country view, then `06_dashboard_data.py` for the dashboard, run from `challenges/2026-11-health-systems/`.
 
 ## What the data cannot show
 

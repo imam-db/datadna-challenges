@@ -36,7 +36,7 @@ def md_bullets(name):
     return [{"title": m.group(1).strip().rstrip("."), "text": clean(m.group(2))} for m in re.finditer(r"^- \*\*(.+?)\*\*\s*(.+)$", section(name), re.M)]
 
 
-shock, elect, spend, work, dis = (read(f) for f in ("shock.json", "electives.json", "spending.json", "workforce.json", "disease.json"))
+shock, elect, spend, work, dis, ctry = (read(f) for f in ("shock.json", "electives.json", "spending.json", "workforce.json", "disease.json", "countries.json"))
 phase = {x["phase"]: x for x in shock["by_phase"]}
 t = load()
 regions = (t["system"].merge(t["country"], on="country_id").groupby(["country_name", "income_group", "who_region", "is_eu_member"]).size()
@@ -53,6 +53,7 @@ data = {
         "spend_ratio": spend["uk_to_eu"], "vacancy_ratio": work["uk_eu_vacancy"]["ratio"],
         "burnout_peak_year": work["burnout_peak"]["year"], "burnout_peak": work["burnout_peak"]["burnout"],
     },
+    "short": md_list("In short"),
     "findings": md_list("Top findings"),
     "recommendations": md_list("Recommendations for the board"),
     "method": md_bullets("Method notes"),
@@ -62,13 +63,17 @@ data = {
     "spending": spend,
     "workforce": work,
     "disease": dis,
+    "by_country": ctry,
 }
 
 text = json.dumps(data, ensure_ascii=False)
 for key in IDS:
     assert f'"{key}"' not in text, f"identifier {key} must not be published"
+assert len(data["short"]) == len(data["findings"]), "one short line per top finding"
+assert [len(x["text"]) < 260 for x in data["short"]] == [True] * len(data["short"]), "short means short"
 assert len(data["findings"]) == 5 and len(data["recommendations"]) == 5, (len(data["findings"]), len(data["recommendations"]))
 assert len(data["method"]) >= 6 and len(data["caveats"]) >= 3
+assert [c["country"] for c in ctry["countries"]] == sorted(c["country"] for c in data["countries"])
 assert sum(c["regions"] for c in data["countries"]) == 212 and len(data["countries"]) == 32
 assert len(work["points"]) == 1484 and len(shock["quarters"]) == 28 and len(elect["by_country"]) == 32
 (OUT / "dashboard.json").write_text(text, encoding="utf-8")
