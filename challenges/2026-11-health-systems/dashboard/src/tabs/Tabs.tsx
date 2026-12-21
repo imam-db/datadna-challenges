@@ -1,4 +1,5 @@
 import { ChartCard, DataTable, Kpi } from '../components/Card';
+import { MoreDetail } from '../components/MoreDetail';
 import { facts, listOf, words } from '../lib/facts';
 import type { DashboardData, Item } from '../lib/types';
 import * as v from '../lib/views';
@@ -74,56 +75,58 @@ export function ShockTab({ data }: { data: DashboardData }) {
     <div className="space-y-4">
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="ICU and respiratory illness are back to normal; emergency 4-hour performance is not"
-          why={`ICU occupancy rose ${(f.acute.icu_occupancy_pct - f.pre.icu_occupancy_pct).toFixed(1)} points in the acute phase and was back at ${fmtPct(f.post.icu_occupancy_pct)} after. Emergency departments went the other way: ${fmtPct(f.recovery.ed_4hr_pct)} seen within four hours in Recovery, ${fmtPct(f.post.ed_4hr_pct)} after, against ${fmtPct(f.pre.ed_4hr_pct)} before.`}
-          how="Mean of all region-quarters in each phase (dim_date pandemic_phase)."
-          view={v.byPhase(data)}
-        />
-        <ChartCard
-          title="Respiratory illness rose in the acute phase and is back at its old level"
-          why={`Up ${f.respiratoryRisePct.toFixed(0)}% in the acute phase (${fmtPct(f.pre.respiratory_illness_pct, 2)} to ${fmtPct(f.acute.respiratory_illness_pct, 2)} of the population a quarter) and back at ${fmtPct(f.post.respiratory_illness_pct, 2)} after the pandemic.`}
-          how="Share of the population with a recorded respiratory illness that quarter; mean of all regions."
-          view={v.respiratoryTrend(data)}
-        />
-        <ChartCard
-          title="ICU occupancy rose in every country; some peaked later, in Recovery"
-          why={`From ${f.icuSmallest.change.toFixed(1)} points (${f.icuSmallest.country}) to ${f.icuLargest.change.toFixed(1)} (${f.icuLargest.country}). In amber: ${listOf(f.recoveryPeak)} peaked later, in Recovery, a later wave rather than a smaller one.`}
-          how="Acute Pandemic minus Pre-Pandemic ICU occupancy, mean of the country's region-quarters, in points. Amber: highest phase is Recovery."
-          view={v.icuByCountry(data)} height={720} className="xl:row-span-2"
-        />
-        <ChartCard
-          title="Every region's emergency departments fell furthest in Recovery"
-          why={`Every region has the same shape: lowest in Recovery, part-recovered after. The lowest quarter overall is ${f.edLowest.quarter} (${fmtPct(f.edLowest.ed)}).`}
-          how="Mean of the region-quarters in each WHO region and phase. Eastern Mediterranean and South-East Asia are one country each."
-          view={v.edByRegion(data)}
-        />
-      </div>
-      <div className="grid gap-4 xl:grid-cols-2">
-        <ChartCard
-          title={`Excess deaths peaked in ${data.shock.excess_peak.quarter} and are still above zero`}
-          why={`Excess deaths peaked at ${data.shock.excess_peak.excess.toFixed(1)} per 100,000 in ${data.shock.excess_peak.quarter} and stayed high through Recovery. After the pandemic they average ${f.post.excess_mortality_per_100k.toFixed(1)}, falling to ${f.excessLast.excess.toFixed(1)} by ${f.excessLast.quarter}, but not yet back to zero: the shock lasted longer here than in intensive care.`}
-          how="Deaths in the quarter above the 2015–2019 expected level, per 100,000; can be negative. Mean of all region-quarters. Amber: Post-Pandemic."
-          view={v.excessTrend(data)}
-        />
-        <ChartCard
           title={`Excess deaths are still above the expected level in ${data.shock.excess_still_above} of ${data.meta.countries} countries`}
           why={`Still above the expected level in ${data.shock.excess_still_above} of ${data.meta.countries} countries; ${listOf(f.excessBelow)} is the only one below it. Highest in ${f.excessHighest.country} (${f.excessHighest.post.toFixed(1)}); the United Kingdom is ${f.excessUkRank === 5 ? 'fifth' : `number ${f.excessUkRank}`} (${f.excessUk.toFixed(1)}).`}
           how="Post-Pandemic (2023 Q1–2024 Q4) mean of the country's region-quarters, per 100,000 a quarter. The table has every phase."
           view={v.excessByCountry(data)} height={720} className="xl:row-span-2"
         />
         <ChartCard
-          title="Readmissions and length of stay did not move in any phase"
-          why={`Readmissions within 30 days stayed between ${fmtPct(Math.min(f.pre.readmission_30d_pct, f.acute.readmission_30d_pct, f.recovery.readmission_30d_pct, f.post.readmission_30d_pct), 2)} and ${fmtPct(Math.max(f.pre.readmission_30d_pct, f.acute.readmission_30d_pct, f.recovery.readmission_30d_pct, f.post.readmission_30d_pct), 2)}, and length of stay at about ${f.pre.avg_length_of_stay_days.toFixed(1)} days, in every phase: no pattern there.`}
-          how="Mean of all region-quarters in each phase."
-          view={v.flatMetrics(data)}
+          title="ICU and respiratory illness are back to normal; emergency 4-hour performance is not"
+          why={`ICU occupancy rose ${(f.acute.icu_occupancy_pct - f.pre.icu_occupancy_pct).toFixed(1)} points in the acute phase and was back at ${fmtPct(f.post.icu_occupancy_pct)} after. Emergency departments went the other way: ${fmtPct(f.recovery.ed_4hr_pct)} seen within four hours in Recovery, ${fmtPct(f.post.ed_4hr_pct)} after, against ${fmtPct(f.pre.ed_4hr_pct)} before.`}
+          how="Mean of all region-quarters in each phase (dim_date pandemic_phase)."
+          view={v.byPhase(data)}
         />
         <ChartCard
-          title="Beds fell a little every year; all-cause deaths rose and came back down"
-          why={`Beds per 1,000 fell a little every year, ${slow[0].beds.toFixed(2)} to ${slow[slow.length - 1].beds.toFixed(2)}, with no pandemic step. All-cause deaths per 1,000 rose to ${Math.max(...slow.map((x) => x.mortality)).toFixed(2)} and were ${slow[slow.length - 1].mortality.toFixed(2)} in ${slow[slow.length - 1].year}, the same shape as excess deaths.`}
-          how="Mean of all region-quarters in each calendar year. Deaths per 1,000 is a crude rate: part of a country's level is the age of its population."
-          view={v.slowMeasures(data)}
+          title={`Excess deaths peaked in ${data.shock.excess_peak.quarter} and are still above zero`}
+          why={`Excess deaths peaked at ${data.shock.excess_peak.excess.toFixed(1)} per 100,000 in ${data.shock.excess_peak.quarter} and stayed high through Recovery. After the pandemic they average ${f.post.excess_mortality_per_100k.toFixed(1)}, falling to ${f.excessLast.excess.toFixed(1)} by ${f.excessLast.quarter}, but not yet back to zero: the shock lasted longer here than in intensive care.`}
+          how="Deaths in the quarter above the 2015–2019 expected level, per 100,000; can be negative. Mean of all region-quarters. Amber: Post-Pandemic."
+          view={v.excessTrend(data)}
         />
       </div>
+      <MoreDetail count={5}>
+        <div className="grid gap-4 xl:grid-cols-2">
+          <ChartCard
+            title="ICU occupancy rose in every country; some peaked later, in Recovery"
+            why={`From ${f.icuSmallest.change.toFixed(1)} points (${f.icuSmallest.country}) to ${f.icuLargest.change.toFixed(1)} (${f.icuLargest.country}). In amber: ${listOf(f.recoveryPeak)} peaked later, in Recovery, a later wave rather than a smaller one.`}
+            how="Acute Pandemic minus Pre-Pandemic ICU occupancy, mean of the country's region-quarters, in points. Amber: highest phase is Recovery."
+            view={v.icuByCountry(data)} height={720} className="xl:row-span-2"
+          />
+          <ChartCard
+            title="Respiratory illness rose in the acute phase and is back at its old level"
+            why={`Up ${f.respiratoryRisePct.toFixed(0)}% in the acute phase (${fmtPct(f.pre.respiratory_illness_pct, 2)} to ${fmtPct(f.acute.respiratory_illness_pct, 2)} of the population a quarter) and back at ${fmtPct(f.post.respiratory_illness_pct, 2)} after the pandemic.`}
+            how="Share of the population with a recorded respiratory illness that quarter; mean of all regions."
+            view={v.respiratoryTrend(data)}
+          />
+          <ChartCard
+            title="Every region's emergency departments fell furthest in Recovery"
+            why={`Every region has the same shape: lowest in Recovery, part-recovered after. The lowest quarter overall is ${f.edLowest.quarter} (${fmtPct(f.edLowest.ed)}).`}
+            how="Mean of the region-quarters in each WHO region and phase. Eastern Mediterranean and South-East Asia are one country each."
+            view={v.edByRegion(data)}
+          />
+          <ChartCard
+            title="Readmissions and length of stay did not move in any phase"
+            why={`Readmissions within 30 days stayed between ${fmtPct(Math.min(f.pre.readmission_30d_pct, f.acute.readmission_30d_pct, f.recovery.readmission_30d_pct, f.post.readmission_30d_pct), 2)} and ${fmtPct(Math.max(f.pre.readmission_30d_pct, f.acute.readmission_30d_pct, f.recovery.readmission_30d_pct, f.post.readmission_30d_pct), 2)}, and length of stay at about ${f.pre.avg_length_of_stay_days.toFixed(1)} days, in every phase: no pattern there.`}
+            how="Mean of all region-quarters in each phase."
+            view={v.flatMetrics(data)}
+          />
+          <ChartCard
+            title="Beds fell a little every year; all-cause deaths rose and came back down"
+            why={`Beds per 1,000 fell a little every year, ${slow[0].beds.toFixed(2)} to ${slow[slow.length - 1].beds.toFixed(2)}, with no pandemic step. All-cause deaths per 1,000 rose to ${Math.max(...slow.map((x) => x.mortality)).toFixed(2)} and were ${slow[slow.length - 1].mortality.toFixed(2)} in ${slow[slow.length - 1].year}, the same shape as excess deaths.`}
+            how="Mean of all region-quarters in each calendar year. Deaths per 1,000 is a crude rate: part of a country's level is the age of its population."
+            view={v.slowMeasures(data)}
+          />
+        </div>
+      </MoreDetail>
     </div>
   );
 }
@@ -146,46 +149,16 @@ export function ElectivesTab({ data }: { data: DashboardData }) {
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title="Elective waits nearly doubled by 2021 and have not come back"
-          why={`Waits were ${e.by_year[1].wait.toFixed(1)} weeks in 2019, peaked in 2021 at ${e.by_year[3].wait.toFixed(1)} and were ${e.by_year[e.by_year.length - 1].wait.toFixed(1)} in ${e.by_year[e.by_year.length - 1].year}, still above where they started.`}
-          how="Median elective wait in weeks; mean of all region-quarters in each calendar year."
-          view={v.waitsByYear(data)}
-        />
-        <ChartCard
           title={`Waits rose at least 1.5 times in ${e.at_least_1_5} of ${e.countries} countries`}
           why={`A similar rise almost everywhere: ${e.at_least_1_5} of ${e.countries} countries at least 1.5 times. Only the five Western Pacific countries (green, ${times(e.western_pacific_range[0])}–${times(e.western_pacific_range[1])}) rose less; ${f.highest.country} most (${times(f.highest.ratio)}).`}
           how={`Country's 2021 mean ÷ its 2019 mean. Red: more than ${e.similar_band} above the overall ${times(e.ratio_2021_2019)}.`}
           view={v.electiveRatios(data)} height={720} className="xl:row-span-2"
         />
         <ChartCard
-          title="The Nordic countries and Germany were back near their 2019 waits by late 2022"
-          why={`All five were back within ${Math.round((f.h2Min - 1) * 100)}% to ${Math.round((f.h2Max - 1) * 100)}% of their 2019 waits by the second half of 2022, about 18 months after the 2021 peak.`}
-          how="Quarter's mean wait ÷ the country's 2019 mean, 2021 Q1 to 2024 Q4."
-          view={v.nordicRecovery(data)}
-        />
-        <ChartCard
-          title="The health system model does not explain who recovered"
-          why="No pattern by model: the range inside each model is wider than the gap between them, and by 2024 the medians are within 0.1 of each other. National health insurance looks lowest only because three of its six countries are in the Western Pacific."
-          how="Median of the country ratios in each dim_country healthcare_model (number of countries in brackets); the table has the lowest and highest 2021 rise. Too few countries per model to test the model as a cause."
-          view={v.electivesByModel(data)}
-        />
-        <ChartCard
-          title={`Tax-funded systems ended 2024 anywhere from ${times(f.beveridgeFastest.vs_2019)} to ${times(f.beveridgeUk)} their 2019 wait`}
-          why={`The twelve tax-funded systems ended 2024 from ${times(f.beveridgeFastest.vs_2019)} their 2019 wait (${f.beveridgeFastest.country}) to ${times(f.beveridgeUk)} (United Kingdom). Whatever slowed the United Kingdom, it was not the model it shares with the Nordic countries.`}
-          how="2024 mean wait ÷ the country's 2019 mean, Beveridge countries only."
-          view={v.beveridgeRecovery(data)}
-        />
-        <ChartCard
-          title="Vacancies and spending do not explain who recovered"
-          why={`Across the 32 countries the 2024 wait against 2019 lines up with the vacancy rate at r = ${vac.all.toFixed(2)}, but without the United Kingdom only ${vac.all_no_uk.toFixed(2)} (95% interval ${ciRange(vac.all_no_uk_ci)}); spending per person ${spd.all_no_uk < 0 ? '−' : ''}${Math.abs(spd.all_no_uk).toFixed(2)} (${ciRange(spd.all_no_uk_ci)}). Every interval without the United Kingdom crosses zero: no clear link, though a moderate one is not ruled out.`}
-          how="Pearson correlation of each country's 2024 wait ÷ its 2019 wait with a country average. The table adds the rank correlation and the high-income countries."
-          view={v.recoveryDrivers(data)}
-        />
-        <ChartCard
-          title="The United Kingdom alone makes the link between vacancies and recovery"
-          why={`The United Kingdom has the highest vacancy rate and the slowest recovery, so it alone makes the link. China has the same vacancy rate and was back to ${times(china.recovery)} its 2019 wait.`}
-          how="One dot per country: mean vacancy rate in the 2022–2024 surveys against the 2024 wait ÷ the 2019 wait."
-          view={v.vacancyRecovery(data)}
+          title="Elective waits nearly doubled by 2021 and have not come back"
+          why={`Waits were ${e.by_year[1].wait.toFixed(1)} weeks in 2019, peaked in 2021 at ${e.by_year[3].wait.toFixed(1)} and were ${e.by_year[e.by_year.length - 1].wait.toFixed(1)} in ${e.by_year[e.by_year.length - 1].year}, still above where they started.`}
+          how="Median elective wait in weeks; mean of all region-quarters in each calendar year."
+          view={v.waitsByYear(data)}
         />
         <ChartCard
           title="UK waits kept rising after the EU's fell"
@@ -194,6 +167,40 @@ export function ElectivesTab({ data }: { data: DashboardData }) {
           view={v.ukEuWaits(data)} className="xl:col-span-2"
         />
       </div>
+      <MoreDetail count={5}>
+        <div className="grid gap-4 xl:grid-cols-2">
+          <ChartCard
+            title="The Nordic countries and Germany were back near their 2019 waits by late 2022"
+            why={`All five were back within ${Math.round((f.h2Min - 1) * 100)}% to ${Math.round((f.h2Max - 1) * 100)}% of their 2019 waits by the second half of 2022, about 18 months after the 2021 peak.`}
+            how="Quarter's mean wait ÷ the country's 2019 mean, 2021 Q1 to 2024 Q4."
+            view={v.nordicRecovery(data)}
+          />
+          <ChartCard
+            title="The health system model does not explain who recovered"
+            why="No pattern by model: the range inside each model is wider than the gap between them, and by 2024 the medians are within 0.1 of each other. National health insurance looks lowest only because three of its six countries are in the Western Pacific."
+            how="Median of the country ratios in each dim_country healthcare_model (number of countries in brackets); the table has the lowest and highest 2021 rise. Too few countries per model to test the model as a cause."
+            view={v.electivesByModel(data)}
+          />
+          <ChartCard
+            title={`Tax-funded systems ended 2024 anywhere from ${times(f.beveridgeFastest.vs_2019)} to ${times(f.beveridgeUk)} their 2019 wait`}
+            why={`The twelve tax-funded systems ended 2024 from ${times(f.beveridgeFastest.vs_2019)} their 2019 wait (${f.beveridgeFastest.country}) to ${times(f.beveridgeUk)} (United Kingdom). Whatever slowed the United Kingdom, it was not the model it shares with the Nordic countries.`}
+            how="2024 mean wait ÷ the country's 2019 mean, Beveridge countries only."
+            view={v.beveridgeRecovery(data)}
+          />
+          <ChartCard
+            title="Vacancies and spending do not explain who recovered"
+            why={`Across the 32 countries the 2024 wait against 2019 lines up with the vacancy rate at r = ${vac.all.toFixed(2)}, but without the United Kingdom only ${vac.all_no_uk.toFixed(2)} (95% interval ${ciRange(vac.all_no_uk_ci)}); spending per person ${spd.all_no_uk < 0 ? '−' : ''}${Math.abs(spd.all_no_uk).toFixed(2)} (${ciRange(spd.all_no_uk_ci)}). Every interval without the United Kingdom crosses zero: no clear link, though a moderate one is not ruled out.`}
+            how="Pearson correlation of each country's 2024 wait ÷ its 2019 wait with a country average. The table adds the rank correlation and the high-income countries."
+            view={v.recoveryDrivers(data)}
+          />
+          <ChartCard
+            title="The United Kingdom alone makes the link between vacancies and recovery"
+            why={`The United Kingdom has the highest vacancy rate and the slowest recovery, so it alone makes the link. China has the same vacancy rate and was back to ${times(china.recovery)} its 2019 wait.`}
+            how="One dot per country: mean vacancy rate in the 2022–2024 surveys against the 2024 wait ÷ the 2019 wait."
+            view={v.vacancyRecovery(data)}
+          />
+        </div>
+      </MoreDetail>
     </div>
   );
 }

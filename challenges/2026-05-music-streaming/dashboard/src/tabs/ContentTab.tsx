@@ -97,7 +97,7 @@ export function ContentTab() {
           })}
         />
         <ChartCard
-          title="Recommended tracks perform like the rest"
+          title="Recommended tracks perform like the rest" headline
           why="Recommended tracks against the rest. They are within a few percent of each other on every measure."
           raw={data.algo_vs_nonalgo}
           height={220}
@@ -115,7 +115,7 @@ export function ContentTab() {
           note={algo.map((r) => `${r.label}: ${n(r.plays_per_track).toFixed(0)} plays per track`).join(' · ')}
         />
         <ChartCard
-          title="Public playlists get about three times the plays of private ones"
+          title="Public playlists get about three times the plays of private ones" headline
           why="Public playlists get about three times the plays and five times the listeners of private ones, and are skipped slightly less."
           raw={data.playlist_performance}
           height={220}
@@ -178,7 +178,7 @@ export function ContentTab() {
           })}
         />
         <ChartCard
-          title="Older tracks have more plays; newer ones are skipped less"
+          title="Older tracks have more plays; newer ones are skipped less" headline
           why="Plays and skip rate by release year. Older tracks have had longer to collect plays; newer ones are skipped less."
           raw={data.track_release_year_perf}
           height={340}

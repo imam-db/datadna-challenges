@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChartCard, Panel } from '../components/ChartCard';
 import { TabShell } from '../components/TabShell';
+import { MoreDetail } from '../components/MoreDetail';
 import { useData, useFilters } from '../store';
 import { applyFilters, type FilterDimension, type Row } from '../lib/filters';
 import { selectionFrom } from '../lib/cubes';
@@ -72,27 +73,6 @@ export function SegmentsTab() {
     <TabShell tab="segments">
       <div className="grid gap-3 xl:grid-cols-3">
         <ChartCard
-          title="Tier mix by country"
-          why="How each market splits across Free, Premium and Family. A large Free share leaves the most room for upgrades."
-          raw={data.tier_by_country}
-          rows={byCountry}
-          supports={['country', 'tier']}
-          height={300}
-          build={() => stackOption(byCountry, 'country_name')}
-        />
-        <ChartCard
-          title="Tier mix by age group"
-          why="How each age group splits across Free, Premium and Family."
-          raw={data.tier_by_age}
-          rows={byAge}
-          supports={users ?? ['tier']}
-          height={300}
-          build={() => stackOption(byAge, 'age_group')}
-        />
-      </div>
-
-      <div className="mt-3 grid gap-3 xl:grid-cols-3">
-        <ChartCard
           title="Lifetime value comparison"
           why="Average lifetime value per user (subscription plus session revenue), by the segment you pick."
           raw={ltv.rows}
@@ -131,7 +111,7 @@ export function SegmentsTab() {
         />
         {fm ? (
         <ChartCard
-          title="Free users who listened more last month upgrade more"
+          title="Free users who listened more last month upgrade more" headline
           why="Users who signed up on Free, each 30-day stretch until their first upgrade: the share that upgraded, grouped by how many sessions they had on Free in the 30 days before. User-driven upgrades have a trigger such as organic, ads or promotions; reconciliation upgrades are recorded by the system."
           raw={fm}
           rows={fm}
@@ -170,7 +150,7 @@ export function SegmentsTab() {
           }
         />
         ) : (
-        <Panel title="Heavy Free listeners upgrade far more often than light ones" supports={fcV ? ['country', 'tier'] : []} why={`Share of Free listeners who later upgraded. Heavy listeners (the top quarter by sessions${fc ? `, ${fc.heavy_threshold_sessions} or more` : ""}) upgrade far more often than light ones.`}>
+        <Panel title="Heavy Free listeners upgrade far more often than light ones" headline supports={fcV ? ['country', 'tier'] : []} why={`Share of Free listeners who later upgraded. Heavy listeners (the top quarter by sessions${fc ? `, ${fc.heavy_threshold_sessions} or more` : ""}) upgrade far more often than light ones.`}>
           {fc && fc.heavy_free_users + fc.light_free_users === 0 ? (
             <p className="py-10 text-center text-sm text-muted">No Free listeners in this selection.</p>
           ) : fc ? (
@@ -192,7 +172,7 @@ export function SegmentsTab() {
         </Panel>
         )}
         <ChartCard
-          title="Early heavy listeners have more churn events but do not leave"
+          title="Early heavy listeners have more churn events but do not leave" headline
           why="Users grouped by how much they listened in their first 90 days. A churn event in this data is often not a user leaving: most are Free-to-Free records with no MRR, and most users keep listening after one. A paid cancellation is a churn event from Premium or Family."
           raw={data.churn_by_engagement}
           rows={churn}
@@ -232,27 +212,51 @@ export function SegmentsTab() {
         />
       </div>
 
-      <div className="mt-3">
-        <ChartCard
-          title="Tier migration"
-          why="Tier changes between Free, Premium and Family. Flows into Free are lost MRR."
-          raw={data.tier_migration_matrix}
-          rows={sankey.links}
-          supports={migrationV ? ['country', 'tier'] : []}
-          height={260}
-          build={() => ({
-            tooltip: { trigger: 'item' },
-            series: [{
-              type: 'sankey', left: 8, right: 90, top: 8, bottom: 8, nodeWidth: 14, nodeGap: 12, emphasis: { focus: 'adjacency' },
-              data: sankey.nodes.map((nd) => ({ ...nd, itemStyle: { color: TIER_COLOR[nd.name.split(' (')[0]] ?? COLORS.slate } })),
-              links: sankey.links,
-              lineStyle: { color: 'gradient', opacity: 0.35, curveness: 0.5 },
-              label: { color: COLORS.body, formatter: (p: { name: string }) => p.name },
-            }],
-          })}
-          note={`Events where the tier changed, from ${TIERS.join(', ')}; same-tier events (retention, signup) are excluded.`}
-        />
-      </div>
+      <MoreDetail count={3} className="mt-3">
+        <div className="space-y-3">
+        <div className="grid gap-3 xl:grid-cols-3">
+          <ChartCard
+            title="Tier mix by country"
+            why="How each market splits across Free, Premium and Family. A large Free share leaves the most room for upgrades."
+            raw={data.tier_by_country}
+            rows={byCountry}
+            supports={['country', 'tier']}
+            height={300}
+            build={() => stackOption(byCountry, 'country_name')}
+          />
+          <ChartCard
+            title="Tier mix by age group"
+            why="How each age group splits across Free, Premium and Family."
+            raw={data.tier_by_age}
+            rows={byAge}
+            supports={users ?? ['tier']}
+            height={300}
+            build={() => stackOption(byAge, 'age_group')}
+          />
+        </div>
+        <div>
+          <ChartCard
+            title="Tier migration"
+            why="Tier changes between Free, Premium and Family. Flows into Free are lost MRR."
+            raw={data.tier_migration_matrix}
+            rows={sankey.links}
+            supports={migrationV ? ['country', 'tier'] : []}
+            height={260}
+            build={() => ({
+              tooltip: { trigger: 'item' },
+              series: [{
+                type: 'sankey', left: 8, right: 90, top: 8, bottom: 8, nodeWidth: 14, nodeGap: 12, emphasis: { focus: 'adjacency' },
+                data: sankey.nodes.map((nd) => ({ ...nd, itemStyle: { color: TIER_COLOR[nd.name.split(' (')[0]] ?? COLORS.slate } })),
+                links: sankey.links,
+                lineStyle: { color: 'gradient', opacity: 0.35, curveness: 0.5 },
+                label: { color: COLORS.body, formatter: (p: { name: string }) => p.name },
+              }],
+            })}
+            note={`Events where the tier changed, from ${TIERS.join(', ')}; same-tier events (retention, signup) are excluded.`}
+          />
+        </div>
+        </div>
+      </MoreDetail>
     </TabShell>
   );
 }

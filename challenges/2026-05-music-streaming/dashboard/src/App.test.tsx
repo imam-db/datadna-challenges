@@ -451,3 +451,45 @@ describe('upgrades from Free (Segments tab)', () => {
   });
 });
 
+
+describe('folded detail and filtered titles (spec 2026-12-fold-and-filtered-titles)', () => {
+  const real = async () => (await import('./generated/data.json')).default as unknown as typeof FIXTURE;
+
+  it('folds the supporting cards of Fraud & Risk and User Segments, closed', async () => {
+    const data = await real();
+    for (const [hash, count, inside] of [['#fraud', 7, 'Almost every session between midnight and 6 AM is flagged'], ['#segments', 3, 'Tier migration']] as const) {
+      window.history.replaceState(null, '', hash);
+      const { unmount } = render(<App data={data} />);
+      const fold = screen.getByTestId('more-detail');
+      expect(fold).toHaveTextContent(`More detail · ${count} more`);
+      expect(fold).not.toHaveAttribute('open');
+      expect(within(fold).getByRole('region', { name: inside })).toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  it('marks finding titles when their chart follows a narrower selection, and only then', async () => {
+    const data = await real();
+    window.history.replaceState(null, '', '/?country=SE#listening');
+    const a = render(<App data={data} />);
+    const filtered = screen.getAllByTestId('title-scope');
+    expect(filtered.length).toBeGreaterThan(0);
+    expect(filtered[0]).toHaveTextContent('Title: all users, all months');
+    a.unmount();
+
+    window.history.replaceState(null, '', '/#listening');
+    const b = render(<App data={data} />);
+    expect(screen.queryAllByTestId('title-scope')).toHaveLength(0);
+    b.unmount();
+
+    window.history.replaceState(null, '', '/?users=genuine#listening');
+    const c = render(<App data={data} />);
+    expect(screen.queryAllByTestId('title-scope').length).toBeGreaterThan(0);
+    c.unmount();
+
+    // The Fraud tab always shows all users, so its titles hold with the switch on.
+    window.history.replaceState(null, '', '/?users=genuine#fraud');
+    render(<App data={data} />);
+    expect(screen.queryAllByTestId('title-scope')).toHaveLength(0);
+  });
+});

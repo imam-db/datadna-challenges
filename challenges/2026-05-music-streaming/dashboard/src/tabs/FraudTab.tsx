@@ -1,6 +1,7 @@
 import { ChartCard, Panel } from '../components/ChartCard';
 import { KpiTile } from '../components/KpiTile';
 import { TabShell } from '../components/TabShell';
+import { MoreDetail } from '../components/MoreDetail';
 import { SortableTable } from '../components/SortableTable';
 import { useData, useFilters } from '../store';
 import { applyFilters, type FilterDimension, type Row } from '../lib/filters';
@@ -73,7 +74,7 @@ export function FraudTab() {
     <TabShell tab="fraud">
       <div className="grid gap-3 xl:grid-cols-3">
         <ChartCard
-          title="Flagged accounts listen like machines: many short sessions, few skips"
+          title="Flagged accounts listen like machines: many short sessions, few skips" headline
           why="Flagged accounts against the rest (100). They have many more, much shorter sessions and rarely skip or find new artists, the pattern expected from automated streaming."
           raw={data.fraud_behavior_comparison}
           rows={real && fraud ? [real, fraud] : []}
@@ -98,7 +99,7 @@ export function FraudTab() {
           })}
         />
         <ChartCard
-          title="Japan and Sweden have the highest share of flagged users"
+          title="Japan and Sweden have the highest share of flagged users" headline
           why="Share of users flagged in each market; highest in Japan and Sweden. Click a bar to filter the dashboard to that market."
           raw={data.fraud_by_country}
           rows={byCountry}
@@ -117,7 +118,7 @@ export function FraudTab() {
           })}
         />
         <ChartCard
-          title="Smart speakers and smart TVs carry the most flagged sessions"
+          title="Smart speakers and smart TVs carry the most flagged sessions" headline
           why="Share of sessions from flagged accounts, by device. Smart speakers and smart TVs are highest."
           raw={data.device_fraud}
           rows={devices}
@@ -133,38 +134,9 @@ export function FraudTab() {
         />
       </div>
 
-      <div className="mt-3">
-        <ChartCard
-          title="Almost every session between midnight and 6 AM is flagged"
-          why="Share of each hour's sessions from flagged accounts. Almost every session between midnight and 6 AM is flagged."
-          raw={data.hourly_fraud}
-          rows={hourly}
-          supports={users}
-          height={120}
-          build={() => ({
-            grid: { left: 8, right: 8, top: 4, bottom: 40, containLabel: true },
-            tooltip: {
-              formatter: (p: { value: [number, number, number] }) => {
-                const r = hourly[p.value[0]];
-                return tipRows(`${r.hour}:00`, [['Fraud share', `${r.fraud_pct.toFixed(1)}%`], ['Fraud sessions', r.fraud.toLocaleString('en-US')], ['Non-fraud sessions', r.non_fraud.toLocaleString('en-US')]]);
-              },
-            },
-            xAxis: { type: 'category', data: hourly.map((r) => String(r.hour)), splitArea: { show: false } },
-            yAxis: { type: 'category', data: ['Fraud share'], show: false },
-            visualMap: { min: 0, max: 100, orient: 'horizontal', left: 'center', bottom: 0, itemWidth: 10, itemHeight: 140, text: ['100%', '0%'], textStyle: { color: COLORS.muted }, inRange: { color: ['#12261c', '#7a5b2a', COLORS.bad] } },
-            series: [{
-              type: 'heatmap', data: hourly.map((r, i) => [i, 0, r.fraud_pct]), tooltip: { valueFormatter: pctValue },
-              // 24 cells do not leave room for labels on a phone; the colour scale and tooltip still carry the value.
-              label: { show: wideScreen(), formatter: (p: { value: [number, number, number] }) => `${Math.round(p.value[2])}`, color: '#fff', fontSize: 10 },
-              itemStyle: { borderColor: COLORS.surface, borderWidth: 2 },
-            }],
-          })}
-        />
-      </div>
-
       <div className="mt-3 grid gap-3 xl:grid-cols-2">
         <ChartCard
-          title="The biggest hits are played almost only by flagged accounts"
+          title="The biggest hits are played almost only by flagged accounts" headline
           why="Royalties are paid per play. For the 15 most-played tracks, plays from fraud-flagged accounts against plays from other users. The biggest hits are played almost only by flagged accounts, so most of their royalties go to flagged listening."
           raw={data.non_fraud?.track_performance}
           rows={leaks}
@@ -204,7 +176,7 @@ export function FraudTab() {
           })}
         />
         <ChartCard
-          title="Flagged accounts bring most of the top artists' revenue"
+          title="Flagged accounts bring most of the top artists' revenue" headline
           why="The 15 highest-earning artists, their session revenue split into revenue from fraud-flagged accounts and from other users. Royalties are paid out of this revenue; the data has no royalty rate, so the card shows revenue, not payouts. The note counts every artist, not only these 15."
           raw={data.non_fraud?.artist_performance}
           rows={artistsShown}
@@ -245,94 +217,125 @@ export function FraudTab() {
         />
       </div>
 
-      <div className="mt-3 grid gap-3 xl:grid-cols-4">
-        <ChartCard
-          title="About half the users in every tier are flagged"
-          why="Share of users flagged in each tier: about half in every tier."
-          raw={data.fraud_by_tier}
-          rows={byTier}
-          supports={users ?? ['tier']}
-          height={200}
-          build={() => rateBars(byTier, 'subscription_tier')}
-        />
-        <ChartCard
-          title="Every age group is 43% to 53% flagged"
-          why="Share of users flagged in each age group: between 43% and 53%."
-          raw={data.fraud_by_age}
-          rows={byAge}
-          supports={users}
-          height={200}
-          build={() => rateBars(byAge, 'age_group')}
-        />
-        <Panel title="Flagged users bring half of MRR" supports={[]} why="Flagged users pay real subscriptions and bring most session revenue. Taking them out would halve MRR.">
-          <div className="grid grid-cols-1 gap-2">
-            <KpiTile label="Session revenue share" value={impact?.fraud_session_revenue_pct} format="percent100" tone="bad" />
-            <KpiTile label="MRR share" value={impact?.fraud_mrr_pct} format="percent100" tone="bad" />
-            <KpiTile label="MRR from flagged users" value={impact?.fraud_current_mrr} format="currency0" tone="bad" />
-          </div>
-        </Panel>
-        <Panel title="Night-time rule" supports={[]} why="A simple rule, flagging users with over half their sessions between 3:00 and 5:59 AM, tests whether the fraud flag matches the most obvious automated behaviour.">
-          {Number.isFinite(night.pct) ? (
-            <div className="space-y-3 text-sm text-muted">
-              <p>
-                <span className="font-heading text-3xl text-bad">{night.pct.toFixed(1)}%</span>
-                <br />of sessions starting between 3:00 and 5:59 AM come from fraud-flagged users ({night.fraud.toLocaleString('en-US')} of {night.total.toLocaleString('en-US')}).
-              </p>
-              {nightRule && (
-                <p>
-                  The rule catches <strong className="text-body">{String(nightRule.users_flagged)} users</strong>, of which <strong className="text-body">{String(nightRule.fraud_among_flagged)}</strong> are labelled fraud
-                  {nightRule.precision_pct != null && <> ({String(nightRule.precision_pct)}% precision)</>}
-                  {impact?.fraud_users ? <>, but that is only {String(nightRule.fraud_among_flagged)} of {String(impact.fraud_users)} fraud-flagged users ({formatPercent(Number(nightRule.fraud_among_flagged) / impact.fraud_users, { precision: 0 })} recall)</> : null}.
-                </p>
-              )}
+      <MoreDetail count={7} className="mt-3">
+        <div className="space-y-3">
+        <div>
+          <ChartCard
+            title="Almost every session between midnight and 6 AM is flagged" headline
+            why="Share of each hour's sessions from flagged accounts. Almost every session between midnight and 6 AM is flagged."
+            raw={data.hourly_fraud}
+            rows={hourly}
+            supports={users}
+            height={120}
+            build={() => ({
+              grid: { left: 8, right: 8, top: 4, bottom: 40, containLabel: true },
+              tooltip: {
+                formatter: (p: { value: [number, number, number] }) => {
+                  const r = hourly[p.value[0]];
+                  return tipRows(`${r.hour}:00`, [['Fraud share', `${r.fraud_pct.toFixed(1)}%`], ['Fraud sessions', r.fraud.toLocaleString('en-US')], ['Non-fraud sessions', r.non_fraud.toLocaleString('en-US')]]);
+                },
+              },
+              xAxis: { type: 'category', data: hourly.map((r) => String(r.hour)), splitArea: { show: false } },
+              yAxis: { type: 'category', data: ['Fraud share'], show: false },
+              visualMap: { min: 0, max: 100, orient: 'horizontal', left: 'center', bottom: 0, itemWidth: 10, itemHeight: 140, text: ['100%', '0%'], textStyle: { color: COLORS.muted }, inRange: { color: ['#12261c', '#7a5b2a', COLORS.bad] } },
+              series: [{
+                type: 'heatmap', data: hourly.map((r, i) => [i, 0, r.fraud_pct]), tooltip: { valueFormatter: pctValue },
+                // 24 cells do not leave room for labels on a phone; the colour scale and tooltip still carry the value.
+                label: { show: wideScreen(), formatter: (p: { value: [number, number, number] }) => `${Math.round(p.value[2])}`, color: '#fff', fontSize: 10 },
+                itemStyle: { borderColor: COLORS.surface, borderWidth: 2 },
+              }],
+            })}
+          />
+        </div>
+        <div className="grid gap-3 xl:grid-cols-4">
+          <ChartCard
+            title="About half the users in every tier are flagged" headline
+            why="Share of users flagged in each tier: about half in every tier."
+            raw={data.fraud_by_tier}
+            rows={byTier}
+            supports={users ?? ['tier']}
+            height={200}
+            build={() => rateBars(byTier, 'subscription_tier')}
+          />
+          <ChartCard
+            title="Every age group is 43% to 53% flagged" headline
+            why="Share of users flagged in each age group: between 43% and 53%."
+            raw={data.fraud_by_age}
+            rows={byAge}
+            supports={users}
+            height={200}
+            build={() => rateBars(byAge, 'age_group')}
+          />
+          <Panel title="Flagged users bring half of MRR" headline supports={[]} why="Flagged users pay real subscriptions and bring most session revenue. Taking them out would halve MRR.">
+            <div className="grid grid-cols-1 gap-2">
+              <KpiTile label="Session revenue share" value={impact?.fraud_session_revenue_pct} format="percent100" tone="bad" />
+              <KpiTile label="MRR share" value={impact?.fraud_mrr_pct} format="percent100" tone="bad" />
+              <KpiTile label="MRR from flagged users" value={impact?.fraud_current_mrr} format="currency0" tone="bad" />
             </div>
-          ) : (
-            <p className="py-10 text-center text-sm text-muted">Data not available</p>
-          )}
-        </Panel>
-      </div>
-
-      <div className="mt-3 grid gap-3 xl:grid-cols-2">
-        <Panel title="Fraud rules" supports={[]} why="How many users each rule flags and how many of those carry the fraud flag. Only totals are shown, no user rows.">
-          {flags.length ? (
-            <SortableTable
-              caption="Fraud rules"
-              columns={[
-                { key: 'flag', label: 'Rule' },
-                { key: 'users_flagged', label: 'Users flagged', align: 'right' },
-                { key: 'fraud_among_flagged', label: 'Already flagged', align: 'right' },
-                { key: 'precision_pct', label: 'Precision', format: 'percent100', align: 'right' },
-              ]}
-              rows={flags}
-            />
-          ) : null}
-          {emptyFlags.length > 0 && (
-            <p className="mt-2 text-[11px] leading-relaxed text-muted">
-              {emptyFlags.length === 1 ? 'One other rule flags' : `${emptyFlags.length} other rules flag`} no users at these thresholds, so {emptyFlags.length === 1 ? 'it is' : 'they are'} not in the table:{' '}
-              {emptyFlags.map((r) => String(r.flag).toLowerCase()).join('; ')}.
-            </p>
-          )}
-          {allFlags.length === 0 && (
-            <p className="py-6 text-center text-sm text-muted">Data not available</p>
-          )}
-        </Panel>
-        <Panel title="Data quality" why="Missing values found while checking the source tables. Everything else passed the checks listed in the findings.">
-          {data.null_report ? (
-            <ul className="space-y-1 text-xs text-muted">
-              {Object.entries(data.null_report).flatMap(([table, cols]) =>
-                Object.entries(cols).map(([col, count]) => (
-                  <li key={`${table}.${col}`}>
-                    <span className="font-mono text-body">{table}.{col}</span>: {count.toLocaleString('en-US')} missing
-                    {data.table_shapes?.[table] && <> of {data.table_shapes[table].rows.toLocaleString('en-US')} rows</>}
-                  </li>
-                )),
-              )}
-            </ul>
-          ) : (
-            <p className="py-6 text-center text-sm text-muted">Data not available</p>
-          )}
-        </Panel>
-      </div>
+          </Panel>
+          <Panel title="Night-time rule" supports={[]} why="A simple rule, flagging users with over half their sessions between 3:00 and 5:59 AM, tests whether the fraud flag matches the most obvious automated behaviour.">
+            {Number.isFinite(night.pct) ? (
+              <div className="space-y-3 text-sm text-muted">
+                <p>
+                  <span className="font-heading text-3xl text-bad">{night.pct.toFixed(1)}%</span>
+                  <br />of sessions starting between 3:00 and 5:59 AM come from fraud-flagged users ({night.fraud.toLocaleString('en-US')} of {night.total.toLocaleString('en-US')}).
+                </p>
+                {nightRule && (
+                  <p>
+                    The rule catches <strong className="text-body">{String(nightRule.users_flagged)} users</strong>, of which <strong className="text-body">{String(nightRule.fraud_among_flagged)}</strong> are labelled fraud
+                    {nightRule.precision_pct != null && <> ({String(nightRule.precision_pct)}% precision)</>}
+                    {impact?.fraud_users ? <>, but that is only {String(nightRule.fraud_among_flagged)} of {String(impact.fraud_users)} fraud-flagged users ({formatPercent(Number(nightRule.fraud_among_flagged) / impact.fraud_users, { precision: 0 })} recall)</> : null}.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="py-10 text-center text-sm text-muted">Data not available</p>
+            )}
+          </Panel>
+        </div>
+        <div className="grid gap-3 xl:grid-cols-2">
+          <Panel title="Fraud rules" supports={[]} why="How many users each rule flags and how many of those carry the fraud flag. Only totals are shown, no user rows.">
+            {flags.length ? (
+              <SortableTable
+                caption="Fraud rules"
+                columns={[
+                  { key: 'flag', label: 'Rule' },
+                  { key: 'users_flagged', label: 'Users flagged', align: 'right' },
+                  { key: 'fraud_among_flagged', label: 'Already flagged', align: 'right' },
+                  { key: 'precision_pct', label: 'Precision', format: 'percent100', align: 'right' },
+                ]}
+                rows={flags}
+              />
+            ) : null}
+            {emptyFlags.length > 0 && (
+              <p className="mt-2 text-[11px] leading-relaxed text-muted">
+                {emptyFlags.length === 1 ? 'One other rule flags' : `${emptyFlags.length} other rules flag`} no users at these thresholds, so {emptyFlags.length === 1 ? 'it is' : 'they are'} not in the table:{' '}
+                {emptyFlags.map((r) => String(r.flag).toLowerCase()).join('; ')}.
+              </p>
+            )}
+            {allFlags.length === 0 && (
+              <p className="py-6 text-center text-sm text-muted">Data not available</p>
+            )}
+          </Panel>
+          <Panel title="Data quality" why="Missing values found while checking the source tables. Everything else passed the checks listed in the findings.">
+            {data.null_report ? (
+              <ul className="space-y-1 text-xs text-muted">
+                {Object.entries(data.null_report).flatMap(([table, cols]) =>
+                  Object.entries(cols).map(([col, count]) => (
+                    <li key={`${table}.${col}`}>
+                      <span className="font-mono text-body">{table}.{col}</span>: {count.toLocaleString('en-US')} missing
+                      {data.table_shapes?.[table] && <> of {data.table_shapes[table].rows.toLocaleString('en-US')} rows</>}
+                    </li>
+                  )),
+                )}
+              </ul>
+            ) : (
+              <p className="py-6 text-center text-sm text-muted">Data not available</p>
+            )}
+          </Panel>
+        </div>
+        </div>
+      </MoreDetail>
     </TabShell>
   );
 }

@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | Folded detail, May titles under filters | Six tabs with more than five charts open on the cards their findings rest on and fold the rest under "More detail"; May finding titles get a line saying they describe all users when the chart follows a filter | [Spec](docs/specs/2026-12-fold-and-filtered-titles.md) |
 | 2026-12-21 | Direct labels and fewer colours | Line charts name their lines at the line ends instead of in a legend, with labels pulled apart where lines end close together; legend kept on phones and for bars. Burnout scatter in one colour; eNPS and absence lines in grey with highlights | [Spec](docs/specs/2026-12-direct-labels.md) |
 | 2026-12-21 | Headline titles, short May summary, readable small text | 78 chart titles now state the finding (e.g. "Referral hires resign in their first year at less than half the job-board rate"); May's Executive shows one line per top finding and recommendation; muted text #a3a3a3 (7.4:1), no faded or 10 px text | [Spec](docs/specs/2026-12-headlines-summary-contrast.md) |
 | 2026-12-21 | Sparklines, two panels, 95% intervals | KPI tiles show their trend as a sparkline; seven dual-axis charts became two stacked panels; the numbers behind recommendations carry 95% intervals (e.g. the December reset −15.9 points, 95% CI −21.2 to −10.7; November vacancies without the UK r = 0.16, −0.21 to 0.48) | [Spec](docs/specs/2026-12-sparklines-panels-intervals.md), [ADR 0009](docs/adr/0009-intervals-and-no-dual-axes.md) |
@@ -47,6 +48,17 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-21: folded detail, May titles under filters
+
+### Added
+- [Spec](docs/specs/2026-12-fold-and-filtered-titles.md).
+- `src/components/MoreDetail.tsx` in each dashboard (identical copies): "More detail · N more", closed by default, styled like the full findings fold.
+- May: `headline` on `ChartCard` and `Panel`, set on the 22 cards whose title states a finding. When the chart follows a narrower selection (a supported filter, or the fraud switch outside Fraud & Risk), a line under the title reads "Title: all users, all months; the chart follows your selection".
+- Tests: the folds in each dashboard and the May title line with and without filters (316 May, 89 November, 73 December).
+
+### Changed
+- Folded, with three or more cards left open: November Pandemic shock (5 folded) and Electives (5); December The reset (4) and Losing people (4); May Fraud & Risk (7) and User Segments (3). Tall cards go first in their grid; in The reset the difference-in-differences card leads.
 
 ## 2026-12-21: direct labels and fewer colours
 

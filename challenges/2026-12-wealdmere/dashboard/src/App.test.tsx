@@ -107,3 +107,19 @@ describe('small text is readable (spec 2026-12-headlines-summary-contrast)', () 
     expect(readFileSync('src/index.css', 'utf8')).toContain('--color-muted: #a3a3a3');
   });
 });
+
+import { cleanup } from '@testing-library/react';
+
+describe('folded detail (spec 2026-12-fold-and-filtered-titles)', () => {
+  it('keeps three cards open on the long tabs and folds the rest, closed', () => {
+    for (const [hash, inside] of [['reset', 'The rota and pay statements moved most; career moved least'], ['losing', 'Performance ratings barely predict who resigns']] as const) {
+      cleanup();
+      show(hash);
+      const fold = screen.getByTestId('more-detail');
+      expect(fold).toHaveTextContent('More detail · 4 more');
+      expect(fold).not.toHaveAttribute('open');
+      expect(within(fold).getByRole('heading', { name: inside })).toBeInTheDocument();
+      expect(screen.getAllByTestId('chart-card').filter((c) => !fold.contains(c))).toHaveLength(3);
+    }
+  });
+});

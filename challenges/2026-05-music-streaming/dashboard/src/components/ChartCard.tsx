@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { EChart, type ChartClick } from './EChart';
 import type { EChartsCoreOption } from '../charts/echarts';
-import { useFilters } from '../store';
+import { useData, useFilters } from '../store';
 import { activeDimensions, type FilterDimension } from '../lib/filters';
 import { chartTable, type ChartTable } from '../lib/chartTable';
 
@@ -49,6 +49,8 @@ interface Props {
   onClick?: (p: ChartClick) => void;
   note?: ReactNode;
   className?: string;
+  /** The title states a finding about all users and all months. */
+  headline?: boolean;
 }
 
 /** Warns that active filters do not apply to this card. */
@@ -59,6 +61,22 @@ function FilterNote({ supports }: { supports: FilterDimension[] }) {
   return (
     <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-warn">
       Not filtered by {unsupported.map((d) => DIM_LABEL[d]).join(', ')}
+    </p>
+  );
+}
+
+/**
+ * A title that states a finding describes all users and all months (docs/specs/2026-12-fold-and-filtered-titles.md).
+ * When the chart follows a narrower selection, a short line says so; cards the filters do not reach keep their "Not filtered" note instead.
+ */
+function TitleScope({ supports }: { supports: FilterDimension[] }) {
+  const { state } = useFilters();
+  const data = useData();
+  const narrowed = activeDimensions(state).some((d) => supports.includes(d)) || data._population === 'genuine';
+  if (!narrowed) return null;
+  return (
+    <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-muted" data-testid="title-scope">
+      Title: all users, all months; the chart follows your selection
     </p>
   );
 }
@@ -105,7 +123,7 @@ function DataTable({ table, title, height }: { table: ChartTable; title: string;
 }
 
 /** Chart frame: title, why-this-matters tooltip, filter-awareness note, table switch, and empty / missing / error states. */
-export function ChartCard({ title, why, raw, rows, supports = [], height = 260, build, onClick, note, className = '' }: Props) {
+export function ChartCard({ title, why, raw, rows, supports = [], height = 260, build, onClick, note, className = '', headline = false }: Props) {
   const [asTable, setAsTable] = useState(false);
   let body: ReactNode;
   let table: ChartTable | null = null;
@@ -138,6 +156,7 @@ export function ChartCard({ title, why, raw, rows, supports = [], height = 260, 
         <div>
           <h3 className="text-sm font-medium text-body">{title}</h3>
           {!missing && <FilterNote supports={supports} />}
+          {!missing && headline && <TitleScope supports={supports} />}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {table && (
@@ -165,13 +184,14 @@ export function ChartCard({ title, why, raw, rows, supports = [], height = 260, 
  * `supports`: filter dimensions the content responds to; when set, other active filters show a "Not filtered" note.
  * Leave it out for text that does not depend on the data selection.
  */
-export function Panel({ title, why, children, className = '', supports }: { title: string; why?: string; children: ReactNode; className?: string; supports?: FilterDimension[] }) {
+export function Panel({ title, why, children, className = '', supports, headline = false }: { title: string; why?: string; children: ReactNode; className?: string; supports?: FilterDimension[]; headline?: boolean }) {
   return (
     <section className={`min-w-0 rounded-xl border border-line bg-surface p-4 ${className}`} aria-label={title}>
       <header className="mb-3 flex items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-medium text-body">{title}</h3>
           {supports && <FilterNote supports={supports} />}
+          {headline && <TitleScope supports={supports ?? []} />}
         </div>
         {why && <WhyThisMatters text={why} />}
       </header>

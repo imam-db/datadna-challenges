@@ -83,7 +83,7 @@ export function ExecutiveTab() {
 
       <div className="mt-3 grid gap-3 xl:grid-cols-[2fr_1fr]">
         <ChartCard
-          title="MRR rose every month for four years"
+          title="MRR rose every month for four years" headline
           why="Subscription revenue per month. It rose every month for four years, but half of today's MRR comes from fraud-flagged users."
           raw={data.mrr_decomposition}
           rows={mrr}
