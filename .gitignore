@@ -15,3 +15,6 @@ challenges/*/analysis/outputs/
 # Playwright output
 test-results/
 playwright-report/
+
+# Python bytecode
+__pycache__/

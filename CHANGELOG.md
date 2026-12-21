@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | December 2026 analysis | Wealdmere Group (practice): brief, five analysis scripts and the findings report; store voluntary turnover 41.8% → 24.4% after the reset, against 27.3% → 25.9% at the comparison sites | [Spec](docs/specs/2026-12-wealdmere.md) |
 | 2026-12-20 | May 2026 image | Gallery image retaken from the live Executive tab with today's findings and recommendations; now 1600×1190 | — |
 | 2026-12-20 | headline churn numbers | May 2026: "about half of a mature cohort cancels" becomes 5.2% of 2021 signups cancelling a paid plan for good; listening before a cancellation now uses paid cancellations: sessions 14% shorter, skips unchanged | [Spec](docs/specs/2026-05-cancellation-cost.md) |
 | 2026-12-20 | upgrade lever | May 2026: the Opportunities upgrade lever uses monthly upgrade rates by Free stretch; light Free listeners at the heavy rate give about 42 more paying users after a year, $526 a month (was $300 on the old split) | [Spec](docs/specs/2026-05-upgrade-lever.md) |
@@ -32,6 +33,12 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-21: December 2026 analysis
+
+### Added
+- `challenges/2026-12-wealdmere/`: `BRIEF.md` (practice: the deadline had passed), `analysis/scripts/` (`common.py` and `01_reset.py` to `05_pay.py`, one per analysis area) and `analysis/findings.md`. Turnover is built from the monthly snapshots and leaver dates, as the brief asks. Findings: the reset (stores −17.4 points, comparison sites −1.5), store leaving reasons and eNPS, first-year resignations by channel (referrals 20.7%, job boards 53.7%), 18–24 turnover, time to fill and offer acceptance, absence (distribution centre nights 5.80% against 2.71%), and a 6.3% median pay gap that comes from grade mix, not pay within grades.
+- `docs/specs/2026-12-wealdmere.md`: the spec for the December entry (analysis, dashboard, gallery entry).
 
 ## 2026-12-20: May 2026 image
 
