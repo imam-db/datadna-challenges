@@ -85,6 +85,24 @@ describe('views', () => {
     expect(o.series.map((s: Obj) => s.data[0])).toEqual([100, 100]);
   });
 
+  it('excess deaths: 28 quarters, still above zero after the pandemic in all but one country', () => {
+    expect(((v.excessTrend(data).option as Obj).series[0].data as Obj[]).length).toBe(28);
+    const post = data.shock.quarters.filter((q) => q.phase === 'Post-Pandemic').map((q) => q.excess);
+    expect(post.every((x) => x > 0)).toBe(true);
+    expect(data.shock.excess_by_country.filter((c) => c.post > 0)).toHaveLength(data.shock.excess_still_above);
+    expect(v.excessByCountry(data).table.rows).toHaveLength(32);
+  });
+
+  it('health system model: five models covering all 32 countries, ranges overlap', () => {
+    const m = data.electives.by_model;
+    expect(m.reduce((n, x) => n + x.countries, 0)).toBe(32);
+    expect(m.flatMap((x) => x.names)).toHaveLength(32);
+    const multi = m.filter((x) => x.countries > 1);
+    // Overlap: every model's range reaches past at least one other model's median.
+    for (const x of multi) expect(multi.some((y) => y !== x && y.rise >= x.rise_min && y.rise <= x.rise_max)).toBe(true);
+    expect(v.beveridgeRecovery(data).table.rows).toHaveLength(12);
+  });
+
   it('every view has a table with as many cells per row as columns', () => {
     const views = Object.entries(v).filter(([name, f]) => typeof f === 'function' && !['pct', 'shortRegion'].includes(name));
     for (const [name, f] of views) {

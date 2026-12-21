@@ -41,7 +41,7 @@ export const entries: Entry[] = [
       src: '/entries/2026-11-health-systems.webp',
       alt: 'Summary of a health system performance dashboard on synthetic data for 32 countries, 2018 to 2024: ICU occupancy 81.8% in the acute pandemic phase, 65.1% of emergency patients seen within four hours in Recovery, elective waits 1.88 times longer in 2021 than 2019, the United Kingdom at 1.35 times the EU wait in 2024, 0.86 times its spending and 1.66 times its vacancy rate, a quarterly ICU and emergency department line, and the top findings and recommendations.',
       width: 1600,
-      height: 1585,
+      height: 1712,
     },
     links: {
       challenge: 'https://datadna.onyxdata.co.uk/challenges/november-2026-datadna-health-system-performance-analytics-challenge/',

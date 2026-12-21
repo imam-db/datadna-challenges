@@ -78,6 +78,20 @@ export function ShockTab({ data }: { data: DashboardData }) {
           how="Mean of the region-quarters in each WHO region and phase. Eastern Mediterranean and South-East Asia are one country each."
           view={v.edByRegion(data)}
         />
+      </div>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <ChartCard
+          title="Excess deaths by quarter"
+          why={`Excess deaths peaked at ${data.shock.excess_peak.excess.toFixed(1)} per 100,000 in ${data.shock.excess_peak.quarter} and stayed high through Recovery. After the pandemic they average ${f.post.excess_mortality_per_100k.toFixed(1)}, falling to ${f.excessLast.excess.toFixed(1)} by ${f.excessLast.quarter}, but not yet back to zero: the shock lasted longer here than in intensive care.`}
+          how="Deaths in the quarter above the 2015–2019 expected level, per 100,000; can be negative. Mean of all region-quarters. Amber: Post-Pandemic."
+          view={v.excessTrend(data)}
+        />
+        <ChartCard
+          title="Excess deaths after the pandemic, by country"
+          why={`Still above the expected level in ${data.shock.excess_still_above} of ${data.meta.countries} countries; ${listOf(f.excessBelow)} is the only one below it. Highest in ${f.excessHighest.country} (${f.excessHighest.post.toFixed(1)}); the United Kingdom is ${f.excessUkRank === 5 ? 'fifth' : `number ${f.excessUkRank}`} (${f.excessUk.toFixed(1)}).`}
+          how="Post-Pandemic (2023 Q1–2024 Q4) mean of the country's region-quarters, per 100,000 a quarter. The table has every phase."
+          view={v.excessByCountry(data)} height={720} className="xl:row-span-2"
+        />
         <ChartCard
           title="What did not move: readmissions and length of stay"
           why={`Readmissions within 30 days stayed between ${fmtPct(Math.min(f.pre.readmission_30d_pct, f.acute.readmission_30d_pct, f.recovery.readmission_30d_pct, f.post.readmission_30d_pct), 2)} and ${fmtPct(Math.max(f.pre.readmission_30d_pct, f.acute.readmission_30d_pct, f.recovery.readmission_30d_pct, f.post.readmission_30d_pct), 2)}, and length of stay at about ${f.pre.avg_length_of_stay_days.toFixed(1)} days, in every phase: no pattern there.`}
@@ -118,6 +132,18 @@ export function ElectivesTab({ data }: { data: DashboardData }) {
           why={`All five were back within ${Math.round((f.h2Min - 1) * 100)}% to ${Math.round((f.h2Max - 1) * 100)}% of their 2019 waits by the second half of 2022, about 18 months after the 2021 peak.`}
           how="Quarter's mean wait ÷ the country's 2019 mean, 2021 Q1 to 2024 Q4."
           view={v.nordicRecovery(data)}
+        />
+        <ChartCard
+          title="Rise and recovery by health system model"
+          why="No pattern by model: the range inside each model is wider than the gap between them, and by 2024 the medians are within 0.1 of each other. National health insurance looks lowest only because three of its six countries are in the Western Pacific."
+          how="Median of the country ratios in each dim_country healthcare_model (number of countries in brackets); the table has the lowest and highest 2021 rise. Too few countries per model to test the model as a cause."
+          view={v.electivesByModel(data)}
+        />
+        <ChartCard
+          title="Same model, opposite ends: the Beveridge systems in 2024"
+          why={`The twelve tax-funded systems ended 2024 from ${times(f.beveridgeFastest.vs_2019)} their 2019 wait (${f.beveridgeFastest.country}) to ${times(f.beveridgeUk)} (United Kingdom). Whatever slowed the United Kingdom, it was not the model it shares with the Nordic countries.`}
+          how="2024 mean wait ÷ the country's 2019 mean, Beveridge countries only."
+          view={v.beveridgeRecovery(data)}
         />
         <ChartCard
           title="United Kingdom against the EU members"
@@ -214,14 +240,14 @@ export function DiseaseTab({ data }: { data: DashboardData }) {
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
           title="Recorded cardiovascular disease by WHO region"
-          why={`Rising steadily in all ${words(regions)} regions, ${f.cvdSlopeMin.toFixed(2)} to ${f.cvdSlopeMax.toFixed(2)} points a year, with no dip in the pandemic years.`}
+          why={`Rising steadily in all ${words(regions)} regions, ${f.cvdSlopeMin.toFixed(2)} to ${f.cvdSlopeMax.toFixed(2)} points a year, with no dip in the pandemic years. A crude all-age rate, so part of the rise can be populations getting older.`}
           how="Share of the population with recorded cardiovascular disease; mean of the region-quarters in each year. Crude, not age-standardised."
           view={v.cvdTrend(data)}
         />
         <ChartCard
           title="Recorded diabetes by WHO region"
-          why={`The same steady rise everywhere: ${f.diaSlopeMin.toFixed(2)} to ${f.diaSlopeMax.toFixed(2)} points a year in every region.`}
-          how="Share of the population with recorded diabetes; mean of the region-quarters in each year."
+          why={`The same steady rise everywhere, ${f.diaSlopeMin.toFixed(2)} to ${f.diaSlopeMax.toFixed(2)} points a year in every region. This rate is age-adjusted, so the rise is not populations getting older: more adults of the same age have diabetes.`}
+          how="Share of adults aged 20 to 79 with diabetes, age-adjusted (comparative prevalence); mean of the region-quarters in each year."
           view={v.diabetesTrend(data)}
         />
         <ChartCard

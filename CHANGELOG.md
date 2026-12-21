@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | November 2026: excess deaths, model, diabetes | Excess deaths still 10.3 per 100,000 a quarter after the pandemic, above zero in 31 of 32 countries; health system model does not explain elective recovery (Beveridge systems 1.01× to 1.99× their 2019 wait in 2024); diabetes is age-adjusted, so its rise is not ageing | [Spec](docs/specs/2026-11-health-systems.md#2026-12-21-excess-deaths-health-system-model-diabetes-age-adjusted) |
 | 2026-12-21 | November 2026 analysis, dashboard and entry | Health system performance (practice): five analysis scripts, findings, a seven-tab dashboard live at `/2026-11-health-systems/dashboard/` and a third gallery entry; elective waits 1.88× in 2021, the United Kingdom 1.35× the EU in 2024 | [Spec](docs/specs/2026-11-health-systems.md) |
 | 2026-12-21 | December 2026: narrow charts | Compact chart layout below 420 px: wrapped labels, one legend line at the top, no colliding text on phones or 1280 px laptops | [Spec](docs/specs/2026-12-wealdmere.md#2026-12-21-narrow-charts-phones-and-the-three-column-grid) |
 | 2026-12-21 | December 2026: performance and dismissals | Ratings barely predict resignations; Strong and Outstanding store leavers fell from about 112 to 71 a year; dismissals did not rise after the reset | [Spec](docs/specs/2026-12-wealdmere.md#2026-12-21-performance-of-leavers-and-involuntary-turnover) |
@@ -39,6 +40,20 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-21: November 2026, excess deaths, health system model, diabetes
+
+### Added
+- Excess deaths in `01_shock.py` (by quarter and by country) and two Pandemic shock cards: by quarter with the phases shaded, and every country after the pandemic. Peak 31.7 per 100,000 in 2021 Q1, 10.3 Post-Pandemic, 5.9 by 2024 Q4; the United Kingdom fifth highest (15.1), Mexico the only country below its expected level.
+- Health system model in `02_electives.py` and two Electives cards: the median rise and 2024 level per model, and the 12 Beveridge systems in 2024. No pattern by model; the United Kingdom is the slowest of its own model.
+- 4 dashboard tests (38 in all).
+
+### Changed
+- Findings: excess deaths in the headline table, finding 1 and recommendation 3; the model comparison in finding 2, recommendation 4, a detail table, method notes and a caveat.
+- Gallery image retaken (the Summary findings changed); now 1600×1712.
+
+### Fixed
+- Diabetes is age-adjusted in the dataset, not a crude rate like cardiovascular disease and cancer. Finding 5, recommendation 5, the caveat on true incidence and the disease charts no longer treat the two rises as the same kind.
 
 ## 2026-12-21: November 2026 analysis, dashboard and entry
 

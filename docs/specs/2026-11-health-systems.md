@@ -57,6 +57,16 @@ Tabs in the URL hash: Summary (KPIs, the shock over time with phases shaded, top
 - Gallery: the entry passes the existing entry rules.
 - Smoke (Playwright): the November dashboard loads and every tab shows its first chart.
 
+## Changes
+
+### 2026-12-21: excess deaths, health system model, diabetes age-adjusted
+
+From the first review of the entry.
+
+- **Excess deaths** (`excess_mortality_per_100k`) answer "how long the shock lasted" better than ICU occupancy, which was back to normal by 2023: they peak at 31.7 per 100,000 in 2021 Q1 and are still 10.3 Post-Pandemic, above zero in 31 of 32 countries. `01_shock.py` adds them by quarter and by country (all phases); the Pandemic shock tab gets "Excess deaths by quarter" and "Excess deaths after the pandemic, by country". Finding 1 and recommendation 3 mention them.
+- **Health system model** (`dim_country[healthcare_model]`): `02_electives.py` adds, per model, the median 2021 ÷ 2019 and 2024 ÷ 2019 ratios with the range and the countries, and each Beveridge country's 2024 ÷ 2019. The reading is "no pattern": the ranges overlap, national health insurance looks low only because of its three Western Pacific countries, and the Beveridge systems end 2024 from 1.01 (Sweden) to 1.99 (United Kingdom). The Electives tab gets two cards; finding 2 and recommendation 4 say the model is not the lesson.
+- **Diabetes is age-adjusted** (the data dictionary: adults aged 20 to 79, comparative prevalence), unlike cardiovascular disease and cancer. Its rise is therefore not population ageing. Finding 5, recommendation 5, the caveat on true incidence and the two disease charts now say so.
+
 ## Done when
 
 The findings answer every guiding question with a measured number and its cut, the dashboard is live with all tabs, the gallery shows the entry, CI and the live smoke tests pass, and CHANGELOG, roadmap and `challenges/README.md` are updated.

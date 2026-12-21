@@ -51,6 +51,13 @@ export function facts(d: DashboardData) {
     spendRatioMin: Math.min(...ukSpendRatios), spendRatioMax: Math.max(...ukSpendRatios),
     cheapestEu: [...d.spending.eu_countries].sort((a, b) => a.spend - b.spend).slice(0, d.spending.eu_below_uk).map((x) => x.country),
     euRange: [Math.min(...d.spending.eu_countries.map((x) => x.spend)), Math.max(...d.spending.eu_countries.map((x) => x.spend))],
+    excessUk: find(d.shock.excess_by_country, (x) => x.country === 'United Kingdom').post,
+    excessUkRank: [...d.shock.excess_by_country].sort((a, b) => b.post - a.post).findIndex((x) => x.country === 'United Kingdom') + 1,
+    excessHighest: [...d.shock.excess_by_country].sort((a, b) => b.post - a.post)[0],
+    excessBelow: d.shock.excess_by_country.filter((x) => x.post < 0).map((x) => x.country),
+    excessLast: d.shock.quarters[d.shock.quarters.length - 1],
+    beveridgeFastest: [...d.electives.beveridge_2024].sort((a, b) => a.vs_2019 - b.vs_2019)[0],
+    beveridgeUk: find(d.electives.beveridge_2024, (x) => x.country === 'United Kingdom').vs_2019,
     regionsMax: Math.max(...d.countries.map((x) => x.regions)),
     regionsMaxCountries: d.countries.filter((x) => x.regions === Math.max(...d.countries.map((c) => c.regions))).map((x) => x.country),
   };

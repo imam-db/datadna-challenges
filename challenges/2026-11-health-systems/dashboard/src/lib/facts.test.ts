@@ -22,6 +22,12 @@ describe('facts quoted in the chart descriptions', () => {
     expect(f.burnUk2022 - f.burnUk2024).toBeLessThan(f.burnHi2022 - f.burnHi2024);
     expect(f.cancerLow.falls_every_year).toBe(true);
     expect(f.cheapestEu).toEqual(['Spain', 'Italy']);
+    expect(f.excessBelow).toEqual(['Mexico']);
+    expect(f.excessHighest.country).toBe('Japan');
+    expect([f.excessUkRank, f.excessUk]).toEqual([5, 15.1]);
+    expect(f.excessLast).toMatchObject({ quarter: '2024 Q4', excess: 5.9 });
+    expect(f.beveridgeUk).toBe(1.99);
+    expect(f.beveridgeFastest.vs_2019).toBe(1.01);
     expect(f.regionsMaxCountries.sort()).toEqual(['United Kingdom', 'United States']);
   });
 

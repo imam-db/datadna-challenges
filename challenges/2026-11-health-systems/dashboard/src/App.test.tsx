@@ -50,6 +50,17 @@ describe('App', () => {
     expect(screen.getByText(/waited less than the EU in 2019 \(0\.87×\)/)).toBeInTheDocument();
   });
 
+  it('the disease tab says diabetes is age-adjusted', () => {
+    show('disease');
+    expect(screen.getByText(/This rate is age-adjusted, so the rise is not populations getting older/)).toBeInTheDocument();
+  });
+
+  it('the shock tab shows excess deaths, still above zero', () => {
+    show('shock');
+    expect(screen.getByRole('heading', { name: 'Excess deaths by quarter' })).toBeInTheDocument();
+    expect(screen.getByText(/Mexico is the only one below it/)).toBeInTheDocument();
+  });
+
   it('the method tab lists how numbers are measured and what the data cannot show', () => {
     show('method');
     expect(screen.getByText('What the data cannot show')).toBeInTheDocument();

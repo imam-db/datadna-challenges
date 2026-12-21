@@ -91,6 +91,47 @@ export function respiratoryTrend(d: DashboardData): View {
   };
 }
 
+/** Excess deaths by quarter, with the phases shaded and the expected level as a line. */
+export function excessTrend(d: DashboardData): View {
+  const q = d.shock.quarters;
+  return {
+    option: {
+      grid: GRID, tooltip: tip(' per 100,000', 1),
+      xAxis: { type: 'category', data: q.map((x) => x.quarter), axisLabel: { formatter: quarterLabel, interval: 0 } },
+      yAxis: { type: 'value', name: 'per 100,000' },
+      series: [{
+        name: 'Excess deaths', type: 'bar', barWidth: '70%', data: q.map((x) => ({ value: x.excess, itemStyle: { color: x.phase === 'Post-Pandemic' ? COLORS.warn : x.phase === 'Pre-Pandemic' ? COLORS.slate : COLORS.bad } })),
+        markArea: phaseBands(q),
+      }],
+    },
+    table: { columns: ['Quarter', 'Phase', 'Excess deaths per 100,000'], rows: q.map((x) => [x.quarter, x.phase, x.excess]) },
+  };
+}
+
+/** Each country's excess deaths after the pandemic, Post-Pandemic phase average. */
+export function excessByCountry(d: DashboardData): View {
+  const c = [...d.shock.excess_by_country].sort((a, b) => a.post - b.post);
+  return {
+    option: {
+      grid: { ...GRID, top: 8 },
+      tooltip: {
+        trigger: 'axis', axisPointer: { type: 'shadow' },
+        formatter: (ps: { dataIndex: number }[]) => {
+          const x = c[ps[0].dataIndex];
+          return `<b>${x.country}</b><br/>Acute ${x.acute.toFixed(1)}, Recovery ${x.recovery.toFixed(1)}, Post ${x.post.toFixed(1)} per 100,000`;
+        },
+      },
+      xAxis: { type: 'value', name: 'per 100,000', nameLocation: 'middle', nameGap: 24 },
+      yAxis: { type: 'category', data: c.map((x) => x.country), axisLabel: { fontSize: 10, interval: 0 } },
+      series: [{ type: 'bar', barWidth: '70%', data: c.map((x) => ({ value: x.post, itemStyle: { color: x.country === 'United Kingdom' ? COLORS.bad : x.post < 0 ? COLORS.accent : COLORS.warn } })) }],
+    },
+    table: {
+      columns: ['Country', 'WHO region', 'Pre-Pandemic', 'Acute Pandemic', 'Recovery', 'Post-Pandemic'],
+      rows: [...c].reverse().map((x) => [x.country, x.who_region, x.pre, x.acute, x.recovery, x.post]),
+    },
+  };
+}
+
 /** Metrics that did not move with the pandemic: readmissions and length of stay. */
 export function flatMetrics(d: DashboardData): View {
   const p = d.shock.by_phase;
@@ -211,6 +252,45 @@ export function nordicRecovery(d: DashboardData): View {
       })),
     },
     table: { columns: ['Quarter', ...countries.map((c) => `${c} ÷ 2019`)], rows: quarters.map((q) => [q, ...countries.map((c) => v(c, q))]) },
+  };
+}
+
+/** Elective rise and recovery by health system model: medians, with the range of the 2021 rise. */
+export function electivesByModel(d: DashboardData): View {
+  const m = d.electives.by_model;
+  const name = (x: (typeof m)[number]) => `${x.model} (${x.countries})`;
+  return {
+    option: {
+      // Horizontal: model names are long.
+      grid: { ...GRID, top: 36 }, legend: { top: 0, left: 0 }, tooltip: tip('×', 2),
+      yAxis: { type: 'category', data: m.map(name), inverse: true, axisLabel: { interval: 0 } },
+      xAxis: { type: 'value', min: 0, axisLabel: { formatter: '{value}×' } },
+      series: [
+        { name: '2021 ÷ 2019, median', type: 'bar', itemStyle: { color: COLORS.bad }, data: m.map((x) => x.rise) },
+        { name: '2024 ÷ 2019, median', type: 'bar', itemStyle: { color: COLORS.blue }, data: m.map((x) => x.now) },
+      ],
+    },
+    table: {
+      columns: ['Health system model', 'Countries', '2021 ÷ 2019, median', 'Lowest', 'Highest', '2024 ÷ 2019, median'],
+      rows: m.map((x) => [x.model, x.countries, x.rise, x.rise_min, x.rise_max, x.now]),
+    },
+  };
+}
+
+/** The 12 Beveridge (tax-funded) systems: 2024 wait against their own 2019 wait. */
+export function beveridgeRecovery(d: DashboardData): View {
+  const b = [...d.electives.beveridge_2024].sort((a, c) => a.vs_2019 - c.vs_2019);
+  return {
+    option: {
+      grid: { ...GRID, top: 24 }, tooltip: tip('×', 2),
+      xAxis: { type: 'value', min: 0, axisLabel: { formatter: '{value}×' } },
+      yAxis: { type: 'category', data: b.map((x) => x.country), axisLabel: { interval: 0 } },
+      series: [{
+        type: 'bar', barWidth: '65%', data: b.map((x) => ({ value: x.vs_2019, itemStyle: { color: x.country === 'United Kingdom' ? COLORS.bad : COLORS.slate } })),
+        markLine: { silent: true, symbol: 'none', lineStyle: { color: COLORS.muted, type: 'dashed' }, label: { formatter: '2019 level', color: COLORS.muted, fontSize: 10, position: 'end' }, data: [{ xAxis: 1 }] },
+      }],
+    },
+    table: { columns: ['Country', '2024 wait ÷ 2019 wait'], rows: [...b].reverse().map((x) => [x.country, x.vs_2019]) },
   };
 }
 
