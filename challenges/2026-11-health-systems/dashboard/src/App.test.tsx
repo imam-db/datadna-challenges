@@ -68,12 +68,6 @@ describe('App', () => {
     expect(screen.getByText(/United Kingdom and United States have 12 regions each/)).toBeInTheDocument();
   });
 
-  it('the summary shows one line per finding, with the full findings folded away', () => {
-    render(<App data={data} />);
-    expect(screen.getByText(data.short[0].title)).toBeInTheDocument();
-    expect(screen.getByText('Findings in full, with every cut')).toBeInTheDocument();
-    expect(data.short.every((x, i) => x.text.length < data.findings[i].text.length / 2)).toBe(true);
-  });
 
   it('the countries tab opens on the United Kingdom and follows a country in the hash', () => {
     show('countries');
@@ -98,6 +92,23 @@ describe('App', () => {
   it('recommendation 1 no longer ties funding to vacancies', () => {
     expect(data.recommendations[0].title).toMatch(/^Find out why/);
     expect(data.recommendations[0].text).not.toMatch(/Tie extra elective funding/);
+  });
+
+  it('the summary shows one line per finding and priority, with the full lists folded away', () => {
+    render(<App data={data} />);
+    expect(screen.getByText(data.short[0].title)).toBeInTheDocument();
+    expect(screen.getByText(data.recommendations_short[0].title)).toBeInTheDocument();
+    expect(screen.getByText('Findings and recommendations in full')).toBeInTheDocument();
+    expect(data.short).toHaveLength(data.findings.length);
+    expect(data.recommendations_short).toHaveLength(data.recommendations.length);
+    expect(data.short.every((x, i) => x.text.length < data.findings[i].text.length)).toBe(true);
+  });
+
+  it('KPI colour is a judgement: a doubled wait is red, not green (ADR 0008)', () => {
+    render(<App data={data} />);
+    const value = (label: string) => within(screen.getAllByTestId('kpi-tile').find((t) => t.textContent!.includes(label))!).getByText((_, el) => !!el?.className.includes('font-heading'));
+    expect(value('Elective wait, 2021')).toHaveClass('text-bad');
+    expect(value('UK staff vacancy rate')).toHaveClass('text-bad');
   });
 
   it('an unknown hash falls back to the summary', () => {

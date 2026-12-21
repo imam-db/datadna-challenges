@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { DashboardData } from './lib/types';
+import { useTabBar } from './lib/useTabBar';
 import { AbsenceTab, LosingTab, MethodTab, PayTab, RecruitmentTab, ResetTab, SummaryTab } from './tabs/Tabs';
 
 export const TABS = [
@@ -28,6 +29,7 @@ export function App({ data }: { data: DashboardData }) {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   const current = TABS.find((t) => t.id === tab)!;
+  const bar = useTabBar(tab);
   const body = {
     summary: <SummaryTab data={data} />,
     reset: <ResetTab data={data} />,
@@ -40,9 +42,9 @@ export function App({ data }: { data: DashboardData }) {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-[1560px] flex-wrap items-end justify-between gap-4 px-6 pb-0 pt-5">
-          <div className="pb-3">
+      <header className="contents md:block md:border-b md:border-line">
+        <div className="contents md:mx-auto md:flex md:max-w-[1560px] md:flex-wrap md:items-end md:justify-between md:gap-4 md:px-6 md:pt-5">
+          <div className="px-6 pb-3 pt-5 md:p-0 md:pb-3">
             <p className="font-mono text-[11px] uppercase tracking-wider text-accent">DataDNA · December 2026</p>
             <h1 className="font-heading text-3xl leading-tight text-body">Wealdmere Group people review</h1>
             <p className="text-xs text-muted">{data.meta.period} · 64 sites · monthly headcount snapshots</p>
@@ -52,11 +54,12 @@ export function App({ data }: { data: DashboardData }) {
               <a className="hover:text-accent" href={GITHUB}>Source</a>
             </p>
           </div>
-          <nav aria-label="Dashboard tabs" role="tablist" className="flex flex-wrap gap-1">
+          <div ref={bar.anchor} className="md:hidden" aria-hidden="true" />
+          <nav ref={bar.nav} aria-label="Dashboard tabs" role="tablist" className="sticky top-0 z-30 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-line bg-background/95 px-3 backdrop-blur [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:static md:z-auto md:flex-wrap md:overflow-visible md:whitespace-normal md:border-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
             {TABS.map((t) => (
               <a
                 key={t.id} id={`tabbtn-${t.id}`} role="tab" href={`#${t.id}`} aria-selected={t.id === tab} aria-controls={`tab-${t.id}`}
-                className={`border-b-2 px-3 pb-3 pt-1 text-sm ${t.id === tab ? 'border-accent text-accent' : 'border-transparent text-muted hover:text-body'}`}
+                className={`shrink-0 border-b-2 px-3 pb-3 pt-3 text-sm md:pt-1 ${t.id === tab ? 'border-accent text-accent' : 'border-transparent text-muted hover:text-body'}`}
               >
                 {t.label}
               </a>

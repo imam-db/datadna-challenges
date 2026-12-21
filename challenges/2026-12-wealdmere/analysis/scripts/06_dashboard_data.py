@@ -51,7 +51,9 @@ data = {
         "absence_rate_pct": absn["company_rate_pct"],
         "pay_gap_pct": pay["median_gap_pct"],
     },
+    "short": md_list("In short"),
     "findings": md_list("Top findings"),
+    "recommendations_short": md_list("Priorities in short"),
     "recommendations": md_list("Recommendations for the 2027 people plan"),
     "method": md_bullets("Method notes"),
     "caveats": md_bullets("What the data cannot show"),
@@ -71,6 +73,8 @@ data = {
 # Checks: the parts agree with each other.
 assert 3 <= len(data["findings"]) <= 5, len(data["findings"])
 assert len(data["recommendations"]) >= 3
+assert len(data["short"]) == len(data["findings"]) and len(data["recommendations_short"]) == len(data["recommendations"]), "one short line per item"
+assert all(len(x["text"]) < 260 for x in data["short"] + data["recommendations_short"]), "short means short"
 assert len(data["reset"]["per_store"]) == 60
 assert data["reset"]["value"]["avoided_per_year"] > 0
 assert len(data["method"]) >= 6 and len(data["caveats"]) >= 3, (len(data["method"]), len(data["caveats"]))

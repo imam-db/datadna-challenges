@@ -18,6 +18,16 @@ Synthetic data, DataDNA December 2026 challenge. Wealdmere Group and every colle
 | Sickness absence rate | **2.71%** | Working days lost ÷ available working days, whole window |
 | Median gender pay gap, base hourly pay | **6.3%** | 30 April 2026 snapshot; men £14.19, women £13.30 |
 
+## In short
+
+One line per top finding, for the dashboard's summary; the full findings, with every cut, follow.
+
+1. **The reset worked in stores, not company-wide.** Store voluntary turnover fell from 41.8% to 24.4% a year, about 16 points more than at the sites without the reset: roughly 287 fewer resignations a year.
+2. **Store leavers stopped leaving over pay and hours.** Pay fell from 11.6 to 3.3 leavers a year per 100 colleagues and hours from 10.6 to 3.3; career progression is now 30% of store resignations.
+3. **Half of resignations come in the first year.** 52.4% of voluntary leavers had under a year's service. Employee referrals resign in their first year at 20.7%, job-board hires at 53.7%.
+4. **Distribution centre nights have twice the company absence rate.** 5.80% of days lost against 2.71% overall, highest for musculoskeletal and mental health reasons.
+5. **The pay gap is structure, not unequal pay for the same grade.** The median gap is 6.3%, but within grades G1 to G3 pay is within 0.2%; with men's grade mix the gap would be −0.1%.
+
 ## Top findings
 
 1. **The reset worked in stores, and the other sites show it was not a company-wide trend.** Store voluntary turnover fell from 41.8% to 24.4% a year (−17.4 points) between the Pre-Reset and Post-Reset periods. At the distribution centres and contact centre, which did not take part, it moved from 27.3% to 25.9% (−1.5 points), so stores fell about 16 points further. Head office fell from 13.3% to 10.2%. In people, that is about 287 fewer store resignations a year (441 instead of 728), and stores opened 49 requisitions a month after the reset against 78 before (−38%; the comparison sites −11% to −17%). Dismissals did not take their place: store involuntary turnover went from 5.8% to 5.3%, and counting every leaver stores still fell 15.1 points more than the comparison sites. The stores also kept more of their best people: leavers rated Strong or Outstanding fell from about 112 to 71 a year. A before-and-after comparison with a control group is strong evidence, not proof: anything else that changed for stores in April 2025 would show up the same way.
@@ -25,6 +35,17 @@ Synthetic data, DataDNA December 2026 challenge. Wealdmere Group and every colle
 3. **Half the people who resign do so in their first year; the reset helped most there, but the recruitment channel still predicts who leaves.** 52.4% of voluntary leavers had less than a year's service; 521 left within three months. The reset cut store first-year turnover from 79.3% to 51.6% a year (comparison sites 60.5% to 55.3%) and store turnover among 18–24-year-olds from 72.3% to 39.2%, while at the comparison sites it stayed at about 52%. The channel gap did not close: of colleagues hired from January 2024 to September 2025, 20.7% of employee referrals resigned within a year, against 53.7% of job-board hires and 50.6% of agency hires, and after the reset store first-year turnover is still 18.3% for referrals against 69.6% for job-board hires. The same order holds for store hires alone (21.4% against 55.6% within a year), so it is not a site mix.
 4. **Night shifts at the distribution centres have more than twice the company absence rate.** Distribution centre nights lose 5.80% of available days, against 2.71% for the company, 2.78% for distribution centre days and 2.34% in stores. The night shift is higher for every absence reason, most in musculoskeletal (1.60% against 0.80%) and mental health (1.30% against 0.63%). Absence peaks in the first quarter (3.33%, against 2.28% in the third).
 5. **The pay gap is a structure issue, not unequal pay for the same grade.** The median gap is 6.3% at 30 April 2026, yet within grades G1 to G3, where 89% of colleagues work, men and women are paid within 0.2% of each other, and no grade has a gap above 3.8% (G4). Women are 64.6% of G1 store colleagues (the lowest-paid grade) and under 20% of distribution centre colleagues. If women had men's grade mix, the median gap would be −0.1%.
+
+## Priorities in short
+
+One line per priority, for the dashboard's summary; the full priorities follow.
+
+1. **Keep the reset and test the rota in the contact centre next.** It has the highest voluntary turnover outside stores (33.6% a year) and the lowest eNPS (−39.4).
+2. **Give store colleagues a visible next step.** Career progression is now the top reason to resign; only 117 of 2,796 filled requisitions were internal.
+3. **Move hiring spend towards employee referrals.** They resign in their first year at less than half the job-board rate (20.7% against 53.7%) and accept 91.9% of offers.
+4. **Take first-year support for under-25s beyond stores.** 18–24-year-olds leave the comparison sites at 52.4% a year, against 39.2% in stores.
+5. **Treat night shift absence at the distribution centres as health and safety.** Start with manual handling, rest breaks and shift patterns, and plan cover for the first quarter.
+6. **Report the pay gap as structure and act on representation.** Publish the within-grade comparison; grades G5 and above are 39% women.
 
 ## Recommendations for the 2027 people plan
 

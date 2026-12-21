@@ -30,7 +30,7 @@ export function SummaryTab({ data }: { data: DashboardData }) {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Kpi label="ICU occupancy, acute phase" value={fmtPct(k.icu_acute)} caption={`from ${fmtPct(k.icu_pre)} before the pandemic`} tone="bad" />
         <Kpi label="ED seen within 4 hours" value={fmtPct(k.ed_recovery)} caption={`in Recovery, from ${fmtPct(k.ed_pre)}; ${fmtPct(k.ed_post)} after`} tone="warn" />
-        <Kpi label="Elective wait, 2021 ÷ 2019" value={times(k.elective_ratio)} caption="all regions, calendar-year averages" />
+        <Kpi label="Elective wait, 2021 ÷ 2019" value={times(k.elective_ratio)} caption="all regions, calendar-year averages" tone="bad" />
         <Kpi label="UK elective wait, 2024" value={times(k.uk_to_eu_2024)} caption={`the EU's; ${times(k.uk_vs_2019_2024)} its own 2019 level`} tone="bad" />
         <Kpi label="UK spending per person" value={times(k.spend_ratio)} caption="the EU's, 2018–2024" tone="warn" />
         <Kpi label="UK staff vacancy rate" value={times(k.vacancy_ratio)} caption="the EU's, all survey years" tone="bad" />
@@ -43,12 +43,13 @@ export function SummaryTab({ data }: { data: DashboardData }) {
       />
       <div className="grid gap-4 xl:grid-cols-2">
         <List title="Top findings" items={data.short} />
-        <List title="Recommendations for the board" items={data.recommendations} />
+        <List title="Recommendations for the board" items={data.recommendations_short} />
       </div>
       <details className="rounded-xl border border-line bg-surface p-4">
-        <summary className="cursor-pointer text-sm font-medium text-body">Findings in full, with every cut</summary>
-        <div className="mt-3">
+        <summary className="cursor-pointer text-sm font-medium text-body">Findings and recommendations in full</summary>
+        <div className="mt-3 grid gap-4 xl:grid-cols-2">
           <List title="Top findings in full" items={data.findings} />
+          <List title="Recommendations in full" items={data.recommendations} />
         </div>
       </details>
     </div>
@@ -125,9 +126,9 @@ export function ElectivesTab({ data }: { data: DashboardData }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi label="Wait, 2021 ÷ 2019" value={times(e.ratio_2021_2019)} caption={`${e.by_year[1].wait.toFixed(1)} → ${e.by_year[3].wait.toFixed(1)} weeks, all regions`} />
-        <Kpi label="Rose at least 1.5 times" value={`${e.at_least_1_5} of ${e.countries}`} caption={`countries; ${e.similar_count} within ${e.similar_band} of ${times(e.ratio_2021_2019)}`} />
-        <Kpi label="Nordic countries and Germany" value={`${times(f.h2Min)}–${times(f.h2Max)}`} caption="their 2019 wait, second half of 2022" />
+        <Kpi label="Wait, 2021 ÷ 2019" value={times(e.ratio_2021_2019)} caption={`${e.by_year[1].wait.toFixed(1)} → ${e.by_year[3].wait.toFixed(1)} weeks, all regions`} tone="bad" />
+        <Kpi label="Rose at least 1.5 times" value={`${e.at_least_1_5} of ${e.countries}`} caption={`countries; ${e.similar_count} within ${e.similar_band} of ${times(e.ratio_2021_2019)}`} tone="bad" />
+        <Kpi label="Nordic countries and Germany" value={`${times(f.h2Min)}–${times(f.h2Max)}`} caption="their 2019 wait, second half of 2022" tone="good" />
         <Kpi label="UK against its 2019 wait" value={times(f.uk2024.uk_vs_2019)} caption={`in 2024 (${f.uk2019.uk.toFixed(1)} → ${f.uk2024.uk.toFixed(1)} weeks)`} tone="bad" />
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
@@ -351,12 +352,12 @@ export function CountriesTab({ data, country }: { data: DashboardData; country: 
         </p>
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Kpi label="ICU rise, acute phase" value={`+${s.icu_change.toFixed(1)} pts`} caption={`all regions +${all.icu_change.toFixed(1)}`} />
-        <Kpi label="ED within 4 hours, Recovery" value={fmtPct(s.ed_recovery)} caption={`all regions ${fmtPct(all.ed_recovery)}`} tone={s.ed_recovery < all.ed_recovery ? 'bad' : 'accent'} />
-        <Kpi label="Excess deaths after" value={s.excess_post.toFixed(1)} caption={`per 100,000 a quarter; all regions ${all.excess_post.toFixed(1)}`} tone={s.excess_post > all.excess_post ? 'bad' : 'accent'} />
-        <Kpi label="Elective wait, 2024 ÷ 2019" value={times(s.wait_2024_2019)} caption={`2021: ${times(s.wait_2021_2019)}; all regions ${times(all.wait_2024_2019)} in 2024`} tone={s.wait_2024_2019 > all.wait_2024_2019 ? 'bad' : 'accent'} />
+        <Kpi label="ICU rise, acute phase" value={`+${s.icu_change.toFixed(1)} pts`} caption={`all regions +${all.icu_change.toFixed(1)}`} tone={s.icu_change > all.icu_change ? 'warn' : 'good'} />
+        <Kpi label="ED within 4 hours, Recovery" value={fmtPct(s.ed_recovery)} caption={`all regions ${fmtPct(all.ed_recovery)}`} tone={s.ed_recovery < all.ed_recovery ? 'bad' : 'good'} />
+        <Kpi label="Excess deaths after" value={s.excess_post.toFixed(1)} caption={`per 100,000 a quarter; all regions ${all.excess_post.toFixed(1)}`} tone={s.excess_post > all.excess_post ? 'bad' : 'good'} />
+        <Kpi label="Elective wait, 2024 ÷ 2019" value={times(s.wait_2024_2019)} caption={`2021: ${times(s.wait_2021_2019)}; all regions ${times(all.wait_2024_2019)} in 2024`} tone={s.wait_2024_2019 > all.wait_2024_2019 ? 'bad' : 'good'} />
         <Kpi label="Spending per person" value={usd(s.spend)} caption={`2018–2024; all regions ${usd(all.spend)}`} />
-        <Kpi label="Vacancy rate" value={fmtPct(s.vacancy)} caption={`all survey years; all regions ${fmtPct(all.vacancy)}`} tone={s.vacancy > all.vacancy ? 'warn' : 'accent'} />
+        <Kpi label="Vacancy rate" value={fmtPct(s.vacancy)} caption={`all survey years; all regions ${fmtPct(all.vacancy)}`} tone={s.vacancy > all.vacancy ? 'warn' : 'good'} />
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard

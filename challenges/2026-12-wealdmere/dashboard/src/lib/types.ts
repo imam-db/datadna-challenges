@@ -20,7 +20,9 @@ export interface DashboardData {
     absence_rate_pct: number;
     pay_gap_pct: number;
   };
+  short: Item[];
   findings: Item[];
+  recommendations_short: Item[];
   recommendations: Item[];
   method: Item[];
   caveats: Item[];

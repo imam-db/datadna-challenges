@@ -28,8 +28,8 @@ export function SummaryTab({ data }: { data: DashboardData }) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Kpi label="Month-end headcount" value={k.headcount.toLocaleString('en-GB')} caption="30 September 2026" />
-        <Kpi label="Store turnover, after the reset" value={fmtPct(k.store_post_pct)} caption={`from ${fmtPct(k.store_pre_pct)} before; voluntary, annualised`} />
-        <Kpi label="Beyond the comparison sites" value={`${signed(k.did_pp)} pts`} caption={`they moved ${fmtPct(k.comparison_pre_pct)} → ${fmtPct(k.comparison_post_pct)}`} />
+        <Kpi label="Store turnover, after the reset" value={fmtPct(k.store_post_pct)} caption={`from ${fmtPct(k.store_pre_pct)} before; voluntary, annualised`} tone="good" />
+        <Kpi label="Beyond the comparison sites" value={`${signed(k.did_pp)} pts`} caption={`they moved ${fmtPct(k.comparison_pre_pct)} → ${fmtPct(k.comparison_post_pct)}`} tone="good" />
         <Kpi label="Resign in their first year" value={fmtPct(k.first_year_share_pct)} caption="of voluntary leavers, Jan 2024 – Sep 2026" tone="warn" />
         <Kpi label="Sickness absence rate" value={fmtPct(k.absence_rate_pct, 2)} caption="days lost ÷ days available" />
         <Kpi label="Median gender pay gap" value={fmtPct(k.pay_gap_pct)} caption="base hourly pay, 30 April 2026" tone="warn" />
@@ -41,9 +41,16 @@ export function SummaryTab({ data }: { data: DashboardData }) {
         view={v.turnoverTrend(data)} height={300}
       />
       <div className="grid gap-4 xl:grid-cols-2">
-        <List title="Top findings" items={data.findings} />
-        <List title="Priorities for the 2027 people plan" items={data.recommendations} />
+        <List title="Top findings" items={data.short} />
+        <List title="Priorities for the 2027 people plan" items={data.recommendations_short} />
       </div>
+      <details className="rounded-xl border border-line bg-surface p-4">
+        <summary className="cursor-pointer text-sm font-medium text-body">Findings and recommendations in full</summary>
+        <div className="mt-3 grid gap-4 xl:grid-cols-2">
+          <List title="Top findings in full" items={data.findings} />
+          <List title="Priorities in full" items={data.recommendations} />
+        </div>
+      </details>
     </div>
   );
 }
@@ -54,10 +61,10 @@ export function ResetTab({ data }: { data: DashboardData }) {
   return (
     <div className="space-y-4">
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-      <Kpi label="Store resignations avoided a year" value={`about ${r.value.avoided_per_year}`} caption={`${r.value.store_leavers_post_per_year} a year after the reset, against ${r.value.expected_leavers_per_year} on the comparison sites' trend`} />
-      <Kpi label="Beyond the comparison sites" value={`${signed(r.did_pp)} pts`} caption={`stores ${fmtPct(data.kpis.store_pre_pct)} → ${fmtPct(data.kpis.store_post_pct)}, voluntary, annualised`} />
-      <Kpi label="Store requisitions a month" value={f.storeRequisitions.post.toFixed(1)} caption={`from ${f.storeRequisitions.pre.toFixed(1)} before (${signed(f.storeRequisitions.change_pct)}%)`} />
-      <Kpi label="Store first-year turnover" value={fmtPct(f.storeFirstYear.post)} caption={`from ${fmtPct(f.storeFirstYear.pre)}; comparison sites ${fmtPct(f.cmpFirstYear.pre)} → ${fmtPct(f.cmpFirstYear.post)}`} />
+      <Kpi label="Store resignations avoided a year" value={`about ${r.value.avoided_per_year}`} caption={`${r.value.store_leavers_post_per_year} a year after the reset, against ${r.value.expected_leavers_per_year} on the comparison sites' trend`} tone="good" />
+      <Kpi label="Beyond the comparison sites" value={`${signed(r.did_pp)} pts`} caption={`stores ${fmtPct(data.kpis.store_pre_pct)} → ${fmtPct(data.kpis.store_post_pct)}, voluntary, annualised`} tone="good" />
+      <Kpi label="Store requisitions a month" value={f.storeRequisitions.post.toFixed(1)} caption={`from ${f.storeRequisitions.pre.toFixed(1)} before (${signed(f.storeRequisitions.change_pct)}%)`} tone="good" />
+      <Kpi label="Store first-year turnover" value={fmtPct(f.storeFirstYear.post)} caption={`from ${fmtPct(f.storeFirstYear.pre)}; comparison sites ${fmtPct(f.cmpFirstYear.pre)} → ${fmtPct(f.cmpFirstYear.post)}`} tone="good" />
     </div>
     <div className="grid gap-4 xl:grid-cols-2">
       <ChartCard
@@ -233,7 +240,7 @@ export function PayTab({ data }: { data: DashboardData }) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label="Median gap" value={fmtPct(p.median_gap_pct)} caption={`men £${p.median_male.toFixed(2)}, women £${p.median_female.toFixed(2)} an hour`} tone="warn" />
-        <Kpi label="Mean gap" value={fmtPct(p.mean_gap_pct)} caption="same snapshot" />
+        <Kpi label="Mean gap" value={fmtPct(p.mean_gap_pct)} caption="same snapshot" tone="warn" />
         <Kpi label="Gap with men's grade mix" value={fmtPct(p.gap_with_equal_grade_mix_pct)} caption="women's grades reweighted to match men's" />
         <Kpi label="Women in the lowest pay quartile" value={fmtPct(p.quartiles_women_pct.Lower)} caption={`${fmtPct(p.women_pct)} of all colleagues`} />
       </div>

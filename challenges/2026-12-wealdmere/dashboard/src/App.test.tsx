@@ -56,6 +56,23 @@ describe('App', () => {
     expect(screen.getByText('Turnover without a leaver flag')).toBeInTheDocument();
   });
 
+  it('the summary shows one line per finding and priority, with the full lists folded away', () => {
+    render(<App data={data} />);
+    expect(screen.getByText(data.short[0].title)).toBeInTheDocument();
+    expect(screen.getByText(data.recommendations_short[0].title)).toBeInTheDocument();
+    expect(screen.getByText('Findings and recommendations in full')).toBeInTheDocument();
+    expect(data.short).toHaveLength(data.findings.length);
+    expect(data.recommendations_short).toHaveLength(data.recommendations.length);
+    expect(data.short.every((x, i) => x.text.length < data.findings[i].text.length)).toBe(true);
+  });
+
+  it('KPI colour is a judgement: sizes are neutral, improvements green (ADR 0008)', () => {
+    render(<App data={data} />);
+    const value = (label: string) => within(screen.getAllByTestId('kpi-tile').find((t) => t.textContent!.includes(label))!).getByText((_, el) => !!el?.className.includes('font-heading'));
+    expect(value('Month-end headcount')).toHaveClass('text-body');
+    expect(value('Store turnover, after the reset')).toHaveClass('text-accent');
+  });
+
   it('an unknown hash falls back to the summary', () => {
     show('nope');
     expect(screen.getByRole('heading', { level: 2, name: 'Summary' })).toBeInTheDocument();

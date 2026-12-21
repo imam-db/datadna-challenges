@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | Dashboard UX: KPI colour, phone tabs, short summaries | KPI tiles neutral unless judged (ADR 0008); on phones the tab bar is one sticky row; December and November summaries show one line per finding and recommendation | [Spec](docs/specs/2026-12-dashboard-ux.md), [ADR 0008](docs/adr/0008-kpi-colour-means-a-judgement.md) |
 | 2026-12-21 | Smoke tests: wait for dashboard data | Dashboard smoke tests wait up to 30 s for "Loading data…" to go before checking; live runs get 60 s a test. Fixes May phone tests failing now and then against the live site | [ADR 0007](docs/adr/0007-smoke-tests-with-playwright.md) |
 | 2026-12-21 | November 2026: recovery drivers and a weighting check | Recommendation 1 no longer ties funding to vacancies (without the UK, r = 0.16); new cards for what explains recovery, beds and all-cause deaths, and the weighting check | [Spec](docs/specs/2026-11-health-systems.md#2026-12-21-recovery-drivers-weighting-check-slow-moving-measures) |
 | 2026-12-21 | November 2026: countries and a shorter summary | Countries tab with a country picker (six KPIs and five charts against all regions, plus a table of every country); Summary shows one line per finding, the full findings fold out | [Spec](docs/specs/2026-11-health-systems.md#2026-12-21-a-view-by-country-a-shorter-summary) |
@@ -43,6 +44,20 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-21: dashboard UX, KPI colour, phone tabs, short summaries
+
+### Added
+- [ADR 0008](docs/adr/0008-kpi-colour-means-a-judgement.md): a KPI's colour is a judgement; sizes and counts are neutral.
+- `lib/useTabBar.ts` in each dashboard: keeps the selected tab in view in the phone tab bar and scrolls to the top of a new tab.
+- December `findings.md`: "In short" and "Priorities in short"; November: "Recommendations in short". Both `06_dashboard_data.py` publish them and assert one short line per item, under 260 characters.
+- Tests: KPI tone in all three dashboards, the short summaries (302 May, 62 December, 47 November); a phone smoke test per dashboard that the tab bar is one sticky row and a tab change scrolls up.
+
+### Changed
+- KPI tiles in all three dashboards: tone `neutral | good | warn | bad`, default neutral. Neutral now: May MRR, revenue per user, listening hours, skip rate; December headcount and absence rate; November spending, growth and the burnout correlation. Now red: November's elective wait rise. Now green: November's Nordic recovery, December's store turnover results.
+- On phones (below 768 px) the tab bar of every dashboard is one row that scrolls sideways and sticks to the top; from 768 px up nothing changes.
+- December and November Summary: the short lines; full findings and recommendations fold into "Findings and recommendations in full".
+- Gallery images retaken: May 1600×1238 (now with its footer), December 1600×1303, November 1600×1296.
 
 ## 2026-12-21: smoke tests wait for dashboard data
 

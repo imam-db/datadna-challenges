@@ -47,8 +47,12 @@ export function ChartCard({ title, why, how, view, height = 280, className = '' 
   );
 }
 
-export function Kpi({ label, value, caption, tone = 'accent' }: { label: string; value: string; caption: string; tone?: 'accent' | 'bad' | 'warn' }) {
-  const color = { accent: 'text-accent', bad: 'text-bad', warn: 'text-warn' }[tone];
+/** ADR 0008: colour is a judgement. Neutral for sizes and counts; good, warn or bad only when the finding says so. */
+export type Tone = 'neutral' | 'good' | 'warn' | 'bad';
+export const TONE_CLASS: Record<Tone, string> = { neutral: 'text-body', good: 'text-accent', warn: 'text-warn', bad: 'text-bad' };
+
+export function Kpi({ label, value, caption, tone = 'neutral' }: { label: string; value: string; caption: string; tone?: Tone }) {
+  const color = TONE_CLASS[tone];
   return (
     <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4" data-testid="kpi-tile">
       <span className="font-mono text-[10px] uppercase tracking-wider text-muted">{label}</span>

@@ -18,6 +18,7 @@ export interface DashboardData {
   };
   short: Item[];
   findings: Item[];
+  recommendations_short: Item[];
   recommendations: Item[];
   method: Item[];
   caveats: Item[];

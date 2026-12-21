@@ -13,6 +13,15 @@ afterEach(() => vi.restoreAllMocks());
 const wrap = (ui: React.ReactElement) => render(<FilterProvider>{ui}</FilterProvider>);
 
 describe('KpiTile', () => {
+  it('is neutral unless the dashboard judges the number (ADR 0008)', () => {
+    render(<KpiTile label="MRR" value={1} tone="neutral" />);
+    render(<KpiTile label="Fraud" value={2} tone="bad" />);
+    render(<KpiTile label="Plain" value={3} />);
+    expect(screen.getByText('1')).toHaveClass('text-body');
+    expect(screen.getByText('2')).toHaveClass('text-bad');
+    expect(screen.getByText('3')).toHaveClass('text-body');
+  });
+
   it('formats by type', () => {
     render(<KpiTile label="MRR" value={8138.5} format="currency" />);
     expect(screen.getByText('$8,138.50')).toBeInTheDocument();

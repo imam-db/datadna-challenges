@@ -55,6 +55,7 @@ data = {
     },
     "short": md_list("In short"),
     "findings": md_list("Top findings"),
+    "recommendations_short": md_list("Recommendations in short"),
     "recommendations": md_list("Recommendations for the board"),
     "method": md_bullets("Method notes"),
     "caveats": md_bullets("What the data cannot show"),
@@ -69,8 +70,8 @@ data = {
 text = json.dumps(data, ensure_ascii=False)
 for key in IDS:
     assert f'"{key}"' not in text, f"identifier {key} must not be published"
-assert len(data["short"]) == len(data["findings"]), "one short line per top finding"
-assert [len(x["text"]) < 260 for x in data["short"]] == [True] * len(data["short"]), "short means short"
+assert len(data["short"]) == len(data["findings"]) and len(data["recommendations_short"]) == len(data["recommendations"]), "one short line per item"
+assert all(len(x["text"]) < 260 for x in data["short"] + data["recommendations_short"]), "short means short"
 assert len(data["findings"]) == 5 and len(data["recommendations"]) == 5, (len(data["findings"]), len(data["recommendations"]))
 assert len(data["method"]) >= 6 and len(data["caveats"]) >= 3
 assert [c["country"] for c in ctry["countries"]] == sorted(c["country"] for c in data["countries"])

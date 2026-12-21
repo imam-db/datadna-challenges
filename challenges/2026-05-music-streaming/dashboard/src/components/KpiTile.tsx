@@ -11,19 +11,21 @@ interface Props {
   format?: ValueFormat;
   caption?: string;
   trend?: Trend;
-  tone?: 'default' | 'bad';
+  /** ADR 0008: neutral for sizes and counts; good, warn or bad only when the finding judges the number. */
+  tone?: 'neutral' | 'good' | 'warn' | 'bad';
   /** The same measure without filters, shown under the caption for comparison. */
   compare?: number;
 }
 
 const ARROW = { up: '↑', down: '↓', flat: '→' } as const;
+const TONE_CLASS = { neutral: 'text-body', good: 'text-accent', warn: 'text-warn', bad: 'text-bad' } as const;
 const TREND_COLOR = { up: 'text-accent', down: 'text-bad', flat: 'text-muted' } as const;
 
-export function KpiTile({ label, value, format = 'raw', caption, trend, tone = 'default', compare }: Props) {
+export function KpiTile({ label, value, format = 'raw', caption, trend, tone = 'neutral', compare }: Props) {
   return (
     <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4" data-testid="kpi-tile">
       <span className="font-mono text-[10px] uppercase tracking-wider text-muted">{label}</span>
-      <span className={`font-heading text-3xl leading-tight ${tone === 'bad' ? 'text-bad' : 'text-accent'}`}>
+      <span className={`font-heading text-3xl leading-tight ${TONE_CLASS[tone]}`}>
         {formatValue(value, format)}
       </span>
       {trend && (

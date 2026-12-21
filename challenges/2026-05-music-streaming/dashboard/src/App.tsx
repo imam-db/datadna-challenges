@@ -3,6 +3,7 @@ import { DataProvider, FilterProvider } from './store';
 import { FilterBar } from './components/FilterBar';
 import { TAB_IDS, TAB_LABELS, hashForTab, tabFromHash, type TabId } from './lib/router';
 import type { DashboardData } from './lib/types';
+import { useTabBar } from './lib/useTabBar';
 import { dataForPopulation, hasGenuineView, populationFromSearch, searchForPopulation, type Population } from './lib/population';
 import { formatCurrency } from './lib/formatters';
 import { ExecutiveTab } from './tabs/ExecutiveTab';
@@ -104,6 +105,7 @@ function PopulationBanner({ data, tab }: { data: DashboardData; tab: TabId }) {
 export function App({ data }: { data: DashboardData | null | undefined }) {
   const [tab, select] = useHashTab();
   const [population, setPopulation] = usePopulation();
+  const bar = useTabBar(tab);
   const view = useMemo(() => (data ? dataForPopulation(data, population, tab) : data), [data, population, tab]);
 
   if (!data || Object.keys(data).length === 0) {
@@ -120,9 +122,9 @@ export function App({ data }: { data: DashboardData | null | undefined }) {
   return (
     <DataProvider data={view ?? data}>
       <FilterProvider>
-        <header className="border-b border-line">
-          <div className="mx-auto flex max-w-[1560px] flex-wrap items-end justify-between gap-x-6 gap-y-3 px-6 pb-0 pt-5">
-            <div className="pb-3">
+        <header className="contents md:block md:border-b md:border-line">
+          <div className="contents md:mx-auto md:flex md:max-w-[1560px] md:flex-wrap md:items-end md:justify-between md:gap-x-6 md:gap-y-3 md:px-6 md:pt-5">
+            <div className="px-6 pb-3 pt-5 md:p-0 md:pb-3">
               <p className="font-mono text-[11px] uppercase tracking-wider text-accent">DataDNA · May 2026</p>
               <h1 className="font-heading text-3xl leading-tight text-body">Music streaming analytics</h1>
               {meta && <p className="mt-0.5 text-xs text-muted">{meta.period} · {meta.scope}</p>}
@@ -134,7 +136,8 @@ export function App({ data }: { data: DashboardData | null | undefined }) {
                 ))}
               </nav>
             </div>
-            <nav role="tablist" aria-label="Dashboard sections" className="flex flex-wrap gap-1">
+            <div ref={bar.anchor} className="md:hidden" aria-hidden="true" />
+            <nav ref={bar.nav} role="tablist" aria-label="Dashboard sections" className="sticky top-0 z-30 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-line bg-background/95 px-3 backdrop-blur [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:static md:z-auto md:flex-wrap md:overflow-visible md:whitespace-normal md:border-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
               {TAB_IDS.map((id) => (
                 <button
                   key={id}
@@ -145,7 +148,7 @@ export function App({ data }: { data: DashboardData | null | undefined }) {
                   aria-controls={`tab-${id}`}
                   data-tab={id}
                   onClick={() => select(id)}
-                  className={`border-b-2 px-3 py-2.5 text-sm transition-colors focus:outline-none focus-visible:text-accent ${
+                  className={`shrink-0 border-b-2 px-3 py-2.5 text-sm transition-colors focus:outline-none focus-visible:text-accent ${
                     tab === id ? 'border-accent text-accent' : 'border-transparent text-muted hover:text-body'
                   }`}
                 >

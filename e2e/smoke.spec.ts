@@ -160,3 +160,22 @@ test('a country in the URL filters the numbers', async ({ page }) => {
   await expect(mrr).toContainText('$944');
   await expect(page.getByRole('button', { name: 'Remove filter France' })).toBeVisible();
 });
+
+// Phone tab bar (docs/specs/2026-12-dashboard-ux.md): one row, sticks to the top, and a tab change scrolls up to the new tab.
+for (const [name, url, next] of [['May', DASHBOARD, 'Fraud & Risk'], ['December', DEC, 'Method'], ['November', NOV, 'Method']] as const) {
+  test(`${name} dashboard: the tab bar is one sticky row on a phone`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'phone width only');
+    await openDashboard(page, url);
+    const bar = page.getByRole('tablist');
+    const tab = page.getByRole('tab', { selected: true });
+    const [barBox, tabBox] = [await bar.boundingBox(), await tab.boundingBox()];
+    expect(barBox!.height).toBeLessThan(tabBox!.height * 1.5);
+    await page.mouse.wheel(0, 2500);
+    await expect.poll(async () => (await bar.boundingBox())!.y).toBeLessThanOrEqual(1);
+    await page.getByRole('tab', { name: next }).click();
+    await expect(page.getByRole('tab', { name: next })).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(600);
+    const { width, inner } = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, inner: window.innerWidth }));
+    expect(width).toBeLessThanOrEqual(inner);
+  });
+}
