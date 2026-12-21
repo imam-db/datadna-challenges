@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { echarts, type EChartsCoreOption } from '../charts/echarts';
+import { COMPACT_BELOW, compact } from '../lib/compact';
 
 export interface ChartClick {
   name: string;
@@ -25,7 +26,12 @@ export function EChart({ option, height = 260, onClick, label }: Props) {
   const chart = useRef<ReturnType<typeof echarts.init> | null>(null);
   const clickRef = useRef(onClick);
   const [failed, setFailed] = useState<string | null>(null);
+  const [width, setWidth] = useState(0);
   clickRef.current = onClick;
+  const narrow = width > 0 && width < COMPACT_BELOW;
+  // Recompute only when crossing the threshold or, while narrow, when the width changes by a step.
+  const step = narrow ? Math.round(width / 20) * 20 : 0;
+  const shown = useMemo(() => (narrow ? compact(option, step) : option), [option, narrow, step]);
 
   useEffect(() => {
     const node = el.current;
@@ -36,7 +42,10 @@ export function EChart({ option, height = 260, onClick, label }: Props) {
       instance.on('click', (p: unknown) => clickRef.current?.(p as ChartClick));
       let observer: ResizeObserver | undefined;
       if (typeof ResizeObserver !== 'undefined') {
-        observer = new ResizeObserver(() => instance.resize());
+        observer = new ResizeObserver(() => {
+          instance.resize();
+          setWidth(node.clientWidth);
+        });
         observer.observe(node);
       }
       return () => {
@@ -53,12 +62,12 @@ export function EChart({ option, height = 260, onClick, label }: Props) {
   useEffect(() => {
     if (!chart.current) return;
     try {
-      chart.current.setOption(option, { notMerge: true });
+      chart.current.setOption(shown, { notMerge: true });
     } catch (err) {
       console.error('Chart render failed', err);
       setFailed(err instanceof Error ? err.message : 'render failed');
     }
-  }, [option]);
+  }, [shown]);
 
   if (failed) {
     return (

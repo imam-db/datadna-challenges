@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | December 2026: narrow charts | Compact chart layout below 420 px: wrapped labels, one legend line at the top, no colliding text on phones or 1280 px laptops | [Spec](docs/specs/2026-12-wealdmere.md#2026-12-21-narrow-charts-phones-and-the-three-column-grid) |
 | 2026-12-21 | December 2026: performance and dismissals | Ratings barely predict resignations; Strong and Outstanding store leavers fell from about 112 to 71 a year; dismissals did not rise after the reset | [Spec](docs/specs/2026-12-wealdmere.md#2026-12-21-performance-of-leavers-and-involuntary-turnover) |
 | 2026-12-21 | December 2026: evidence and method | Survey statements chart, store scatter (before against change), Method tab with headcount by month, method notes and what the data cannot show | [Spec](docs/specs/2026-12-wealdmere.md#2026-12-21-evidence-and-method-in-the-dashboard) |
 | 2026-12-21 | December 2026: the reset in people | About 287 store resignations a year avoided; the reset cut store first-year turnover from 79.3% to 51.6% and 18–24 turnover from 72.3% to 39.2%; dashboard text numbers read from the data | [Spec](docs/specs/2026-12-wealdmere.md#changes) |
@@ -37,6 +38,14 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-21: December 2026, narrow charts
+
+### Fixed
+- On phones and in the three-column grid on 1280 px screens, category labels collided, the eNPS legend covered the lines and long legends were cut off. Charts narrower than 420 px now get a compact layout (`src/lib/compact.ts`, applied in `EChart.tsx`): one scrolling legend line at the top, labels wrapped to their slot at 9–10 px, value labels dropped when four bars share a group, reference-line labels at the right end. Wider charts are unchanged.
+
+### Added
+- `src/lib/compact.test.ts` (60 dashboard tests in all).
 
 ## 2026-12-21: December 2026, performance and dismissals
 

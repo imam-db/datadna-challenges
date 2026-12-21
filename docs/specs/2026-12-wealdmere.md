@@ -98,6 +98,13 @@ Every chart carries the footer "Synthetic data, DataDNA December 2026 challenge.
 - Findings: two headline rows, a sentence in finding 1, and a "Who leaves: performance and dismissals" section, including a note that 29 of 111 capability dismissals were of colleagues last rated Strong or Outstanding.
 - Dashboard: two cards on Losing people (turnover by rating before and after; voluntary against involuntary before and after), numbers read from the data and checked in `facts.test.ts`. Gallery image retaken (1600×1643).
 
+### 2026-12-21: narrow charts (phones and the three-column grid)
+
+- Checked every tab at 375 px: no page scrolls sideways, but category labels collided ("3-6 months6-12 months", "Not Yet RatedDeveloping"), the eNPS legend on the right covered the lines, and long legends were cut off. The same happened on 1280 px laptops, where the three-column cards are only about 360 px wide.
+- `src/lib/compact.ts` gives any chart narrower than 420 px a compact layout, decided by the chart's own width rather than the device: one scrolling legend line at the top, category labels wrapped to their slot (9 px when a word does not fit, and a long word may borrow up to 30% of the next slots rather than be split), value labels dropped when four bars share a group (the tooltip and table keep them), and reference-line labels at the right end. `EChart.tsx` applies it from its resize observer. Desktop cards at 1600 px (about 460 px) are unchanged.
+- Tilted and upright labels, and a formatter that inserted hyphens, were tried and dropped: each threw the value axis off in ECharts (bars drawn below 0%).
+- `compact.test.ts` covers wrapping, the legend move, dropped value labels, reference-line labels, the long-word width and that every view still works.
+
 ## Done when
 
 - `analysis/findings.md` answers the six analysis areas, with method notes and caveats.
