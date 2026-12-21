@@ -88,3 +88,25 @@ describe('chartTable', () => {
     expect(plainNumber(0.12345)).toBe('0.123');
   });
 });
+
+describe('two panels instead of two value axes (spec 2026-12-sparklines-panels-intervals)', () => {
+  it('a two-panel chart still gives one table with both measures, each in its own format', async () => {
+    const { twoPanels } = await import('./panels');
+    const option: Record<string, unknown> = {
+      tooltip: { trigger: 'axis' },
+      ...twoPanels(['0', '1'],
+        { name: 'Share of sessions', yAxis: { axisLabel: { formatter: (v: number) => `${v}%` } }, series: [{ name: 'Session share', type: 'bar', data: [4.2, 3.1] }] },
+        { name: 'Skip rate', yAxis: { axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` } }, series: [{ name: 'Skip rate', type: 'line', data: [0.12, 0.2] }] }),
+    };
+    expect(option.grid).toHaveLength(2);
+    const t = chartTable(option)!;
+    expect(t.columns).toEqual(['Category', 'Session share', 'Skip rate']);
+    expect(t.rows).toHaveLength(2);
+  });
+
+  it('no tab draws two value axes on one plot', async () => {
+    const files = import.meta.glob('../tabs/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+    expect(Object.keys(files).length).toBeGreaterThan(3);
+    for (const [name, src] of Object.entries(files)) expect([name, /yAxisIndex:\s*1/.test(src)]).toEqual([name, false]);
+  });
+});

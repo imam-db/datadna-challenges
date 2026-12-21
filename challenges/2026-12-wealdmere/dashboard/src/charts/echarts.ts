@@ -1,19 +1,20 @@
 // Modular ECharts build: only the chart types and components the dashboard uses.
 import * as echarts from 'echarts/core';
-import { BarChart, LineChart, ScatterChart } from 'echarts/charts';
+import { BarChart, CustomChart, LineChart, ScatterChart } from 'echarts/charts';
 import {
   GridComponent,
   TooltipComponent,
   LegendComponent,
   MarkAreaComponent,
   MarkLineComponent,
+  AxisPointerComponent,
 } from 'echarts/components';
 import { SVGRenderer } from 'echarts/renderers';
 import type { EChartsCoreOption } from 'echarts/core';
 
 echarts.use([
-  BarChart, LineChart, ScatterChart,
-  GridComponent, TooltipComponent, LegendComponent, MarkAreaComponent, MarkLineComponent,
+  BarChart, CustomChart, LineChart, ScatterChart,
+  GridComponent, TooltipComponent, LegendComponent, MarkAreaComponent, MarkLineComponent, AxisPointerComponent,
   SVGRenderer,
 ]);
 

@@ -23,7 +23,13 @@ export function compact(option: EChartsCoreOption, width: number): EChartsCoreOp
 
   const grids = arr(o.grid);
   if (grids.length) {
-    o.grid = grids.map((g) => ({ ...g, left: 4, right: hadSideLegend ? 12 : Math.min(Number(g.right ?? 12), 16), top: legends.length ? Math.max(Number(g.top ?? 0), 40) : g.top, bottom: Math.max(Number(g.bottom ?? 0), 14) }));
+    // Stacked panels (two grids): only the outer edges move; the inner ones are percentages that keep the split.
+    const px = (v: unknown, min: number) => (typeof v === 'string' ? v : Math.max(Number(v ?? 0), min));
+    o.grid = grids.map((g, i) => ({
+      ...g, left: 4, right: hadSideLegend ? 12 : Math.min(Number(g.right ?? 12), 16),
+      top: i === 0 && legends.length ? px(g.top, 40) : g.top,
+      bottom: i === grids.length - 1 ? px(g.bottom, 14) : g.bottom,
+    }));
   }
 
   // Width a category gets on the x axis: chart width less the value-axis labels, split evenly.

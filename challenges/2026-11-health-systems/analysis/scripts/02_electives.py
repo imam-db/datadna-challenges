@@ -1,7 +1,7 @@
 """The elective backlog and who recovered."""
 import pandas as pd
 
-from common import NORDIC_DE, eu, load, r, uk, write
+from common import NORDIC_DE, boot_ci, check_ci, ci_round, eu, fisher_ci, load, r, uk, write
 
 t = load()
 p = t["perf"]
@@ -57,10 +57,18 @@ for name, m in measures.items():
     d = pd.concat([rec, m.rename("m")], axis=1)
     hi = d[high.reindex(d.index)]
     hi_no_uk = hi.drop("United Kingdom")
-    drivers.append({"measure": name, "all": r(d["recovery"].corr(d["m"]), 2), "all_rank": r(d["recovery"].corr(d["m"], method="spearman"), 2),
-                    "all_no_uk": r(d.drop("United Kingdom")["recovery"].corr(d.drop("United Kingdom")["m"]), 2),
-                    "high": r(hi["recovery"].corr(hi["m"]), 2), "high_no_uk": r(hi_no_uk["recovery"].corr(hi_no_uk["m"]), 2)})
+    cuts = {"all": d, "all_no_uk": d.drop("United Kingdom"), "high": hi, "high_no_uk": hi_no_uk}
+    row = {"measure": name, "all_rank": r(d["recovery"].corr(d["m"], method="spearman"), 2)}
+    for key, x in cuts.items():
+        rv = x["recovery"].corr(x["m"])
+        row[key], row[f"{key}_ci"], row[f"{key}_n"] = r(rv, 2), ci_round(fisher_ci(rv, len(x)), 2), int(len(x))
+    drivers.append(row)
 print(pd.DataFrame(drivers).to_string(index=False))
+# UK wait ÷ EU wait in 2024, 95% interval resampling regions within the UK and within the EU.
+p24 = p[p["year"].eq(2024)]
+uk_eu_ci = boot_ci([uk(p24), eu(p24)], "system_code", lambda a, b: a[W].mean() / b[W].mean())
+check_ci(uk_eu_ci, uk_y[2024] / eu_y[2024], "UK ÷ EU wait 2024")
+print("UK ÷ EU wait 2024, 95% CI", [round(x, 2) for x in uk_eu_ci])
 vac = measures["Vacancy rate, 2022–2024"]
 scatter = [{"country": c, "vacancy": r(vac[c], 2), "recovery": r(rec[c], 2), "high_income": bool(high[c])} for c in sorted(rec.index)]
 dv = next(x for x in drivers if x["measure"].startswith("Vacancy"))
@@ -83,6 +91,7 @@ write("electives.json", {
     "by_model": [{"model": k, "countries": int(v.countries), "rise": r(v.rise, 2), "now": r(v.now, 2), "rise_min": r(v.rise_min, 2), "rise_max": r(v.rise_max, 2), "names": v.names}
                  for k, v in models.iterrows()],
     "drivers": drivers,
+    "uk_to_eu_2024_ci": ci_round(uk_eu_ci, 2),
     "drivers_scatter": scatter,
     "beveridge_2024": [{"country": k, "vs_2019": r(v, 2)} for k, v in bev.items()],
     "uk_eu_by_year": [{"year": int(y), "uk": r(uk_y[y]), "eu": r(eu_y[y]), "uk_vs_2019": r(uk_vs[y], 2), "eu_vs_2019": r(eu_vs[y], 2), "uk_to_eu": r(uk_y[y] / eu_y[y], 2)}

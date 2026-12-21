@@ -8,6 +8,7 @@ import { engagementByTier, genreRows, hourlyRows, monthlyTrendRows, preChurn, we
 import { indexAgainst } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
 import { GRID, fmtCompact, tipRows, yearTick } from '../charts/common';
+import { twoPanels } from '../lib/panels';
 import { formatPercent } from '../lib/formatters';
 
 const n = (v: unknown) => (typeof v === 'number' ? v : 0);
@@ -29,8 +30,6 @@ export function ListeningTab() {
   const pre = preV === undefined ? data.pre_churn_behavior : preV;
 
   const sessionBar = (rows: Row[], key: string, highlight?: (r: Row) => boolean) => ({
-    grid: { ...GRID, top: 32 },
-    legend: { top: 0, left: 0 },
     tooltip: {
       trigger: 'axis',
       formatter: (ps: { dataIndex: number }[]) => {
@@ -42,15 +41,9 @@ export function ListeningTab() {
         ]);
       },
     },
-    xAxis: { type: 'category', data: rows.map((r) => (key === 'hour' ? String(r.hour) : String(r[key]).slice(0, 3))) },
-    yAxis: [
-      { type: 'value', axisLabel: { formatter: (v: number) => `${v}%` } },
-      { type: 'value', axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` }, splitLine: { show: false } },
-    ],
-    series: [
-      { name: 'Session share', type: 'bar', data: rows.map((r) => ({ value: n(r.session_share_pct), itemStyle: { color: highlight?.(r) ? COLORS.warn : COLORS.accent } })) },
-      { name: 'Skip rate', type: 'line', yAxisIndex: 1, showSymbol: false, data: rows.map((r) => n(r.skip_rate)), lineStyle: { color: COLORS.blue, width: 2 }, itemStyle: { color: COLORS.blue } },
-    ],
+    ...twoPanels(rows.map((r) => (key === 'hour' ? String(r.hour) : String(r[key]).slice(0, 3))),
+      { name: 'Share of sessions', yAxis: { axisLabel: { formatter: (v: number) => `${v}%` } }, series: [{ name: 'Session share', type: 'bar', data: rows.map((r) => ({ value: n(r.session_share_pct), itemStyle: { color: highlight?.(r) ? COLORS.warn : COLORS.accent } })) }] },
+      { name: 'Skip rate', yAxis: { axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` } }, series: [{ name: 'Skip rate', type: 'line', showSymbol: false, data: rows.map((r) => n(r.skip_rate)), lineStyle: { color: COLORS.blue, width: 2 }, itemStyle: { color: COLORS.blue } }] }),
   });
 
   return (
@@ -59,7 +52,7 @@ export function ListeningTab() {
         <ChartCard
           className="xl:col-span-2"
           title="Sessions by hour of day"
-          why="Share of sessions by starting hour; the line is skip rate. The highlighted 3–6 AM block comes almost entirely from fraud-flagged accounts."
+          why="Share of sessions by starting hour; the lower panel is skip rate. The highlighted 3–6 AM block comes almost entirely from fraud-flagged accounts."
           raw={data.hourly_patterns}
           rows={hourly}
           supports={users}
@@ -68,7 +61,7 @@ export function ListeningTab() {
         />
         <ChartCard
           title="Sessions by day of week"
-          why="Share of sessions by weekday; the line is skip rate. Friday to Sunday each have about half again the sessions of a weekday."
+          why="Share of sessions by weekday; the lower panel is skip rate. Friday to Sunday each have about half again the sessions of a weekday."
           raw={data.daily_patterns}
           rows={daily}
           supports={users}
@@ -87,18 +80,11 @@ export function ListeningTab() {
           supports={hourlyV ? ['country', 'tier', 'dateRange'] : ['dateRange']}
           height={260}
           build={() => ({
-            grid: { ...GRID, top: 32 },
-            legend: { top: 0, left: 0 },
             tooltip: { trigger: 'axis' },
-            xAxis: { type: 'category', data: trends.map((r) => String(r.year_month)), axisLabel: { formatter: yearTick, interval: 0 } },
-            yAxis: [
-              { type: 'value', axisLabel: { formatter: fmtCompact } },
-              { type: 'value', axisLabel: { formatter: (v: number) => `${v}s` }, splitLine: { show: false } },
-            ],
-            series: [
-              { name: 'Sessions', type: 'line', showSymbol: false, data: trends.map((r) => n(r.sessions)), lineStyle: { color: COLORS.accent, width: 2 }, itemStyle: { color: COLORS.accent } },
-              { name: 'Avg duration (s)', type: 'line', yAxisIndex: 1, showSymbol: false, data: trends.map((r) => Math.round(n(r.avg_duration))), lineStyle: { color: COLORS.blue, width: 2 }, itemStyle: { color: COLORS.blue } },
-            ],
+            ...twoPanels(trends.map((r) => String(r.year_month)),
+              { name: 'Sessions a month', yAxis: { axisLabel: { formatter: fmtCompact } }, series: [{ name: 'Sessions', type: 'line', showSymbol: false, data: trends.map((r) => n(r.sessions)), lineStyle: { color: COLORS.accent, width: 2 }, itemStyle: { color: COLORS.accent } }] },
+              { name: 'Average session (seconds)', yAxis: { axisLabel: { formatter: (v: number) => `${v}s` }, scale: true }, series: [{ name: 'Avg duration (s)', type: 'line', showSymbol: false, data: trends.map((r) => Math.round(n(r.avg_duration))), lineStyle: { color: COLORS.blue, width: 2 }, itemStyle: { color: COLORS.blue } }] },
+              { xAxis: { axisLabel: { formatter: yearTick, interval: 0 } } }),
           })}
         />
         <ChartCard

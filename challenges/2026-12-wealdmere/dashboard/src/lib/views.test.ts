@@ -93,3 +93,21 @@ describe('views', () => {
     expect(v.pp(2)).toBe('+2.0 pts');
   });
 });
+
+describe('95% intervals (spec 2026-12-sparklines-panels-intervals)', () => {
+  it('the reset effect and its people have an interval that excludes zero', () => {
+    const r = data.reset;
+    expect(r.did_ci[0]).toBeLessThan(r.did_pp);
+    expect(r.did_ci[1]).toBeGreaterThan(r.did_pp);
+    expect(r.did_ci[1]).toBeLessThan(0);
+    expect(r.value.avoided_ci[0]).toBeGreaterThan(0);
+  });
+
+  it('first-year resignation by source shows its interval as whiskers and in the table', () => {
+    const view = v.firstYearBySource(data);
+    const series = (view.option as { series: { type: string }[] }).series;
+    expect(series.some((s) => s.type === 'custom')).toBe(true);
+    expect(view.table.columns).toContain('95% interval');
+    for (const x of data.turnover.first_year_by_source) expect(x.ci[0] <= x.rate_pct && x.rate_pct <= x.ci[1]).toBe(true);
+  });
+});

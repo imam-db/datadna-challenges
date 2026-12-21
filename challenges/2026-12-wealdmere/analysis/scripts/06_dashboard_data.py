@@ -57,7 +57,7 @@ data = {
     "recommendations": md_list("Recommendations for the 2027 people plan"),
     "method": md_bullets("Method notes"),
     "caveats": md_bullets("What the data cannot show"),
-    "reset": {k: reset[k] for k in ("by_site_type", "by_group", "store_change_pp", "comparison_change_pp", "did_pp", "monthly", "per_store",
+    "reset": {k: reset[k] for k in ("by_site_type", "by_group", "store_change_pp", "comparison_change_pp", "did_pp", "did_ci", "monthly", "per_store",
                                     "store_reasons", "enps_by_group", "questions", "store_enps_vs_turnover", "store_enps_corr", "site_waves_under_10",
                                     "value", "requisitions_per_month", "store_pre_change_corr")},
     "turnover": {k: turn[k] for k in ("tenure_at_exit", "first_year_share_pct", "voluntary_leavers", "first_year_share_by_site_type", "first_year_by_source",

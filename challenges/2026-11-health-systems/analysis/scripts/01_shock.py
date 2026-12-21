@@ -1,5 +1,5 @@
 """The pandemic shock in acute care: ICU occupancy, ED 4-hour performance, respiratory illness, excess deaths."""
-from common import PHASES, load, r, write
+from common import PHASES, boot_ci, check_ci, ci_round, load, r, write
 
 t = load()
 p = t["perf"]
@@ -47,7 +47,22 @@ assert by_phase.loc["Recovery", "ed_4hr_pct"] < by_phase.loc["Acute Pandemic", "
 assert abs(post - pre) < 0.1, "respiratory illness back at its pre-pandemic level"
 assert abs(by_phase.loc["Post-Pandemic", "readmission_30d_pct"] - by_phase.loc["Pre-Pandemic", "readmission_30d_pct"]) < 0.2
 
+# 95% intervals, resampling whole countries: the ED gap after the pandemic and the excess deaths that remain.
+def ed_gap(x):
+    return x.loc[x["pandemic_phase"].eq("Post-Pandemic"), "ed_4hr_pct"].mean() - x.loc[x["pandemic_phase"].eq("Pre-Pandemic"), "ed_4hr_pct"].mean()
+
+
+def excess_post(x):
+    return x.loc[x["pandemic_phase"].eq("Post-Pandemic"), "excess_mortality_per_100k"].mean()
+
+
+gap, exc = ed_gap(p), excess_post(p)
+gap_ci, exc_ci = boot_ci(p, "country_name", ed_gap), boot_ci(p, "country_name", excess_post)
+check_ci(gap_ci, gap, "ED gap"); check_ci(exc_ci, exc, "excess deaths")
+print(f"ED gap {gap:.1f} pts, 95% CI {gap_ci[0]:.1f} to {gap_ci[1]:.1f}; excess Post {exc:.1f}, 95% CI {exc_ci[0]:.1f} to {exc_ci[1]:.1f}")
+
 write("shock.json", {
+    "intervals": {"ed_gap_post_pre": {"value": r(gap), "ci": ci_round(gap_ci)}, "excess_post": {"value": r(exc), "ci": ci_round(exc_ci)}},
     "by_phase": [{"phase": ph, **{m: r(by_phase.loc[ph, m], 2) for m in METRICS}} for ph in PHASES],
     "quarters": [{"quarter": q.year_quarter, "phase": q.pandemic_phase, "icu": r(q.icu_occupancy_pct), "ed": r(q.ed_4hr_pct), "respiratory": r(q.respiratory_illness_pct, 2), "excess": r(q.excess_mortality_per_100k)} for q in quarters.itertuples()],
     "slow_by_year": [{"year": int(y), "beds": r(v.beds_per_1000, 2), "mortality": r(v.mortality_per_1000, 2)} for y, v in slow.iterrows()],

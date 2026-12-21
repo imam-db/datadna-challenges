@@ -13,6 +13,18 @@ afterEach(() => vi.restoreAllMocks());
 const wrap = (ui: React.ReactElement) => render(<FilterProvider>{ui}</FilterProvider>);
 
 describe('KpiTile', () => {
+  it('draws a sparkline that names where the trend started and ended', () => {
+    render(<KpiTile label="MRR" value={8139} format="currency0" tone="good" spark={{ values: [45, 900, 8139], labels: ['Jan 2021', 'Jun 2022', 'Dec 2024'], digits: 0 }} />);
+    const spark = screen.getByTestId('sparkline');
+    expect(spark).toHaveAttribute('aria-label', 'Trend: 45 in Jan 2021 to 8,139 in Dec 2024');
+    expect(spark.querySelector('circle')).toHaveClass('text-accent');
+  });
+
+  it('draws no sparkline from fewer than two points', () => {
+    render(<KpiTile label="MRR" value={1} spark={{ values: [1], labels: ['Jan 2021'] }} />);
+    expect(screen.queryByTestId('sparkline')).toBeNull();
+  });
+
   it('is neutral unless the dashboard judges the number (ADR 0008)', () => {
     render(<KpiTile label="MRR" value={1} tone="neutral" />);
     render(<KpiTile label="Fraud" value={2} tone="bad" />);

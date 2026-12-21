@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { EChart } from './EChart';
+import { Sparkline, type Spark } from './Sparkline';
 import type { Cell, View } from '../lib/views';
 
 const fmt = (c: Cell) => (c === null ? '–' : typeof c === 'number' ? c.toLocaleString('en-GB', { maximumFractionDigits: 2 }) : c);
@@ -51,12 +52,13 @@ export function ChartCard({ title, why, how, view, height = 280, className = '' 
 export type Tone = 'neutral' | 'good' | 'warn' | 'bad';
 export const TONE_CLASS: Record<Tone, string> = { neutral: 'text-body', good: 'text-accent', warn: 'text-warn', bad: 'text-bad' };
 
-export function Kpi({ label, value, caption, tone = 'neutral' }: { label: string; value: string; caption: string; tone?: Tone }) {
+export function Kpi({ label, value, caption, tone = 'neutral', spark }: { label: string; value: string; caption: string; tone?: Tone; spark?: Spark }) {
   const color = TONE_CLASS[tone];
   return (
     <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4" data-testid="kpi-tile">
       <span className="font-mono text-[10px] uppercase tracking-wider text-muted">{label}</span>
       <span className={`font-heading text-3xl leading-tight ${color}`}>{value}</span>
+      {spark && <Sparkline spark={spark} toneClass={color} />}
       <span className="text-xs text-muted">{caption}</span>
     </div>
   );

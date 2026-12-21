@@ -20,7 +20,7 @@ export const entries: Entry[] = [
       src: '/entries/2026-12-wealdmere.webp',
       alt: 'Summary of a people analytics dashboard for Wealdmere Group on synthetic data: month-end headcount 2,801, store voluntary turnover down from 41.8% to 24.4% after the April 2025 reset, 15.9 points more than at the comparison sites, 52.4% of resignations in the first year, 2.71% absence, a 6.3% median gender pay gap, a turnover line for stores against the other sites, and the top findings and 2027 priorities.',
       width: 1600,
-      height: 1303,
+      height: 1339,
     },
     links: {
       challenge: 'https://datadna.onyxdata.co.uk/challenges/december-2026-datadna-wealdmere-group-people-analytics-challenge/',
@@ -41,7 +41,7 @@ export const entries: Entry[] = [
       src: '/entries/2026-11-health-systems.webp',
       alt: 'Summary of a health system performance dashboard on synthetic data for 32 countries, 2018 to 2024: ICU occupancy 81.8% in the acute pandemic phase, 65.1% of emergency patients seen within four hours in Recovery, elective waits 1.88 times longer in 2021 than 2019, the United Kingdom at 1.35 times the EU wait in 2024, 0.86 times its spending and 1.66 times its vacancy rate, a quarterly ICU and emergency department line, and the top findings and recommendations.',
       width: 1600,
-      height: 1296,
+      height: 1348,
     },
     links: {
       challenge: 'https://datadna.onyxdata.co.uk/challenges/november-2026-datadna-health-system-performance-analytics-challenge/',
@@ -62,7 +62,7 @@ export const entries: Entry[] = [
       src: '/entries/2026-05-music-streaming.webp',
       alt: 'Executive overview of a music streaming dashboard on synthetic data, with country, tier and month filters, a switch to exclude fraud-flagged users and an Opportunities tab: current MRR $8,139, 50.2% of users flagged as fraud, monthly recurring revenue from 2021 to 2024, a health scorecard, and the top three findings and recommendations.',
       width: 1600,
-      height: 1238,
+      height: 1274,
     },
     links: {
       challenge:

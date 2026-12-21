@@ -12,3 +12,4 @@ Why big decisions were made. Accepted ADRs are not edited; when a decision chang
 | [0006](0006-dashboard-data-loaded-at-runtime.md) | Dashboard data is a separate file loaded at runtime | Accepted | 2026-12-20 |
 | [0007](0007-smoke-tests-with-playwright.md) | Smoke tests in a real browser with Playwright | Accepted | 2026-12-20 |
 | [0008](0008-kpi-colour-means-a-judgement.md) | A KPI's colour is a judgement; plain numbers are neutral | Accepted | 2026-12-21 |
+| [0009](0009-intervals-and-no-dual-axes.md) | Numbers behind recommendations carry a 95% interval; no chart has two value axes | Accepted | 2026-12-21 |

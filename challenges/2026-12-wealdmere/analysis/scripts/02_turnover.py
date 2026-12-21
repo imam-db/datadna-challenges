@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from common import NON_STORE_COMPARISON, POST, PRE, load, r, turnover, write
+from common import NON_STORE_COMPARISON, POST, PRE, ci_round, load, r, turnover, wilson_ci, write
 
 t = load()
 hc, emp = t["hc"], t["emp"]
@@ -74,7 +74,7 @@ write("turnover.json", {
     "voluntary_leavers": int(len(vl)), "first_year_share_pct": r(first_year_share),
     "tenure_at_exit": [{"band": k, "leavers": int(v)} for k, v in tenure.items()],
     "first_year_share_by_site_type": {k: r(v) for k, v in fy_by_type.items()},
-    "first_year_by_source": [{"source": k, "hires": int(v.hires), "resigned": int(v.resigned), "rate_pct": r(v.rate_pct)} for k, v in src.iterrows()],
+    "first_year_by_source": [{"source": k, "hires": int(v.hires), "resigned": int(v.resigned), "rate_pct": r(v.rate_pct), "ci": ci_round([x * 100 for x in wilson_ci(int(v.resigned), int(v.hires))])} for k, v in src.iterrows()],
     "first_year_cohort": {"hires": int(len(coh)), "rate_pct": r(coh["fy_resign"].mean() * 100), "from": "2024-01-01", "to": "2025-09-30"},
     "first_year_by_source_stores": {k: {"hires": int(v["size"]), "rate_pct": r(v["mean"] * 100)} for k, v in src_store.iterrows()},
     "by_age_band": [{"age_band": x.age_band, "leavers": int(x.leavers), "avg_headcount": r(x.avg_headcount), "turnover_pct": r(x.turnover_pct)} for x in age.itertuples()],

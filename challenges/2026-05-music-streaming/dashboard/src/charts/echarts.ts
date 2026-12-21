@@ -8,13 +8,14 @@ import {
   VisualMapComponent,
   MarkAreaComponent,
   MarkLineComponent,
+  AxisPointerComponent,
 } from 'echarts/components';
 import { SVGRenderer } from 'echarts/renderers';
 import type { EChartsCoreOption } from 'echarts/core';
 
 echarts.use([
   BarChart, LineChart, PieChart, HeatmapChart, SankeyChart,
-  GridComponent, TooltipComponent, LegendComponent, VisualMapComponent, MarkAreaComponent, MarkLineComponent,
+  GridComponent, TooltipComponent, LegendComponent, VisualMapComponent, MarkAreaComponent, MarkLineComponent, AxisPointerComponent,
   SVGRenderer,
 ]);
 

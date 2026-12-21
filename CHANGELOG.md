@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | Sparklines, two panels, 95% intervals | KPI tiles show their trend as a sparkline; seven dual-axis charts became two stacked panels; the numbers behind recommendations carry 95% intervals (e.g. the December reset −15.9 points, 95% CI −21.2 to −10.7; November vacancies without the UK r = 0.16, −0.21 to 0.48) | [Spec](docs/specs/2026-12-sparklines-panels-intervals.md), [ADR 0009](docs/adr/0009-intervals-and-no-dual-axes.md) |
 | 2026-12-21 | Dashboard UX: KPI colour, phone tabs, short summaries | KPI tiles neutral unless judged (ADR 0008); on phones the tab bar is one sticky row; December and November summaries show one line per finding and recommendation | [Spec](docs/specs/2026-12-dashboard-ux.md), [ADR 0008](docs/adr/0008-kpi-colour-means-a-judgement.md) |
 | 2026-12-21 | Smoke tests: wait for dashboard data | Dashboard smoke tests wait up to 30 s for "Loading data…" to go before checking; live runs get 60 s a test. Fixes May phone tests failing now and then against the live site | [ADR 0007](docs/adr/0007-smoke-tests-with-playwright.md) |
 | 2026-12-21 | November 2026: recovery drivers and a weighting check | Recommendation 1 no longer ties funding to vacancies (without the UK, r = 0.16); new cards for what explains recovery, beds and all-cause deaths, and the weighting check | [Spec](docs/specs/2026-11-health-systems.md#2026-12-21-recovery-drivers-weighting-check-slow-moving-measures) |
@@ -44,6 +45,25 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-21: KPI sparklines, two panels, 95% intervals
+
+### Added
+- [ADR 0009](docs/adr/0009-intervals-and-no-dual-axes.md) and [spec](docs/specs/2026-12-sparklines-panels-intervals.md).
+- Interval helpers (`fisher_ci`, `boot_ci` resampling whole units, `wilson_ci`, `check_ci`) in each analysis's `common.py` / `scope.py`.
+- November: intervals for the recovery-driver correlations (all four cuts), burnout and vacancies (pooled 0.50–0.65, within countries 0.71–0.75), the ED gap (10.8 points, 10.0–11.8), excess deaths after the pandemic (8.3–12.3), and the UK ÷ EU wait (1.25–1.45), spending (0.82–0.91) and vacancy ratios (1.49–1.85).
+- December: intervals for the reset effect (−15.9 points, −21.2 to −10.7, resampling sites), resignations avoided (192–383 a year), first-year resignation by source (Wilson) and the store eNPS correlations.
+- May: intervals for the upgrade rate after a heavy Free month (12.8–17.7%) and after none (4.2–7.6%), resampling users.
+- `components/Sparkline.tsx` and `lib/panels.ts` (`twoPanels`, `intervalSeries`, `withCi`, `ciRange`) in each dashboard.
+- Tests: no chart view has more value axes than grids (November), no tab uses a second y axis (May), sparklines and their labels, intervals in data and tables (306 May, 65 December, 81 November).
+
+### Changed
+- KPI sparklines: November Summary (6), Electives, Spending, Workforce and Countries tiles; December headcount, store turnover, absence and the reset effect; May MRR, following the filters.
+- Two panels instead of two value axes: May MRR decomposition, sessions by hour and by weekday, monthly listening, release year; November readmissions and length of stay, burnout and vacancies, beds and deaths.
+- November "what explains recovery" chart is now dots with 95% whiskers; first-year resignation by source (December) and the correlation levels (November) get whiskers.
+- `findings.md` of all three challenges: intervals beside these numbers and a method note on how they were made; November recommendation 1 says the drivers show "no clear link" rather than none.
+- November `compact.ts` leaves the inner edges of stacked panels alone.
+- Gallery images retaken: May 1600×1274, December 1600×1339, November 1600×1348.
 
 ## 2026-12-21: dashboard UX, KPI colour, phone tabs, short summaries
 

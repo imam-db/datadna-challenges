@@ -8,6 +8,7 @@ import { genreRows } from '../lib/views';
 import { aggregatePlaylists, overindexRows, topN } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
 import { GRID, fmtCompact, tipRows } from '../charts/common';
+import { twoPanels } from '../lib/panels';
 import { formatCurrency, formatPercent } from '../lib/formatters';
 
 const n = (v: unknown) => (typeof v === 'number' ? v : 0);
@@ -182,18 +183,10 @@ export function ContentTab() {
           raw={data.track_release_year_perf}
           height={340}
           build={() => ({
-            grid: { ...GRID, top: 32 },
-            legend: { top: 0, left: 0 },
             tooltip: { trigger: 'axis' },
-            xAxis: { type: 'category', data: years.map((y) => String(y.release_year)) },
-            yAxis: [
-              { type: 'value', axisLabel: { formatter: fmtCompact } },
-              { type: 'value', axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` }, splitLine: { show: false } },
-            ],
-            series: [
-              { name: 'Avg plays per track', type: 'line', data: years.map((y) => Math.round(n(y.avg_plays))), lineStyle: { color: COLORS.accent, width: 2 }, itemStyle: { color: COLORS.accent } },
-              { name: 'Avg skip rate', type: 'line', yAxisIndex: 1, data: years.map((y) => n(y.avg_skip_rate)), lineStyle: { color: COLORS.blue, width: 2 }, itemStyle: { color: COLORS.blue } },
-            ],
+            ...twoPanels(years.map((y) => String(y.release_year)),
+              { name: 'Average plays per track', yAxis: { axisLabel: { formatter: fmtCompact } }, series: [{ name: 'Avg plays per track', type: 'line', data: years.map((y) => Math.round(n(y.avg_plays))), lineStyle: { color: COLORS.accent, width: 2 }, itemStyle: { color: COLORS.accent } }] },
+              { name: 'Average skip rate', yAxis: { axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` }, scale: true }, series: [{ name: 'Avg skip rate', type: 'line', data: years.map((y) => n(y.avg_skip_rate)), lineStyle: { color: COLORS.blue, width: 2 }, itemStyle: { color: COLORS.blue } }] }),
           })}
         />
       </div>

@@ -1,5 +1,7 @@
 // Shape of src/generated/data.json, written by analysis/scripts/06_dashboard_data.py.
 export type Period = 'Pre-Reset' | 'Post-Reset';
+/** A 95% confidence interval, low to high. */
+export type CI = [number, number];
 
 export interface Item {
   title: string;
@@ -32,15 +34,16 @@ export interface DashboardData {
     store_change_pp: number;
     comparison_change_pp: number;
     did_pp: number;
+    did_ci: CI;
     monthly: { group: string; month: string; turnover_pct: number; rolling3_pct: number | null }[];
     per_store: { site: string; format: string; region: string; pre: number; post: number; change: number; headcount: number; leavers_pre: number; leavers_post: number }[];
     store_reasons: { reason: string; pre_n: number; post_n: number; pre_share: number; post_share: number; pre_rate: number; post_rate: number; cmp_pre_rate: number; cmp_post_rate: number }[];
     enps_by_group: { group: string; wave: string; responses: number; enps: number }[];
     questions: { group: string; wave: string; q_rota_hours: number; q_fair_pay: number; q_career: number; q_manager: number; q_wellbeing: number }[];
     store_enps_vs_turnover: { site: string; wave: string; responses: number; enps: number; months_after: number; turnover_next6_pct: number }[];
-    store_enps_corr: Record<string, { stores: number; months_after: number; pearson_r: number; spearman_r: number }>;
+    store_enps_corr: Record<string, { stores: number; months_after: number; pearson_r: number; spearman_r: number; pearson_ci: CI }>;
     site_waves_under_10: number;
-    value: { store_avg_headcount_post: number; store_leavers_post_per_year: number; expected_leavers_per_year: number; avoided_per_year: number; expected_rate_pct: number };
+    value: { store_avg_headcount_post: number; store_leavers_post_per_year: number; expected_leavers_per_year: number; avoided_per_year: number; avoided_ci: CI; expected_rate_pct: number };
     requisitions_per_month: { site_type: string; pre: number; post: number; change_pct: number }[];
     store_pre_change_corr: number;
   };
@@ -49,7 +52,7 @@ export interface DashboardData {
     first_year_share_pct: number;
     voluntary_leavers: number;
     first_year_share_by_site_type: Record<string, number>;
-    first_year_by_source: { source: string; hires: number; resigned: number; rate_pct: number }[];
+    first_year_by_source: { source: string; hires: number; resigned: number; rate_pct: number; ci: CI }[];
     first_year_cohort: { hires: number; rate_pct: number; from: string; to: string };
     first_year_by_source_stores: Record<string, { hires: number; rate_pct: number }>;
     by_age_band: { age_band: string; leavers: number; avg_headcount: number; turnover_pct: number }[];

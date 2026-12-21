@@ -22,7 +22,7 @@ import json
 
 import pandas as pd
 
-from scope import DATA_DIR, OUTPUT_DIR, read_csv
+from scope import DATA_DIR, OUTPUT_DIR, boot_ci, check_ci, read_csv
 
 fse = read_csv(DATA_DIR / "fact_subscription_event.csv", parse_dates=["event_ts"]).sort_values(["user_id", "event_ts"])
 fls = read_csv(DATA_DIR / "fact_listening_session.csv", parse_dates=["listen_start_ts"])
@@ -67,6 +67,22 @@ by["upgrade_rate"] = (by["upgrades"] / by["free_months"]).round(4)
 by["user_driven_rate"] = (by["user_driven"] / by["free_months"]).round(4)
 print(by.to_string(index=False))
 by.to_csv(OUTPUT_DIR / "free_upgrades.csv", index=False)
+
+# 95% intervals for the upgrade rate after a month with 16+ sessions and after a month with none, and their gap.
+# Free months repeat for a user, so whole users are resampled.
+def rate(x, bucket):
+    y = x.loc[x["bucket"].eq(bucket), "up"]
+    return y.mean() * 100
+
+
+heavy_ci = boot_ci(pm, "user_id", lambda x: rate(x, "16+"))
+none_ci = boot_ci(pm, "user_id", lambda x: rate(x, "0"))
+gap_ci = boot_ci(pm, "user_id", lambda x: rate(x, "16+") - rate(x, "0"))
+check_ci(heavy_ci, rate(pm, "16+"), "16+ rate"); check_ci(none_ci, rate(pm, "0"), "none rate")
+check_ci(gap_ci, rate(pm, "16+") - rate(pm, "0"), "gap")
+intervals = {"heavy_pct": round(rate(pm, "16+"), 1), "heavy_ci": [round(x, 1) for x in heavy_ci],
+             "none_pct": round(rate(pm, "0"), 1), "none_ci": [round(x, 1) for x in none_ci], "gap_ci": [round(x, 1) for x in gap_ci]}
+print("upgrade rate 95% CI:", intervals)
 
 # Listening traits, months with at least one session in the previous block, in thirds.
 active = pm[pm["s"] > 0].copy()
@@ -171,6 +187,7 @@ summary = {
     "old_metric": old,
     "current_free_upgraders_now_free": int(d["up"].sum()),
     "lever": lever,
+    "intervals": intervals,
 }
 print(json.dumps({k: v for k, v in summary.items() if k not in ("traits", "cohort")}, indent=2))
 with open(OUTPUT_DIR / "free_upgrades.json", "w") as fh:

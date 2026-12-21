@@ -66,9 +66,17 @@ describe('App', () => {
     expect(data.short.every((x, i) => x.text.length < data.findings[i].text.length)).toBe(true);
   });
 
+  it('summary KPIs carry a sparkline, and the reset effect its 95% interval', () => {
+    render(<App data={data} />);
+    const sparks = screen.getAllByTestId('sparkline');
+    expect(sparks).toHaveLength(3);
+    expect(sparks[0].getAttribute('aria-label')).toMatch(/^Trend: [\d,]+ in 2024-01 to [\d,]+ in 2026-09$/);
+    expect(screen.getByText(/95% CI −21\.2 to −10\.7/)).toBeInTheDocument();
+  });
+
   it('KPI colour is a judgement: sizes are neutral, improvements green (ADR 0008)', () => {
     render(<App data={data} />);
-    const value = (label: string) => within(screen.getAllByTestId('kpi-tile').find((t) => t.textContent!.includes(label))!).getByText((_, el) => !!el?.className.includes('font-heading'));
+    const value = (label: string) => within(screen.getAllByTestId('kpi-tile').find((t) => t.textContent!.includes(label))!).getByText((_, el) => typeof el?.className === 'string' && el.className.includes('font-heading'));
     expect(value('Month-end headcount')).toHaveClass('text-body');
     expect(value('Store turnover, after the reset')).toHaveClass('text-accent');
   });

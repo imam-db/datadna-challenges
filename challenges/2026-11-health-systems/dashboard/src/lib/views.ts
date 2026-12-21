@@ -2,6 +2,7 @@
 // Every chart card can show its table instead of the chart ("Table" switch).
 import type { EChartsCoreOption } from '../charts/echarts';
 import { COLORS, PALETTE } from '../charts/echarts';
+import { ciRange, intervalSeries, twoPanels, withCi } from './panels';
 import type { ByPhase, CountryProfile, DashboardData, Phase, Profile, Trend } from './types';
 
 export type Cell = string | number | null;
@@ -137,13 +138,10 @@ export function flatMetrics(d: DashboardData): View {
   const p = d.shock.by_phase;
   return {
     option: {
-      grid: { ...GRID, top: 64, right: 44 }, legend: { top: 0, left: 0 }, tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-      xAxis: { type: 'category', data: PHASES },
-      yAxis: [pctAxis({ min: 0, max: 16, name: 'readmitted' }), { type: 'value', min: 0, max: 8, name: 'days', splitLine: { show: false } }],
-      series: [
-        { name: 'Readmitted within 30 days (%)', type: 'bar', itemStyle: { color: COLORS.slate }, data: p.map((x) => x.readmission_30d_pct), label: { show: true, position: 'top', color: COLORS.muted, fontSize: 10, formatter: (x: { value: number }) => x.value.toFixed(2) } },
-        { name: 'Average length of stay (days)', type: 'bar', yAxisIndex: 1, itemStyle: { color: COLORS.blue }, data: p.map((x) => x.avg_length_of_stay_days), label: { show: true, position: 'top', color: COLORS.muted, fontSize: 10, formatter: (x: { value: number }) => x.value.toFixed(2) } },
-      ],
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      ...twoPanels(PHASES,
+        { name: 'Readmitted within 30 days (%)', yAxis: { min: 0, max: 16, axisLabel: { formatter: '{value}%' } }, series: [{ name: 'Readmitted within 30 days (%)', type: 'bar', barWidth: '45%', itemStyle: { color: COLORS.slate }, data: p.map((x) => x.readmission_30d_pct), label: { show: true, position: 'top', color: COLORS.muted, fontSize: 10, formatter: (x: { value: number }) => x.value.toFixed(2) } }] },
+        { name: 'Average length of stay (days)', yAxis: { min: 0, max: 8 }, series: [{ name: 'Average length of stay (days)', type: 'bar', barWidth: '45%', itemStyle: { color: COLORS.blue }, data: p.map((x) => x.avg_length_of_stay_days), label: { show: true, position: 'top', color: COLORS.muted, fontSize: 10, formatter: (x: { value: number }) => x.value.toFixed(2) } }] }),
     },
     table: { columns: ['Phase', 'Readmitted within 30 days %', 'Average length of stay (days)'], rows: p.map((x) => [x.phase, x.readmission_30d_pct, x.avg_length_of_stay_days]) },
   };
@@ -358,13 +356,10 @@ export function burnoutVacancyByYear(d: DashboardData): View {
   const y = d.workforce.by_year;
   return {
     option: {
-      grid: { ...GRID, top: 64, right: 44 }, legend: { top: 0, left: 0 }, tooltip: { trigger: 'axis' },
-      xAxis: { type: 'category', data: y.map((x) => String(x.year)) },
-      yAxis: [{ type: 'value', name: 'burnout', min: 50, max: 80 }, { type: 'value', name: 'vacancy', min: 0, max: 14, axisLabel: { formatter: '{value}%' }, splitLine: { show: false } }],
-      series: [
-        { name: 'Burnout index (0–100)', type: 'line', symbolSize: 7, lineStyle: { width: 3, color: COLORS.warn }, itemStyle: { color: COLORS.warn }, data: y.map((x) => x.burnout_index) },
-        { name: 'Vacancy rate (%)', type: 'line', yAxisIndex: 1, symbolSize: 7, lineStyle: { width: 3, color: COLORS.blue }, itemStyle: { color: COLORS.blue }, data: y.map((x) => x.vacancy_rate_pct) },
-      ],
+      tooltip: { trigger: 'axis' },
+      ...twoPanels(y.map((x) => String(x.year)),
+        { name: 'Burnout index (0–100)', yAxis: { min: 50, max: 80 }, series: [{ name: 'Burnout index (0–100)', type: 'line', symbolSize: 7, lineStyle: { width: 3, color: COLORS.warn }, itemStyle: { color: COLORS.warn }, data: y.map((x) => x.burnout_index) }] },
+        { name: 'Vacancy rate (%)', yAxis: { min: 0, max: 14, axisLabel: { formatter: '{value}%' } }, series: [{ name: 'Vacancy rate (%)', type: 'line', symbolSize: 7, lineStyle: { width: 3, color: COLORS.blue }, itemStyle: { color: COLORS.blue }, data: y.map((x) => x.vacancy_rate_pct) }] }),
     },
     table: {
       columns: ['Year', 'Burnout index', 'Vacancy rate %', 'Doctors per 1,000', 'Nurses per 1,000', 'Trained abroad %'],
@@ -413,9 +408,12 @@ export function correlationLevels(d: DashboardData): View {
       grid: GRID, tooltip: tip('', 2),
       xAxis: { type: 'category', data: rows.map((r) => r[0]) },
       yAxis: { type: 'value', min: 0, max: 1, name: 'r' },
-      series: [{ type: 'bar', barWidth: '50%', data: rows.map((r, i) => ({ value: r[1], itemStyle: { color: i === 2 ? COLORS.slate : COLORS.warn } })), label: { show: true, position: 'top', color: COLORS.body, formatter: (x: { value: number }) => x.value.toFixed(2) } }],
+      series: [
+        { type: 'bar', barWidth: '50%', data: rows.map((r, i) => ({ value: r[1], itemStyle: { color: i === 2 ? COLORS.slate : COLORS.warn } })), label: { show: true, position: 'insideBottom', color: COLORS.surface, formatter: (x: { value: number }) => x.value.toFixed(2) } },
+        intervalSeries([c.pooled_ci, c.within_countries_ci, null], { name: '95% interval, resampling countries', color: COLORS.body }),
+      ],
     },
-    table: { columns: ['Cut', 'Correlation (r)'], rows },
+    table: { columns: ['Cut', 'Correlation (r)', '95% interval'], rows: rows.map((r, i) => [r[0], r[1], i < 2 ? ciRange([c.pooled_ci, c.within_countries_ci][i]) : null]) },
   };
 }
 
@@ -595,17 +593,25 @@ export function recoveryDrivers(d: DashboardData): View {
   const rows = d.electives.drivers;
   return {
     option: {
-      grid: { ...GRID, top: 44, right: 24 }, legend: { top: 0, left: 0 }, tooltip: tip('', 2),
-      xAxis: { type: 'value', min: -1, max: 1, name: 'r', nameLocation: 'middle', nameGap: 24 },
+      grid: { ...GRID, top: 44, right: 24, bottom: 30 }, legend: { top: 0, left: 0 },
+      tooltip: {
+        trigger: 'item',
+        formatter: (p: { seriesIndex: number; dataIndex: number }) => {
+          const r = rows[p.dataIndex];
+          return p.seriesIndex === 0 ? `<b>${r.measure}</b><br/>32 countries: r = ${withCi(r.all, r.all_ci)}` : `<b>${r.measure}</b><br/>Without the UK: r = ${withCi(r.all_no_uk, r.all_no_uk_ci)}`;
+        },
+      },
+      xAxis: { type: 'value', min: -1, max: 1, name: 'r, with 95% interval', nameLocation: 'middle', nameGap: 24, splitLine: { show: true } },
       yAxis: { type: 'category', inverse: true, data: rows.map((r) => r.measure) },
       series: [
-        { name: '32 countries', type: 'bar', itemStyle: { color: COLORS.warn }, data: rows.map((r) => r.all) },
-        { name: 'Without the United Kingdom', type: 'bar', itemStyle: { color: COLORS.slate }, data: rows.map((r) => r.all_no_uk) },
+        { ...intervalSeries(rows.map((r) => r.all_ci), { name: '32 countries', values: rows.map((r) => r.all), horizontal: true, color: COLORS.warn, offset: -0.16 }),
+          markLine: { silent: true, symbol: 'none', lineStyle: { color: COLORS.muted, type: 'solid', width: 1 }, label: { show: false }, data: [{ xAxis: 0 }] } },
+        intervalSeries(rows.map((r) => r.all_no_uk_ci), { name: 'Without the United Kingdom', values: rows.map((r) => r.all_no_uk), horizontal: true, color: COLORS.slate, offset: 0.16 }),
       ],
     },
     table: {
-      columns: ['Country measure', 'r, 32 countries', 'Rank r, 32 countries', 'r, without the UK', 'r, high income', 'r, high income without the UK'],
-      rows: rows.map((r) => [r.measure, r.all, r.all_rank, r.all_no_uk, r.high, r.high_no_uk]),
+      columns: ['Country measure', 'r, 32 countries (95% CI)', 'Rank r, 32 countries', 'r, without the UK (95% CI)', 'r, high income (95% CI)', 'r, high income without the UK (95% CI)'],
+      rows: rows.map((r) => [r.measure, withCi(r.all, r.all_ci), r.all_rank, withCi(r.all_no_uk, r.all_no_uk_ci), withCi(r.high, r.high_ci), withCi(r.high_no_uk, r.high_no_uk_ci)]),
     },
   };
 }
@@ -640,16 +646,10 @@ export function slowMeasures(d: DashboardData): View {
   const rows = d.shock.slow_by_year;
   return {
     option: {
-      grid: { ...GRID, top: 64 }, legend: { top: 0, left: 0 }, tooltip: tip('', 2),
-      xAxis: { type: 'category', data: rows.map((r) => String(r.year)) },
-      yAxis: [
-        { type: 'value', name: 'beds per 1,000', nameTextStyle: { align: 'left' }, min: 3, max: 4.2 },
-        { type: 'value', name: 'deaths per 1,000', nameTextStyle: { align: 'right' }, min: 7.5, max: 9.5, splitLine: { show: false } },
-      ],
-      series: [
-        { name: 'Beds per 1,000', type: 'line', symbolSize: 6, lineStyle: { width: 2, color: COLORS.blue }, itemStyle: { color: COLORS.blue }, data: rows.map((r) => r.beds) },
-        { name: 'All-cause deaths per 1,000', type: 'line', yAxisIndex: 1, symbolSize: 6, lineStyle: { width: 2, color: COLORS.bad }, itemStyle: { color: COLORS.bad }, data: rows.map((r) => r.mortality) },
-      ],
+      tooltip: tip('', 2),
+      ...twoPanels(rows.map((r) => String(r.year)),
+        { name: 'Beds per 1,000', yAxis: { min: 3.5, max: 4, interval: 0.25 }, series: [{ name: 'Beds per 1,000', type: 'line', symbolSize: 6, lineStyle: { width: 2, color: COLORS.blue }, itemStyle: { color: COLORS.blue }, data: rows.map((r) => r.beds) }] },
+        { name: 'All-cause deaths per 1,000', yAxis: { min: 8, max: 9.5, interval: 0.5 }, series: [{ name: 'All-cause deaths per 1,000', type: 'line', symbolSize: 6, lineStyle: { width: 2, color: COLORS.bad }, itemStyle: { color: COLORS.bad }, data: rows.map((r) => r.mortality) }] }),
     },
     table: { columns: ['Year', 'Beds per 1,000', 'All-cause deaths per 1,000'], rows: rows.map((r) => [String(r.year), r.beds, r.mortality]) },
   };

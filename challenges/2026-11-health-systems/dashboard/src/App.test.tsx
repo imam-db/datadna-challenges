@@ -106,9 +106,16 @@ describe('App', () => {
 
   it('KPI colour is a judgement: a doubled wait is red, not green (ADR 0008)', () => {
     render(<App data={data} />);
-    const value = (label: string) => within(screen.getAllByTestId('kpi-tile').find((t) => t.textContent!.includes(label))!).getByText((_, el) => !!el?.className.includes('font-heading'));
+    const value = (label: string) => within(screen.getAllByTestId('kpi-tile').find((t) => t.textContent!.includes(label))!).getByText((_, el) => typeof el?.className === 'string' && el.className.includes('font-heading'));
     expect(value('Elective wait, 2021')).toHaveClass('text-bad');
     expect(value('UK staff vacancy rate')).toHaveClass('text-bad');
+  });
+
+  it('summary KPIs carry a sparkline that says where the trend went', () => {
+    render(<App data={data} />);
+    const sparks = screen.getAllByTestId('sparkline');
+    expect(sparks).toHaveLength(6);
+    expect(sparks[0].getAttribute('aria-label')).toMatch(/^Trend: .+% in 2018 Q1 to .+% in 2024 Q4$/);
   });
 
   it('an unknown hash falls back to the summary', () => {

@@ -143,3 +143,55 @@ describe('views', () => {
     }
   });
 });
+
+describe('two panels, not two axes; 95% intervals (spec 2026-12-sparklines-panels-intervals)', () => {
+  const views = Object.entries(v).flatMap(([name, f]) => {
+    if (typeof f !== 'function' || f.length !== 1) return [];
+    try {
+      const out = (f as (d: DashboardData) => Obj)(data);
+      return out && out.option ? [[name, out.option as Obj] as const] : [];
+    } catch {
+      return [];
+    }
+  });
+
+  it('finds the chart views', () => {
+    expect(views.length).toBeGreaterThan(20);
+  });
+
+  it.each(views.map(([n, o]) => [n, o]))('%s has no more value axes than grids', (_, o) => {
+    const arr = (x: unknown) => (Array.isArray(x) ? x : x ? [x] : []);
+    const grids = arr(o.grid).length || 1;
+    const valueY = arr(o.yAxis).filter((y: Obj) => y.type === 'value');
+    expect(valueY.length).toBeLessThanOrEqual(grids);
+    for (const s of arr(o.series)) expect((s as Obj).yAxisIndex ?? 0).toBe((s as Obj).xAxisIndex ?? (s as Obj).yAxisIndex ?? 0);
+  });
+
+  it('the former dual-axis charts are two panels sharing their categories', () => {
+    for (const f of [v.flatMetrics, v.burnoutVacancyByYear, v.slowMeasures]) {
+      const o = f(data).option as Obj;
+      expect(o.grid).toHaveLength(2);
+      expect(o.xAxis[0].data).toEqual(o.xAxis[1].data);
+      expect(o.xAxis[0].axisLabel.show).toBe(false);
+    }
+  });
+
+  it('every driver correlation has an interval around it, and the table shows it', () => {
+    for (const r of data.electives.drivers) {
+      for (const k of ['all', 'all_no_uk', 'high', 'high_no_uk'] as const) {
+        const ci = r[`${k}_ci`];
+        expect(ci[0]).toBeLessThanOrEqual(r[k]);
+        expect(ci[1]).toBeGreaterThanOrEqual(r[k]);
+      }
+    }
+    const t = v.recoveryDrivers(data).table;
+    expect(t.columns[1]).toContain('95% CI');
+    expect(String(t.rows[0][1])).toMatch(/\(.+ to .+\)/);
+  });
+
+  it('the interval around vacancies without the UK crosses zero: no clear link', () => {
+    const vac = data.electives.drivers.find((r) => r.measure.startsWith('Vacancy'))!;
+    expect(vac.all_no_uk_ci[0]).toBeLessThan(0);
+    expect(vac.all_no_uk_ci[1]).toBeGreaterThan(0);
+  });
+});

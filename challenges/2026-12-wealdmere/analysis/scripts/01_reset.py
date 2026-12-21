@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from common import NON_STORE_COMPARISON, POST, PRE, load, r, turnover, write
+from common import NON_STORE_COMPARISON, POST, PRE, boot_ci, check_ci, ci_round, load, r, turnover, write
 
 t = load()
 hc = t["hc"]
@@ -31,6 +31,16 @@ expected_rate = by_group.loc["Stores", PRE] + cmp_change  # stores' old rate, mo
 expected_leavers_yr = expected_rate / 100 * store_hc_post
 avoided_yr = expected_leavers_yr - store_leavers_post_yr
 assert abs(avoided_yr - (-(store_change - cmp_change)) / 100 * store_hc_post) < 1
+
+# 95% interval for the reset effect: resample whole sites, stores and comparison sites each on their own.
+def change(x):
+    tv = turnover(x, ["period"])["turnover_pct"]
+    return tv[POST] - tv[PRE]
+
+
+did_ci = boot_ci([pp[pp["group"].eq("Stores")], pp[pp["group"].eq("Comparison sites")]], "location_id", lambda a, b: change(a) - change(b))
+check_ci(did_ci, store_change - cmp_change, "difference in differences")
+print(f"difference in differences {store_change - cmp_change:.1f} pp, 95% CI {did_ci[0]:.1f} to {did_ci[1]:.1f}")
 print(f"store resignations a year: {store_leavers_post_yr:.0f} actual against {expected_leavers_yr:.0f} expected, {avoided_yr:.0f} avoided")
 
 # Requisitions opened a month, by site type, Pre-Reset against Post-Reset (by month of opening).
@@ -114,17 +124,18 @@ corr = {}
 for wv, d in ev.groupby("wave"):
     corr[wv] = {"stores": int(len(d)), "months_after": int(d["months_after"].max()),
                 "pearson_r": r(d["enps"].corr(d["turnover_next6_pct"]), 2),
-                "spearman_r": r(d["enps"].corr(d["turnover_next6_pct"], method="spearman"), 2)}
+                "spearman_r": r(d["enps"].corr(d["turnover_next6_pct"], method="spearman"), 2),
+                "pearson_ci": ci_round(boot_ci(d, "site", lambda x: x["enps"].corr(x["turnover_next6_pct"])), 2)}
 print(corr, "site-waves under 10 responses:", small)
 
 write("reset.json", {
     "by_site_type": [{"site_type": x.site_type, "period": x.period, "leavers": int(x.leavers), "avg_headcount": r(x.avg_headcount),
                       "turnover_pct": r(x.turnover_pct)} for x in by_type.itertuples()],
     "by_group": {g: {p: r(by_group.loc[g, p]) for p in (PRE, POST)} for g in by_group.index},
-    "store_change_pp": r(store_change), "comparison_change_pp": r(cmp_change), "did_pp": r(store_change - cmp_change),
+    "store_change_pp": r(store_change), "comparison_change_pp": r(cmp_change), "did_pp": r(store_change - cmp_change), "did_ci": ci_round(did_ci),
     "monthly": series,
     "value": {"store_avg_headcount_post": r(store_hc_post), "store_leavers_post_per_year": r(store_leavers_post_yr, 0),
-              "expected_leavers_per_year": r(expected_leavers_yr, 0), "avoided_per_year": r(avoided_yr, 0), "expected_rate_pct": r(expected_rate)},
+              "expected_leavers_per_year": r(expected_leavers_yr, 0), "avoided_per_year": r(avoided_yr, 0), "avoided_ci": sorted(round(-x / 100 * store_hc_post) for x in did_ci), "expected_rate_pct": r(expected_rate)},
     "requisitions_per_month": [{"site_type": k, "pre": r(v[PRE]), "post": r(v[POST]), "change_pct": r((v[POST] / v[PRE] - 1) * 100)} for k, v in req.iterrows()],
     "per_store": [{"site": k, "format": v["format"], "region": v["region"], "pre": r(v["pre"]), "post": r(v["post"]), "change": r(v["change"]),
                    "headcount": r(v["headcount"]), "leavers_pre": int(v["leavers_pre"]), "leavers_post": int(v["leavers_post"])}

@@ -34,6 +34,8 @@ export function ExecutiveTab() {
   const mrr = mrrRows(data, sel) ?? applyFilters(data.mrr_decomposition, state, ['dateRange']);
   const scorecard = buildScorecard(data, scorecardValues(data, sel) ?? undefined);
   const period = rangeLabel(state.dateRange, mrr[0]?.year_month, k?.endMonth);
+  // MRR at each month end, following the filters: the sparkline on the MRR tile.
+  const mrrSpark = { values: mrr.map((r) => Number(r.cumulative_mrr)), labels: mrr.map((r) => monthLabel(String(r.year_month))), unit: '', digits: 0 };
 
   return (
     <TabShell tab="executive">
@@ -44,7 +46,7 @@ export function ExecutiveTab() {
       )}
       {k ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-          <KpiTile label={state.dateRange ? 'MRR' : 'Current MRR'} value={k.mrr} format="currency0" caption={`per month, ${monthLabel(k.endMonth)}`} compare={base?.mrr} />
+          <KpiTile label={state.dateRange ? 'MRR' : 'Current MRR'} value={k.mrr} format="currency0" caption={`per month, ${monthLabel(k.endMonth)}`} compare={base?.mrr} spark={mrrSpark} />
           <KpiTile label="Revenue per user" value={k.revenuePerUser ?? undefined} format="currency" caption={`session revenue, ${period}`} compare={base?.revenuePerUser ?? undefined} />
           <KpiTile label="Listening hours" value={k.hours} format="integer" caption={period} compare={base?.hours} />
           <KpiTile label="Skip rate" value={k.skipPct ?? undefined} format="percent100" caption="of sessions" compare={base?.skipPct ?? undefined} />
@@ -54,7 +56,7 @@ export function ExecutiveTab() {
         </div>
       ) : (
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <KpiTile label="Current MRR" value={h?.latest_total_mrr_usd} format="currency0" caption="per month, Dec 2024" />
+        <KpiTile label="Current MRR" value={h?.latest_total_mrr_usd} format="currency0" caption="per month, Dec 2024" spark={mrrSpark} />
         <KpiTile label="Revenue per user" value={h?.arpu_session_revenue_usd} format="currency" caption="session revenue, 2021–2024" />
         <KpiTile label="Listening hours" value={h?.total_listening_hours} format="integer" caption="2021–2024" />
         <KpiTile label="Skip rate" value={h?.skip_rate_pct} format="percent100" caption="of all sessions" />

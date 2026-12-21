@@ -2,6 +2,7 @@
 // Every chart card can show its table instead of the chart ("Table" switch).
 import type { EChartsCoreOption } from '../charts/echarts';
 import { COLORS } from '../charts/echarts';
+import { ciRange, intervalSeries, withCi } from './panels';
 import type { DashboardData } from './types';
 
 export type Cell = string | number | null;
@@ -167,7 +168,7 @@ export function enpsScatter(d: DashboardData): View {
       xAxis: { type: 'value', name: 'Store eNPS', nameLocation: 'middle', nameGap: 24 },
       yAxis: pctAxis,
       series: waves.map((w, i) => ({
-        name: `${w} (r = ${d.reset.store_enps_corr[w].pearson_r.toFixed(2)}, ${d.reset.store_enps_corr[w].stores} stores)`,
+        name: `${w} (r = ${withCi(d.reset.store_enps_corr[w].pearson_r, d.reset.store_enps_corr[w].pearson_ci)}, ${d.reset.store_enps_corr[w].stores} stores)`,
         type: 'scatter', symbolSize: 8, itemStyle: { color: colors[i], opacity: 0.85 },
         data: pts.filter((x) => x.wave === w).map((x) => [x.enps, x.turnover_next6_pct, x.site]),
       })),
@@ -177,6 +178,13 @@ export function enpsScatter(d: DashboardData): View {
       rows: pts.map((x) => [x.site, x.wave, x.responses, x.enps, x.turnover_next6_pct]),
     },
   };
+}
+
+/** Adds a whisker series (95% intervals) to a one-grid bar chart; bar value labels move inside so the whisker stays clear. */
+function withWhiskers(option: EChartsCoreOption, whiskers: Record<string, unknown>): EChartsCoreOption {
+  const o = option as { series: Record<string, unknown>[] };
+  const series = o.series.map((s) => (s.label ? { ...s, label: { ...(s.label as object), position: 'insideBottom', color: COLORS.surface } } : s));
+  return { ...option, series: [...series, whiskers] } as EChartsCoreOption;
 }
 
 function simpleBars(labels: string[], values: (number | null)[], opts: { color?: string | ((i: number) => string); horizontal?: boolean; percent?: boolean; unit?: string; markLine?: { value: number; label: string } } = {}): EChartsCoreOption {
@@ -215,10 +223,13 @@ export function tenureAtExit(d: DashboardData): View {
 export function firstYearBySource(d: DashboardData): View {
   const s = d.turnover.first_year_by_source;
   return {
-    option: simpleBars(s.map((x) => x.source), s.map((x) => x.rate_pct), { color: (i) => (i === 0 ? COLORS.accent : COLORS.slate), markLine: { value: d.turnover.first_year_cohort.rate_pct, label: 'All hires' } }),
+    option: withWhiskers(
+      simpleBars(s.map((x) => x.source), s.map((x) => x.rate_pct), { color: (i) => (i === 0 ? COLORS.accent : COLORS.slate), markLine: { value: d.turnover.first_year_cohort.rate_pct, label: 'All hires' } }),
+      intervalSeries(s.map((x) => x.ci), { name: '95% interval', color: COLORS.body }),
+    ),
     table: {
-      columns: ['Source', 'Hires', 'Resigned in first year', 'Rate', 'Rate, store hires only'],
-      rows: s.map((x) => [x.source, x.hires, x.resigned, x.rate_pct, d.turnover.first_year_by_source_stores[x.source]?.rate_pct ?? null]),
+      columns: ['Source', 'Hires', 'Resigned in first year', 'Rate', '95% interval', 'Rate, store hires only'],
+      rows: s.map((x) => [x.source, x.hires, x.resigned, x.rate_pct, ciRange(x.ci, 1), d.turnover.first_year_by_source_stores[x.source]?.rate_pct ?? null]),
     },
   };
 }

@@ -5,6 +5,12 @@ import * as v from '../lib/views';
 
 const fmtPct = (x: number, d = 1) => `${x.toFixed(d)}%`;
 const signed = (x: number) => `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(1)}`;
+/** "95% CI −21.2 to −10.7" */
+const num = (x: number) => `${x < 0 ? '−' : ''}${Math.abs(x).toFixed(1)}`;
+const ci = (c: [number, number]) => `95% CI ${num(c[0])} to ${num(c[1])}`;
+/** Month-end headcount across all site types. */
+const total = (row: Record<string, number | string>) => Object.entries(row).reduce((a, [key, v]) => a + (key !== 'month' && typeof v === 'number' ? v : 0), 0);
+const storeMonths = (data: DashboardData) => data.reset.monthly.filter((x) => x.group === 'Stores');
 
 function List({ title, items }: { title: string; items: Item[] }) {
   return (
@@ -24,14 +30,19 @@ function List({ title, items }: { title: string; items: Item[] }) {
 
 export function SummaryTab({ data }: { data: DashboardData }) {
   const k = data.kpis;
+  const hc = data.turnover.headcount_monthly;
+  const stores = storeMonths(data);
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Kpi label="Month-end headcount" value={k.headcount.toLocaleString('en-GB')} caption="30 September 2026" />
-        <Kpi label="Store turnover, after the reset" value={fmtPct(k.store_post_pct)} caption={`from ${fmtPct(k.store_pre_pct)} before; voluntary, annualised`} tone="good" />
-        <Kpi label="Beyond the comparison sites" value={`${signed(k.did_pp)} pts`} caption={`they moved ${fmtPct(k.comparison_pre_pct)} → ${fmtPct(k.comparison_post_pct)}`} tone="good" />
+        <Kpi label="Month-end headcount" value={k.headcount.toLocaleString('en-GB')} caption="30 September 2026"
+          spark={{ values: hc.map((x) => total(x)), labels: hc.map((x) => x.month), digits: 0 }} />
+        <Kpi label="Store turnover, after the reset" value={fmtPct(k.store_post_pct)} caption={`from ${fmtPct(k.store_pre_pct)} before; voluntary, annualised`} tone="good"
+          spark={{ values: stores.map((x) => x.rolling3_pct), labels: stores.map((x) => x.month), unit: '%' }} />
+        <Kpi label="Beyond the comparison sites" value={`${signed(k.did_pp)} pts`} caption={`${ci(data.reset.did_ci)}; they moved ${fmtPct(k.comparison_pre_pct)} → ${fmtPct(k.comparison_post_pct)}`} tone="good" />
         <Kpi label="Resign in their first year" value={fmtPct(k.first_year_share_pct)} caption="of voluntary leavers, Jan 2024 – Sep 2026" tone="warn" />
-        <Kpi label="Sickness absence rate" value={fmtPct(k.absence_rate_pct, 2)} caption="days lost ÷ days available" />
+        <Kpi label="Sickness absence rate" value={fmtPct(k.absence_rate_pct, 2)} caption="days lost ÷ days available"
+          spark={{ values: data.absence.by_year_quarter.map((x) => x.rate_pct), labels: data.absence.by_year_quarter.map((x) => `${x.year} Q${x.quarter}`), unit: '%', digits: 2 }} />
         <Kpi label="Median gender pay gap" value={fmtPct(k.pay_gap_pct)} caption="base hourly pay, 30 April 2026" tone="warn" />
       </div>
       <ChartCard
@@ -57,19 +68,21 @@ export function SummaryTab({ data }: { data: DashboardData }) {
 
 export function ResetTab({ data }: { data: DashboardData }) {
   const r = data.reset;
+  const stores = storeMonths(data);
   const f = facts(data);
   return (
     <div className="space-y-4">
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-      <Kpi label="Store resignations avoided a year" value={`about ${r.value.avoided_per_year}`} caption={`${r.value.store_leavers_post_per_year} a year after the reset, against ${r.value.expected_leavers_per_year} on the comparison sites' trend`} tone="good" />
-      <Kpi label="Beyond the comparison sites" value={`${signed(r.did_pp)} pts`} caption={`stores ${fmtPct(data.kpis.store_pre_pct)} → ${fmtPct(data.kpis.store_post_pct)}, voluntary, annualised`} tone="good" />
+      <Kpi label="Store resignations avoided a year" value={`about ${r.value.avoided_per_year}`} caption={`95% CI ${r.value.avoided_ci[0]} to ${r.value.avoided_ci[1]}; ${r.value.store_leavers_post_per_year} a year after the reset, against ${r.value.expected_leavers_per_year} on the comparison sites' trend`} tone="good" />
+      <Kpi label="Beyond the comparison sites" value={`${signed(r.did_pp)} pts`} caption={`${ci(r.did_ci)}; stores ${fmtPct(data.kpis.store_pre_pct)} → ${fmtPct(data.kpis.store_post_pct)}, voluntary, annualised`} tone="good"
+        spark={{ values: stores.map((x) => x.rolling3_pct), labels: stores.map((x) => x.month), unit: '%' }} />
       <Kpi label="Store requisitions a month" value={f.storeRequisitions.post.toFixed(1)} caption={`from ${f.storeRequisitions.pre.toFixed(1)} before (${signed(f.storeRequisitions.change_pct)}%)`} tone="good" />
       <Kpi label="Store first-year turnover" value={fmtPct(f.storeFirstYear.post)} caption={`from ${fmtPct(f.storeFirstYear.pre)}; comparison sites ${fmtPct(f.cmpFirstYear.pre)} → ${fmtPct(f.cmpFirstYear.post)}`} tone="good" />
     </div>
     <div className="grid gap-4 xl:grid-cols-2">
       <ChartCard
         title="Voluntary turnover before and after, by site type"
-        why={`Stores fell ${Math.abs(r.store_change_pp).toFixed(1)} points; the distribution centres and contact centre together fell ${Math.abs(r.comparison_change_pp).toFixed(1)}. The difference, ${Math.abs(r.did_pp).toFixed(1)} points, is the change the comparison sites do not explain.`}
+        why={`Stores fell ${Math.abs(r.store_change_pp).toFixed(1)} points; the distribution centres and contact centre together fell ${Math.abs(r.comparison_change_pp).toFixed(1)}. The difference, ${Math.abs(r.did_pp).toFixed(1)} points (95% CI ${Math.abs(r.did_ci[1]).toFixed(1)} to ${Math.abs(r.did_ci[0]).toFixed(1)}, resampling sites), is the change the comparison sites do not explain.`}
         how="Annualised voluntary turnover. Pre-Reset Jan 2024 – Mar 2025, Post-Reset Jul 2025 – Sep 2026; the transition quarter is left out."
         view={v.resetBySiteType(data)}
       />
@@ -130,7 +143,7 @@ export function LosingTab({ data }: { data: DashboardData }) {
       />
       <ChartCard
         title="First-year resignations by recruitment source"
-        why="Employee referrals resign in their first year at less than half the rate of job-board and agency hires. The order is the same for store hires alone."
+        why="Employee referrals resign in their first year at less than half the rate of job-board and agency hires. The order is the same for store hires alone. The whiskers are 95% intervals; referrals' and the job board's do not overlap."
         how={`Hires ${t.first_year_cohort.from} to ${t.first_year_cohort.to} (${t.first_year_cohort.hires.toLocaleString('en-GB')}), so each has a full year in the data; resigned voluntarily within 365 days.`}
         view={v.firstYearBySource(data)}
       />

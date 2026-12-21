@@ -2,10 +2,14 @@ import { ChartCard, DataTable, Kpi } from '../components/Card';
 import { facts, listOf, words } from '../lib/facts';
 import type { DashboardData, Item } from '../lib/types';
 import * as v from '../lib/views';
+import { ciRange } from '../lib/panels';
 
 const fmtPct = (x: number, d = 1) => `${x.toFixed(d)}%`;
 const times = (x: number, d = 2) => `${x.toFixed(d)}×`;
 const usd = (x: number) => `$${Math.round(x).toLocaleString('en-GB')}`;
+/** "95% CI 1.25–1.45" */
+const ci = (c: [number, number], d = 2) => `95% CI ${c[0].toFixed(d)}–${c[1].toFixed(d)}`;
+const yearsOf = (rows: { year: number }[]) => rows.map((r) => String(r.year));
 
 function List({ title, items }: { title: string; items: Item[] }) {
   return (
@@ -25,15 +29,22 @@ function List({ title, items }: { title: string; items: Item[] }) {
 
 export function SummaryTab({ data }: { data: DashboardData }) {
   const k = data.kpis;
+  const q = data.shock.quarters;
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Kpi label="ICU occupancy, acute phase" value={fmtPct(k.icu_acute)} caption={`from ${fmtPct(k.icu_pre)} before the pandemic`} tone="bad" />
-        <Kpi label="ED seen within 4 hours" value={fmtPct(k.ed_recovery)} caption={`in Recovery, from ${fmtPct(k.ed_pre)}; ${fmtPct(k.ed_post)} after`} tone="warn" />
-        <Kpi label="Elective wait, 2021 ÷ 2019" value={times(k.elective_ratio)} caption="all regions, calendar-year averages" tone="bad" />
-        <Kpi label="UK elective wait, 2024" value={times(k.uk_to_eu_2024)} caption={`the EU's; ${times(k.uk_vs_2019_2024)} its own 2019 level`} tone="bad" />
-        <Kpi label="UK spending per person" value={times(k.spend_ratio)} caption="the EU's, 2018–2024" tone="warn" />
-        <Kpi label="UK staff vacancy rate" value={times(k.vacancy_ratio)} caption="the EU's, all survey years" tone="bad" />
+        <Kpi label="ICU occupancy, acute phase" value={fmtPct(k.icu_acute)} caption={`from ${fmtPct(k.icu_pre)} before the pandemic`} tone="bad"
+          spark={{ values: q.map((x) => x.icu), labels: q.map((x) => x.quarter), unit: '%' }} />
+        <Kpi label="ED seen within 4 hours" value={fmtPct(k.ed_recovery)} caption={`in Recovery, from ${fmtPct(k.ed_pre)}; ${fmtPct(k.ed_post)} after`} tone="warn"
+          spark={{ values: q.map((x) => x.ed), labels: q.map((x) => x.quarter), unit: '%' }} />
+        <Kpi label="Elective wait, 2021 ÷ 2019" value={times(k.elective_ratio)} caption="all regions, calendar-year averages" tone="bad"
+          spark={{ values: data.electives.by_year.map((x) => x.wait), labels: yearsOf(data.electives.by_year), unit: ' weeks' }} />
+        <Kpi label="UK elective wait, 2024" value={times(k.uk_to_eu_2024)} caption={`the EU's (${ci(data.electives.uk_to_eu_2024_ci)}); ${times(k.uk_vs_2019_2024)} its own 2019 level`} tone="bad"
+          spark={{ values: data.electives.uk_eu_by_year.map((x) => x.uk_to_eu), labels: yearsOf(data.electives.uk_eu_by_year), unit: '×', digits: 2 }} />
+        <Kpi label="UK spending per person" value={times(k.spend_ratio)} caption={`the EU's, 2018–2024 (${ci(data.spending.uk_to_eu_ci)})`} tone="warn"
+          spark={{ values: data.spending.by_year.map((x) => x.uk_to_eu), labels: yearsOf(data.spending.by_year), unit: '×', digits: 2 }} />
+        <Kpi label="UK staff vacancy rate" value={times(k.vacancy_ratio)} caption={`the EU's, all survey years (${ci(data.workforce.uk_eu_vacancy.ratio_ci)})`} tone="bad"
+          spark={{ values: data.workforce.uk_eu_vacancy.by_year.map((x) => x.uk_to_eu), labels: yearsOf(data.workforce.uk_eu_vacancy.by_year), unit: '×', digits: 2 }} />
       </div>
       <ChartCard
         title="ICU occupancy and emergency department performance, by quarter"
@@ -126,10 +137,12 @@ export function ElectivesTab({ data }: { data: DashboardData }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi label="Wait, 2021 ÷ 2019" value={times(e.ratio_2021_2019)} caption={`${e.by_year[1].wait.toFixed(1)} → ${e.by_year[3].wait.toFixed(1)} weeks, all regions`} tone="bad" />
+        <Kpi label="Wait, 2021 ÷ 2019" value={times(e.ratio_2021_2019)} caption={`${e.by_year[1].wait.toFixed(1)} → ${e.by_year[3].wait.toFixed(1)} weeks, all regions`} tone="bad"
+          spark={{ values: e.by_year.map((x) => x.wait), labels: yearsOf(e.by_year), unit: ' weeks' }} />
         <Kpi label="Rose at least 1.5 times" value={`${e.at_least_1_5} of ${e.countries}`} caption={`countries; ${e.similar_count} within ${e.similar_band} of ${times(e.ratio_2021_2019)}`} tone="bad" />
         <Kpi label="Nordic countries and Germany" value={`${times(f.h2Min)}–${times(f.h2Max)}`} caption="their 2019 wait, second half of 2022" tone="good" />
-        <Kpi label="UK against its 2019 wait" value={times(f.uk2024.uk_vs_2019)} caption={`in 2024 (${f.uk2019.uk.toFixed(1)} → ${f.uk2024.uk.toFixed(1)} weeks)`} tone="bad" />
+        <Kpi label="UK against its 2019 wait" value={times(f.uk2024.uk_vs_2019)} caption={`in 2024 (${f.uk2019.uk.toFixed(1)} → ${f.uk2024.uk.toFixed(1)} weeks)`} tone="bad"
+          spark={{ values: e.uk_eu_by_year.map((x) => x.uk_vs_2019), labels: yearsOf(e.uk_eu_by_year), unit: '×', digits: 2 }} />
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
@@ -164,7 +177,7 @@ export function ElectivesTab({ data }: { data: DashboardData }) {
         />
         <ChartCard
           title="Vacancies and spending do not explain who recovered"
-          why={`Across the 32 countries the 2024 wait against 2019 lines up with the vacancy rate at r = ${vac.all.toFixed(2)}, but without the United Kingdom only ${vac.all_no_uk.toFixed(2)}; spending per person ${spd.all_no_uk.toFixed(2)}. No pattern: none of these measures explains recovery once the one outlier is left out.`}
+          why={`Across the 32 countries the 2024 wait against 2019 lines up with the vacancy rate at r = ${vac.all.toFixed(2)}, but without the United Kingdom only ${vac.all_no_uk.toFixed(2)} (95% interval ${ciRange(vac.all_no_uk_ci)}); spending per person ${spd.all_no_uk < 0 ? '−' : ''}${Math.abs(spd.all_no_uk).toFixed(2)} (${ciRange(spd.all_no_uk_ci)}). Every interval without the United Kingdom crosses zero: no clear link, though a moderate one is not ruled out.`}
           how="Pearson correlation of each country's 2024 wait ÷ its 2019 wait with a country average. The table adds the rank correlation and the high-income countries."
           view={v.recoveryDrivers(data)}
         />
@@ -191,9 +204,11 @@ export function SpendingTab({ data }: { data: DashboardData }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi label="UK spending per person" value={usd(s.uk)} caption="2018–2024 average, USD" tone="warn" />
+        <Kpi label="UK spending per person" value={usd(s.uk)} caption="2018–2024 average, USD" tone="warn"
+          spark={{ values: s.by_year.map((x) => x.uk), labels: yearsOf(s.by_year), unit: ' USD', digits: 0 }} />
         <Kpi label="EU members" value={usd(s.eu)} caption="2018–2024 average, USD" />
-        <Kpi label="UK ÷ EU" value={times(s.uk_to_eu)} caption={`between ${f.spendRatioMin.toFixed(2)} and ${f.spendRatioMax.toFixed(2)} in every year`} tone="warn" />
+        <Kpi label="UK ÷ EU" value={times(s.uk_to_eu)} caption={`${ci(s.uk_to_eu_ci)}; between ${f.spendRatioMin.toFixed(2)} and ${f.spendRatioMax.toFixed(2)} in every year`} tone="warn"
+          spark={{ values: s.by_year.map((x) => x.uk_to_eu), labels: yearsOf(s.by_year), unit: '×', digits: 2 }} />
         <Kpi label="Growth a year" value={`${s.growth_pct_a_year.uk.toFixed(1)}%`} caption={`United Kingdom; EU ${s.growth_pct_a_year.eu.toFixed(1)}%, 2018 to 2024`} />
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
@@ -220,9 +235,11 @@ export function WorkforceTab({ data }: { data: DashboardData }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Kpi label="Burnout peak" value={w.burnout_peak.burnout.toFixed(1)} caption={`in ${w.burnout_peak.year}, from ${f.burnoutFirst.toFixed(1)} in ${f.firstYear}; index 0–100`} tone="warn" />
-        <Kpi label="Burnout and vacancies" value={`r = ${w.corr.pooled.toFixed(2)}`} caption={`${w.corr.points.toLocaleString('en-GB')} region-years; ${w.corr.within_countries.toFixed(2)} within countries`} />
-        <Kpi label="UK vacancy rate" value={fmtPct(w.uk_eu_vacancy.uk)} caption={`${times(w.uk_eu_vacancy.ratio)} the EU's ${fmtPct(w.uk_eu_vacancy.eu)}`} tone="bad" />
+        <Kpi label="Burnout peak" value={w.burnout_peak.burnout.toFixed(1)} caption={`in ${w.burnout_peak.year}, from ${f.burnoutFirst.toFixed(1)} in ${f.firstYear}; index 0–100`} tone="warn"
+          spark={{ values: w.by_year.map((x) => x.burnout_index), labels: yearsOf(w.by_year) }} />
+        <Kpi label="Burnout and vacancies" value={`r = ${w.corr.pooled.toFixed(2)}`} caption={`${ci(w.corr.pooled_ci)}, ${w.corr.points.toLocaleString('en-GB')} region-years; ${w.corr.within_countries.toFixed(2)} within countries (${ci(w.corr.within_countries_ci)})`} />
+        <Kpi label="UK vacancy rate" value={fmtPct(w.uk_eu_vacancy.uk)} caption={`${times(w.uk_eu_vacancy.ratio)} the EU's ${fmtPct(w.uk_eu_vacancy.eu)} (${ci(w.uk_eu_vacancy.ratio_ci)})`} tone="bad"
+          spark={{ values: w.uk_eu_vacancy.by_year.map((x) => x.uk), labels: yearsOf(w.uk_eu_vacancy.by_year), unit: '%' }} />
         <Kpi label="Burnout fall, 2022 to 2024" value={`${Math.abs(w.burnout_change_2022_2024.uk).toFixed(1)} pts`} caption={`United Kingdom; ${Math.abs(w.burnout_change_2022_2024.other_high_income).toFixed(1)} for other high-income countries`} tone="warn" />
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
@@ -354,10 +371,14 @@ export function CountriesTab({ data, country }: { data: DashboardData; country: 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Kpi label="ICU rise, acute phase" value={`+${s.icu_change.toFixed(1)} pts`} caption={`all regions +${all.icu_change.toFixed(1)}`} tone={s.icu_change > all.icu_change ? 'warn' : 'good'} />
         <Kpi label="ED within 4 hours, Recovery" value={fmtPct(s.ed_recovery)} caption={`all regions ${fmtPct(all.ed_recovery)}`} tone={s.ed_recovery < all.ed_recovery ? 'bad' : 'good'} />
-        <Kpi label="Excess deaths after" value={s.excess_post.toFixed(1)} caption={`per 100,000 a quarter; all regions ${all.excess_post.toFixed(1)}`} tone={s.excess_post > all.excess_post ? 'bad' : 'good'} />
-        <Kpi label="Elective wait, 2024 ÷ 2019" value={times(s.wait_2024_2019)} caption={`2021: ${times(s.wait_2021_2019)}; all regions ${times(all.wait_2024_2019)} in 2024`} tone={s.wait_2024_2019 > all.wait_2024_2019 ? 'bad' : 'good'} />
-        <Kpi label="Spending per person" value={usd(s.spend)} caption={`2018–2024; all regions ${usd(all.spend)}`} />
-        <Kpi label="Vacancy rate" value={fmtPct(s.vacancy)} caption={`all survey years; all regions ${fmtPct(all.vacancy)}`} tone={s.vacancy > all.vacancy ? 'warn' : 'good'} />
+        <Kpi label="Excess deaths after" value={s.excess_post.toFixed(1)} caption={`per 100,000 a quarter; all regions ${all.excess_post.toFixed(1)}`} tone={s.excess_post > all.excess_post ? 'bad' : 'good'}
+          spark={{ values: c.excess_quarters, labels: data.by_country.quarters }} />
+        <Kpi label="Elective wait, 2024 ÷ 2019" value={times(s.wait_2024_2019)} caption={`2021: ${times(s.wait_2021_2019)}; all regions ${times(all.wait_2024_2019)} in 2024`} tone={s.wait_2024_2019 > all.wait_2024_2019 ? 'bad' : 'good'}
+          spark={{ values: c.years.map((x) => x.wait), labels: yearsOf(c.years), unit: ' weeks' }} />
+        <Kpi label="Spending per person" value={usd(s.spend)} caption={`2018–2024; all regions ${usd(all.spend)}`}
+          spark={{ values: c.years.map((x) => x.spend), labels: yearsOf(c.years), unit: ' USD', digits: 0 }} />
+        <Kpi label="Vacancy rate" value={fmtPct(s.vacancy)} caption={`all survey years; all regions ${fmtPct(all.vacancy)}`} tone={s.vacancy > all.vacancy ? 'warn' : 'good'}
+          spark={{ values: c.years.map((x) => x.vacancy), labels: yearsOf(c.years), unit: '%' }} />
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard

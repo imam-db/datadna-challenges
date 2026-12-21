@@ -10,6 +10,7 @@ import { mergeCountryRevenue, lastN } from '../lib/shape';
 import { COLORS, PALETTE } from '../charts/echarts';
 import { pctValue, GRID, dimStyle, fmtCurrency0, tipRows, yearTick } from '../charts/common';
 import { retentionHeatmap } from '../charts/options';
+import { twoPanels } from '../lib/panels';
 import { formatCurrency, formatPercent } from '../lib/formatters';
 
 export function RevenueTab() {
@@ -37,28 +38,27 @@ export function RevenueTab() {
           className="xl:col-span-2"
           title="MRR decomposition"
           why={cubes
-            ? "Each month's change in MRR: new subscribers and upgrades add, downgrades and cancellations subtract. The line is MRR at the end of each month. Over all users the changes add up to $5 more than current subscriptions: a small gap in the source data."
-            : "Each month's change in MRR: new subscribers and upgrades add, downgrades and cancellations subtract. The line is MRR, the running total of those changes. It ends at $8,143.50, $5 above the $8,138.50 that current subscriptions add up to: a small gap in the source data."}
+            ? "Each month's change in MRR: new subscribers and upgrades add, downgrades and cancellations subtract. The lower panel is MRR at the end of each month. Over all users the changes add up to $5 more than current subscriptions: a small gap in the source data."
+            : "Each month's change in MRR: new subscribers and upgrades add, downgrades and cancellations subtract. The lower panel is MRR, the running total of those changes. It ends at $8,143.50, $5 above the $8,138.50 that current subscriptions add up to: a small gap in the source data."}
           raw={data.mrr_decomposition}
           rows={mrr}
           supports={all}
           height={300}
           build={() => ({
-            grid: { ...GRID, top: 36 },
-            legend: { top: 0, left: 0 },
+            legend: { top: 0, left: 0, data: ['New', 'Expansion', 'Contraction', 'Churned'] },
             tooltip: { trigger: 'axis', valueFormatter: (v: number) => formatCurrency(v, { precision: 0 }) },
-            xAxis: { type: 'category', data: mrr.map((r) => r.year_month), axisLabel: { formatter: yearTick, interval: 0 } },
-            yAxis: [
-              { type: 'value', axisLabel: { formatter: fmtCurrency0 } },
-              { type: 'value', axisLabel: { formatter: fmtCurrency0 }, splitLine: { show: false } },
-            ],
-            series: [
-              { name: 'New', type: 'bar', stack: 'delta', data: mrr.map((r) => r.net_new), itemStyle: { color: COLORS.accent } },
-              { name: 'Expansion', type: 'bar', stack: 'delta', data: mrr.map((r) => r.expansion), itemStyle: { color: COLORS.blue } },
-              { name: 'Contraction', type: 'bar', stack: 'delta', data: mrr.map((r) => r.contraction), itemStyle: { color: COLORS.warn } },
-              { name: 'Churned', type: 'bar', stack: 'delta', data: mrr.map((r) => r.churned), itemStyle: { color: COLORS.bad } },
-              { name: 'MRR', type: 'line', yAxisIndex: 1, showSymbol: false, data: mrr.map((r) => r.cumulative_mrr), lineStyle: { color: COLORS.body, width: 2 }, itemStyle: { color: COLORS.body } },
-            ],
+            ...twoPanels(mrr.map((r) => r.year_month),
+              {
+                name: 'Change in MRR', yAxis: { axisLabel: { formatter: fmtCurrency0 } },
+                series: [
+                  { name: 'New', type: 'bar', stack: 'delta', data: mrr.map((r) => r.net_new), itemStyle: { color: COLORS.accent } },
+                  { name: 'Expansion', type: 'bar', stack: 'delta', data: mrr.map((r) => r.expansion), itemStyle: { color: COLORS.blue } },
+                  { name: 'Contraction', type: 'bar', stack: 'delta', data: mrr.map((r) => r.contraction), itemStyle: { color: COLORS.warn } },
+                  { name: 'Churned', type: 'bar', stack: 'delta', data: mrr.map((r) => r.churned), itemStyle: { color: COLORS.bad } },
+                ],
+              },
+              { name: 'MRR, end of month', yAxis: { axisLabel: { formatter: fmtCurrency0 } }, series: [{ name: 'MRR', type: 'line', showSymbol: false, data: mrr.map((r) => r.cumulative_mrr), lineStyle: { color: COLORS.body, width: 2 }, itemStyle: { color: COLORS.body } }] },
+              { top: 50, xAxis: { axisLabel: { formatter: yearTick, interval: 0 } } }),
           })}
         />
         <ChartCard
