@@ -9,6 +9,9 @@ const remote = process.env.BASE_URL;
 
 export default defineConfig({
   testDir: 'e2e',
+  // Against the live site the dashboard data comes over the network; openDashboard waits up to 30 s for it,
+  // so a test needs more than the default 30 s in all.
+  timeout: remote ? 60_000 : 30_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

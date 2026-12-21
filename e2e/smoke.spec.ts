@@ -16,6 +16,13 @@ function watch(page: Page) {
   return problems;
 }
 
+/** Opens a dashboard and waits for its data. The data is a separate file (1.6 MB raw for May): with many tests in
+ * parallel against the live site, download and parsing can take longer than the default 5-second wait. */
+async function openDashboard(page: Page, url: string) {
+  await page.goto(url);
+  await expect(page.getByText('Loading data…')).toHaveCount(0, { timeout: 30_000 });
+}
+
 /** Every chart card on the page has drawn an SVG with marks. Returns how many charts there are. */
 async function chartsDrawn(page: Page): Promise<number> {
   const charts = page.locator('section [role="img"]');
@@ -38,7 +45,7 @@ test('the gallery lists the May 2026 entry and links to its dashboard', async ({
 for (const tab of TABS) {
   test(`dashboard tab ${tab}: every chart draws, no errors`, async ({ page }) => {
     const problems = watch(page);
-    await page.goto(`${DASHBOARD}#${tab}`);
+    await openDashboard(page, `${DASHBOARD}#${tab}`);
     await expect(page.getByRole('tab', { selected: true })).toBeVisible();
     expect(await chartsDrawn(page)).toBeGreaterThan(0);
     await expect(page.getByText('This chart could not be drawn')).toHaveCount(0);
@@ -48,7 +55,7 @@ for (const tab of TABS) {
 
   test(`dashboard tab ${tab}: no wider than a phone`, async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'phone width only');
-    await page.goto(`${DASHBOARD}#${tab}`);
+    await openDashboard(page, `${DASHBOARD}#${tab}`);
     await chartsDrawn(page);
     const { width, inner } = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, inner: window.innerWidth }));
     expect(width).toBeLessThanOrEqual(inner);
@@ -69,7 +76,7 @@ test('the gallery lists the December 2026 entry and links to its dashboard', asy
 for (const tab of DEC_TABS) {
   test(`December dashboard tab ${tab}: every chart draws, no errors`, async ({ page }) => {
     const problems = watch(page);
-    await page.goto(`${DEC}#${tab}`);
+    await openDashboard(page, `${DEC}#${tab}`);
     await expect(page.getByRole('tab', { selected: true })).toBeVisible();
     expect(await chartsDrawn(page)).toBeGreaterThan(0);
     await expect(page.getByText('Chart could not be drawn')).toHaveCount(0);
@@ -79,7 +86,7 @@ for (const tab of DEC_TABS) {
 
   test(`December dashboard tab ${tab}: no wider than a phone`, async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'phone width only');
-    await page.goto(`${DEC}#${tab}`);
+    await openDashboard(page, `${DEC}#${tab}`);
     await chartsDrawn(page);
     const { width, inner } = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, inner: window.innerWidth }));
     expect(width).toBeLessThanOrEqual(inner);
@@ -100,7 +107,7 @@ test('the gallery lists the November 2026 entry and links to its dashboard', asy
 for (const tab of NOV_TABS) {
   test(`November dashboard tab ${tab}: every chart draws, no errors`, async ({ page }) => {
     const problems = watch(page);
-    await page.goto(`${NOV}#${tab}`);
+    await openDashboard(page, `${NOV}#${tab}`);
     await expect(page.getByRole('tab', { selected: true })).toBeVisible();
     expect(await chartsDrawn(page)).toBeGreaterThan(0);
     await expect(page.getByText('Chart could not be drawn')).toHaveCount(0);
@@ -110,7 +117,7 @@ for (const tab of NOV_TABS) {
 
   test(`November dashboard tab ${tab}: no wider than a phone`, async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'phone width only');
-    await page.goto(`${NOV}#${tab}`);
+    await openDashboard(page, `${NOV}#${tab}`);
     await chartsDrawn(page);
     const { width, inner } = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, inner: window.innerWidth }));
     expect(width).toBeLessThanOrEqual(inner);
@@ -127,7 +134,7 @@ test('the data is its own file and the code stays under budget', async ({ page }
     const own = new URL(url).origin === new URL(page.url() || url).origin;
     if (r.request().resourceType() === 'script' && own && r.status() < 300) scripts.push({ url, size: (await r.body().catch(() => Buffer.alloc(0))).length });
   });
-  await page.goto(`${DASHBOARD}#executive`);
+  await openDashboard(page, `${DASHBOARD}#executive`);
   await chartsDrawn(page);
   expect(dataFile).not.toBe('');
   expect(scripts.length).toBeGreaterThan(0);
@@ -136,7 +143,7 @@ test('the data is its own file and the code stays under budget', async ({ page }
 });
 
 test('a chart switches to a table and back', async ({ page }) => {
-  await page.goto(`${DASHBOARD}#executive`);
+  await openDashboard(page, `${DASHBOARD}#executive`);
   const card = page.getByRole('region', { name: 'Monthly recurring revenue' });
   await card.getByRole('button', { name: /as a table/ }).click();
   const table = card.getByRole('table', { name: 'Monthly recurring revenue' });
@@ -147,9 +154,9 @@ test('a chart switches to a table and back', async ({ page }) => {
 
 test('a country in the URL filters the numbers', async ({ page }) => {
   const mrr = page.getByTestId('kpi-tile').filter({ hasText: 'Current MRR' });
-  await page.goto(`${DASHBOARD}#executive`);
+  await openDashboard(page, `${DASHBOARD}#executive`);
   await expect(mrr).toContainText('$8,139');
-  await page.goto(`${DASHBOARD}?country=FR#executive`);
+  await openDashboard(page, `${DASHBOARD}?country=FR#executive`);
   await expect(mrr).toContainText('$944');
   await expect(page.getByRole('button', { name: 'Remove filter France' })).toBeVisible();
 });
