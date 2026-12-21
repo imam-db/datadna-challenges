@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-21 | December 2026: evidence and method | Survey statements chart, store scatter (before against change), Method tab with headcount by month, method notes and what the data cannot show | [Spec](docs/specs/2026-12-wealdmere.md#2026-12-21-evidence-and-method-in-the-dashboard) |
 | 2026-12-21 | December 2026: the reset in people | About 287 store resignations a year avoided; the reset cut store first-year turnover from 79.3% to 51.6% and 18–24 turnover from 72.3% to 39.2%; dashboard text numbers read from the data | [Spec](docs/specs/2026-12-wealdmere.md#changes) |
 | 2026-12-21 | December 2026 dashboard and entry | Wealdmere Group dashboard (six tabs) live at `/2026-12-wealdmere/dashboard/`; second gallery entry, practice, newest first | [Spec](docs/specs/2026-12-wealdmere.md) |
 | 2026-12-21 | December 2026 analysis | Wealdmere Group (practice): brief, five analysis scripts and the findings report; store voluntary turnover 41.8% → 24.4% after the reset, against 27.3% → 25.9% at the comparison sites | [Spec](docs/specs/2026-12-wealdmere.md) |
@@ -35,6 +36,18 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-21: December 2026, evidence and method
+
+### Added
+- Reset tab: store survey statements per wave, and a scatter of each store's Pre-Reset turnover against its change, sized by headcount.
+- Method tab: month-end headcount by month and site type, how the numbers are measured, and what the data cannot show (read from `analysis/findings.md`).
+- `01_reset.py`: correlation of a store's Pre-Reset turnover with its change; `02_turnover.py`: month-end headcount by month and site type, checked against 2,801; `06_dashboard_data.py`: method and caveat bullets.
+- Tests for the new claims, views and tab (50 dashboard tests).
+
+### Changed
+- `analysis/findings.md`: method notes add the periods, the reset in people, first-year resignations by source and recruitment measures.
+- Gallery image retaken (the tab bar now shows Method).
 
 ## 2026-12-21: December 2026, the reset in people
 

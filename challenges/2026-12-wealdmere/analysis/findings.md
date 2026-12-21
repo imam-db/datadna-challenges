@@ -150,11 +150,15 @@ Women are 67.0% of the lowest pay quartile and 37.0% of the upper middle. They a
 ## Method notes
 
 - **Turnover without a leaver flag.** A colleague's leaving row is the `fact_headcount_monthly` row whose `month_end_date` is the month end of their `termination_date` (every one of the 2,691 leavers has exactly one). Voluntary turnover = voluntary leaving rows ÷ month-end headcount rows (`headcount_flag` TRUE) in the same cut × 12. Site, shift and age band come from the monthly row, so leavers and their denominator sit in the same group. Headcount is never summed across months.
+- **Periods.** Pre-Reset is January 2024 to March 2025 and Post-Reset July 2025 to September 2026 (15 months each, `dim_date[reset_period]`); the Transition quarter, April to June 2025, is left out of every before-and-after figure. Stores are compared with the distribution centres and contact centre together; head office is shown apart.
+- **The reset in people.** Resignations avoided = the stores' change beyond the comparison sites (15.9 points) × the stores' average month-end headcount after the reset (1,805).
+- **First-year resignations by source.** Hires from 1 January 2024 to 30 September 2025, so each has a full year in the data; resigned voluntarily within 365 days of `hire_date`. First-year turnover before and after the reset instead uses monthly rows with `tenure_months` under 12.
+- **Recruitment.** Time to fill is the median `days_to_fill` of Filled and Offer Accepted requisitions; offer acceptance is offers accepted ÷ offers made; Internal is left out of channel comparisons.
 - **Check.** Month-end headcount at 30 September 2026 (2,801) equals the colleagues in `dim_employee` hired by then and not yet left.
 - **Absence** uses `working_days_lost` over `available_working_days`; quarters use the absence start date and the snapshot month.
 - **Pay gap** uses one snapshot (30 April 2026) and `hourly_rate`, base pay only without shift premiums or bonus, so it is not the statutory calculation.
 - **Survey.** eNPS = % scoring 9–10 minus % scoring 0–6. Site results only where a site has at least 10 responses in the wave; site is never combined with tenure band.
-- Scripts: `analysis/scripts/01_reset.py` to `05_pay.py`, run from `challenges/2026-12-wealdmere/`.
+- **Scripts.** `analysis/scripts/01_reset.py` to `05_pay.py`, then `06_dashboard_data.py` for the dashboard, run from `challenges/2026-12-wealdmere/`.
 
 ## What the data cannot show
 

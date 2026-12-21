@@ -79,10 +79,22 @@ export function ResetTab({ data }: { data: DashboardData }) {
         view={v.storeChanges(data)} height={880} className="xl:row-span-2"
       />
       <ChartCard
+        title="Which stores fell most: turnover before against the change"
+        why={`The stores with the highest turnover before fell most (correlation ${f.preChangeCorr.toFixed(2)}). Part of that is regression to the mean; the stores that rose (red) are mostly small, where one or two leavers move the rate a lot.`}
+        how="Each dot is a store, sized by its average headcount. Horizontal: Pre-Reset voluntary turnover. Vertical: Post-Reset minus Pre-Reset, in points; dashed line at no change."
+        view={v.storePreVsChange(data)} height={340}
+      />
+      <ChartCard
         title="eNPS by survey wave"
         why={`Store eNPS turned positive after the reset (${signed(f.enpsBefore)} to ${signed(f.enpsAfter)}), driven by the rota and pay statements. The contact centre stays far below every other group.`}
         how="eNPS = % scoring 9–10 minus % scoring 0–6. Survey groups as recorded; every group has at least 10 responses a wave."
         view={v.enpsByWave(data)}
+      />
+      <ChartCard
+        title="What store colleagues scored, statement by statement"
+        why={`The rota and pay statements moved most (${f.rotaBefore.toFixed(2)} → ${f.rotaAfter.toFixed(2)} and ${f.payBefore.toFixed(2)} → ${f.payAfter.toFixed(2)} out of 5); the career statement moved least (${f.careerBefore.toFixed(2)} → ${f.careerAfter.toFixed(2)}), which matches career progression becoming the main reason to leave.`}
+        how="Average score from 1 to 5 of store responses in each wave. The table adds the other sites. Anonymous answers, so they cannot be linked to who left."
+        view={v.storeStatements(data)}
       />
       <ChartCard
         title="Store eNPS and turnover in the next six months"
@@ -180,6 +192,24 @@ export function AbsenceTab({ data }: { data: DashboardData }) {
         how="Share of working days lost by recorded reason, January 2024 to September 2026."
         view={v.absenceReasons(data)}
       />
+    </div>
+  );
+}
+
+export function MethodTab({ data }: { data: DashboardData }) {
+  const last = data.turnover.headcount_monthly.at(-1)!;
+  return (
+    <div className="space-y-4">
+      <ChartCard
+        title="Month-end headcount by site type"
+        why={`The first check on the data: headcount is counted one month at a time, never summed across months. ${data.kpis.headcount.toLocaleString('en-GB')} colleagues at ${last.month === '2026-09' ? '30 September 2026' : last.month}, matching the colleagues hired by then and not yet left. Stores hold about two thirds of the workforce.`}
+        how="Rows of fact_headcount_monthly with headcount_flag, counted per month and site type."
+        view={v.headcountByMonth(data)} height={280}
+      />
+      <div className="grid gap-4 xl:grid-cols-2">
+        <List title="How the numbers are measured" items={data.method} />
+        <List title="What the data cannot show" items={data.caveats} />
+      </div>
     </div>
   );
 }

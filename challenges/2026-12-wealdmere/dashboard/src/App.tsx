@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { DashboardData } from './lib/types';
-import { AbsenceTab, LosingTab, PayTab, RecruitmentTab, ResetTab, SummaryTab } from './tabs/Tabs';
+import { AbsenceTab, LosingTab, MethodTab, PayTab, RecruitmentTab, ResetTab, SummaryTab } from './tabs/Tabs';
 
 export const TABS = [
   { id: 'summary', label: 'Summary', blurb: 'What the People Director needs to know, and what the 2027 plan should do first.' },
@@ -9,6 +9,7 @@ export const TABS = [
   { id: 'recruitment', label: 'Recruitment', blurb: 'How long posts take to fill, and which channels candidates say yes to.' },
   { id: 'absence', label: 'Absence', blurb: 'Where and when sickness absence is highest.' },
   { id: 'pay', label: 'Pay gap', blurb: 'Is the gender pay gap unequal pay, or who works where?' },
+  { id: 'method', label: 'Method', blurb: 'How each number is measured, the check on the data, and what the data cannot show.' },
 ] as const;
 export type TabId = (typeof TABS)[number]['id'];
 
@@ -34,6 +35,7 @@ export function App({ data }: { data: DashboardData }) {
     recruitment: <RecruitmentTab data={data} />,
     absence: <AbsenceTab data={data} />,
     pay: <PayTab data={data} />,
+    method: <MethodTab data={data} />,
   }[tab];
 
   return (

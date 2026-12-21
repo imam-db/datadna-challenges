@@ -22,6 +22,8 @@ export interface DashboardData {
   };
   findings: Item[];
   recommendations: Item[];
+  method: Item[];
+  caveats: Item[];
   reset: {
     by_site_type: { site_type: string; period: Period; leavers: number; avg_headcount: number; turnover_pct: number }[];
     by_group: Record<string, Record<Period, number>>;
@@ -38,6 +40,7 @@ export interface DashboardData {
     site_waves_under_10: number;
     value: { store_avg_headcount_post: number; store_leavers_post_per_year: number; expected_leavers_per_year: number; avoided_per_year: number; expected_rate_pct: number };
     requisitions_per_month: { site_type: string; pre: number; post: number; change_pct: number }[];
+    store_pre_change_corr: number;
   };
   turnover: {
     tenure_at_exit: { band: string; leavers: number }[];
@@ -52,6 +55,7 @@ export interface DashboardData {
     by_service_period: { group: string; service: string; pre: number; post: number }[];
     by_age_period: { group: string; age_band: string; pre: number; post: number }[];
     store_first_year_by_source_period: { source: string; pre: number; post: number; hc_rows_post: number }[];
+    headcount_monthly: ({ month: string } & Record<string, number | string>)[];
   };
   recruitment: {
     median_days_to_fill: number;

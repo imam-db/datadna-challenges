@@ -18,6 +18,9 @@ headcount_sep26 = int(hc.loc[hc["month_end_date"].eq(pd.Timestamp("2026-09-30"))
 in_post = ((emp["hire_date"] <= "2026-09-30") & (emp["termination_date"].isna() | (emp["termination_date"] > "2026-09-30"))).sum()
 assert headcount_sep26 == in_post, (headcount_sep26, in_post)
 print("headcount 30 Sep 2026:", headcount_sep26)
+# Month-end headcount by site type (counted per month, never summed across months).
+hc_month = hc[hc["headcount_flag"]].groupby(["month_end_date", "site_type"]).size().unstack(fill_value=0)
+assert int(hc_month.loc[pd.Timestamp("2026-09-30")].sum()) == headcount_sep26
 
 # Length of service at exit, voluntary leavers in the window.
 vl = emp[emp["leaver_type"].eq("Voluntary")].copy()
@@ -79,5 +82,6 @@ write("turnover.json", {
     "by_age_period": [{"group": k[0], "age_band": k[1], "pre": r(v[PRE]), "post": r(v[POST])} for k, v in age_period.iterrows()],
     "store_first_year_by_source_period": [{"source": k, "pre": r(v[PRE]), "post": r(v[POST]),
                                            "hc_rows_post": int(src_period.loc[(k, POST), "hc_rows"])} for k, v in src_period["turnover_pct"].unstack().iterrows()],
+    "headcount_monthly": [{"month": m.strftime("%Y-%m"), **{k: int(v) for k, v in row.items()}} for m, row in hc_month.iterrows()],
     "by_site_type_last12": [{"site_type": x.site_type, "leavers": int(x.leavers), "avg_headcount": r(x.avg_headcount), "turnover_pct": r(x.turnover_pct)} for x in last12_type.itertuples()],
 })

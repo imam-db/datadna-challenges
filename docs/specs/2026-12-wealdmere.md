@@ -84,6 +84,13 @@ Every chart carries the footer "Synthetic data, DataDNA December 2026 challenge.
 - Findings: headline row for the 287, finding 3 and recommendations 1 and 4 rewritten (first-year support for under-25s now aimed at the contact centre and distribution centres), and a "What it is worth" / "Who it kept" part in the reset section.
 - Dashboard: a KPI row on The reset tab (resignations avoided, beyond the comparison sites, store requisitions a month, store first-year turnover) and two cards on Losing people (early leavers and age bands before and after). Every number in a chart description now comes from the data through `src/lib/facts.ts`; `facts.test.ts` checks the numbers and the wording around them (for example that the stores that rose are mostly small). Gallery image retaken (1600×1580).
 
+### 2026-12-21: evidence and method in the dashboard
+
+- **Survey statements.** The Reset tab shows store scores on the five statements per wave (full 1–5 scale), so the claim that eNPS moved with the rota and pay statements has a chart behind it: rota 2.91 → 3.84, pay 2.89 → 3.74, career only 3.11 → 3.47.
+- **Store-level variation.** A scatter of each store's Pre-Reset turnover against its change, sized by headcount (correlation −0.78), next to the 60-bar list.
+- **Method tab.** Month-end headcount by month and site type (the brief's first check; the last month must equal the headcount KPI), then "How the numbers are measured" and "What the data cannot show", both read from `analysis/findings.md` by `06_dashboard_data.py`, so the report and the dashboard cannot disagree. The method notes gained Periods, The reset in people, First-year resignations by source and Recruitment.
+- Tests check that the rota and pay statements moved most and career least, the correlation, that the headcount by site type adds up to the KPI, and the Method tab.
+
 ## Done when
 
 - `analysis/findings.md` answers the six analysis areas, with method notes and caveats.

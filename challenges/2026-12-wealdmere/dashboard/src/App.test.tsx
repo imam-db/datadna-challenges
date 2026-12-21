@@ -49,6 +49,13 @@ describe('App', () => {
     expect(screen.getByText(/Turnover fell in 50 of 60 stores/)).toBeInTheDocument();
   });
 
+  it('the method tab lists how numbers are measured and what the data cannot show', () => {
+    show('method');
+    expect(screen.getByRole('heading', { level: 2, name: 'Method' })).toBeInTheDocument();
+    expect(screen.getByText('What the data cannot show')).toBeInTheDocument();
+    expect(screen.getByText('Turnover without a leaver flag')).toBeInTheDocument();
+  });
+
   it('an unknown hash falls back to the summary', () => {
     show('nope');
     expect(screen.getByRole('heading', { level: 2, name: 'Summary' })).toBeInTheDocument();

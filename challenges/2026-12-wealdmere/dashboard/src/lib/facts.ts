@@ -26,7 +26,14 @@ export function facts(d: DashboardData) {
   const agePeriod = (g: string, band: string) => find(d.turnover.by_age_period, (x) => x.group === g && x.age_band === band);
   const storeReq = find(d.reset.requisitions_per_month, (x) => x.site_type === 'Store');
   const fam = d.recruitment.time_to_fill_by_family;
+  const q = (w: string) => find(d.reset.questions, (x) => x.group === 'Store' && x.wave === w);
+  const qBefore = q('October 2024');
+  const qAfter = q('June 2026');
   return {
+    rotaBefore: qBefore.q_rota_hours, rotaAfter: qAfter.q_rota_hours,
+    payBefore: qBefore.q_fair_pay, payAfter: qAfter.q_fair_pay,
+    careerBefore: qBefore.q_career, careerAfter: qAfter.q_career,
+    preChangeCorr: d.reset.store_pre_change_corr,
     storesFell: stores.filter((s) => s.change < 0).length,
     storesRose: stores.filter((s) => s.change > 0).length,
     storeCount: stores.length,

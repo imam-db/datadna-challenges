@@ -64,6 +64,8 @@ per_store["region"] = per_store.index.map(loc_by_name["region"])
 print(f"stores: {len(per_store)}, fell in {int((per_store['change'] < 0).sum())}; change min {per_store['change'].min():.1f}, "
       f"median {per_store['change'].median():.1f}, max {per_store['change'].max():.1f}")
 print(per_store.groupby("format")["change"].describe().round(1))
+pre_change_corr = per_store["pre"].corr(per_store["change"])
+print(f"correlation of a store's Pre-Reset turnover with its change: {pre_change_corr:.2f}")
 print(per_store.sort_values("change").head(3).round(1))
 print(per_store.sort_values("change").tail(3).round(1))
 
@@ -127,6 +129,7 @@ write("reset.json", {
     "per_store": [{"site": k, "format": v["format"], "region": v["region"], "pre": r(v["pre"]), "post": r(v["post"]), "change": r(v["change"]),
                    "headcount": r(v["headcount"]), "leavers_pre": int(v["leavers_pre"]), "leavers_post": int(v["leavers_post"])}
                   for k, v in per_store.sort_values("change").iterrows()],
+    "store_pre_change_corr": r(pre_change_corr, 2),
     "store_reasons": [{"reason": k, "pre_n": int(reasons.loc[k, PRE]), "post_n": int(reasons.loc[k, POST]),
                        "pre_share": r(reasons_pct.loc[k, PRE]), "post_share": r(reasons_pct.loc[k, POST]),
                        "pre_rate": r(reasons_rate.loc[k, PRE]), "post_rate": r(reasons_rate.loc[k, POST]),

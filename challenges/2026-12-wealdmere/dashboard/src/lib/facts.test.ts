@@ -49,6 +49,25 @@ describe('facts quoted in the chart descriptions', () => {
     expect(f.fillDaysMax - f.fillDaysMin).toBeLessThanOrEqual(5);
   });
 
+  it('the survey, store and headcount claims hold', () => {
+    // "the rota and pay statements moved most; the career statement moved least"
+    const before = data.reset.questions.find((x) => x.group === 'Store' && x.wave === 'October 2024')!;
+    const after = data.reset.questions.find((x) => x.group === 'Store' && x.wave === 'June 2026')!;
+    const keys = ['q_rota_hours', 'q_fair_pay', 'q_career', 'q_manager', 'q_wellbeing'] as const;
+    const moved = keys.map((k) => [k, after[k] - before[k]] as const).sort((a, b) => b[1] - a[1]);
+    expect(moved.slice(0, 2).map(([k]) => k).sort()).toEqual(['q_fair_pay', 'q_rota_hours']);
+    expect(moved.at(-1)![0]).toBe('q_career');
+    expect(f.preChangeCorr).toBeLessThan(-0.5);
+    // "stores hold about two thirds of the workforce", and the month-end check
+    const last = data.turnover.headcount_monthly.at(-1)!;
+    const total = ['Store', 'Distribution Centre', 'Contact Centre', 'Head Office'].reduce((s, t) => s + Number(last[t]), 0);
+    expect(total).toBe(data.kpis.headcount);
+    expect(Number(last.Store) / total).toBeGreaterThan(0.6);
+    expect(Number(last.Store) / total).toBeLessThan(0.7);
+    expect(data.method.length).toBeGreaterThanOrEqual(6);
+    expect(data.caveats.map((c) => c.title)).toContain('Cause');
+  });
+
   it('spells small numbers as words', () => {
     expect(words(9)).toBe('nine');
     expect(words(12)).toBe('12');

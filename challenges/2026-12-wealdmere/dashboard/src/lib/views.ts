@@ -374,3 +374,77 @@ export function ageByPeriod(d: DashboardData): View {
     },
   };
 }
+
+export const STATEMENTS: [keyof DashboardData['reset']['questions'][number], string][] = [
+  ['q_rota_hours', 'Rota and hours work for me'], ['q_fair_pay', 'I am paid fairly'], ['q_career', 'I can see a future here'],
+  ['q_manager', 'My manager supports me'], ['q_wellbeing', 'I can manage my wellbeing'],
+];
+
+/** Store colleagues' average score (1–5) on each survey statement, per wave. */
+export function storeStatements(d: DashboardData): View {
+  const q = (g: string, w: string) => d.reset.questions.find((x) => x.group === g && x.wave === w);
+  const colors = [COLORS.slate, COLORS.accent, COLORS.blue];
+  return {
+    option: {
+      grid: { ...GRID, top: 44 }, legend: { top: 0, left: 0 },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (x: unknown) => Number(x).toFixed(2) },
+      xAxis: { type: 'category', data: STATEMENTS.map(([, l]) => l), axisLabel: { interval: 0, width: 90, overflow: 'break', lineHeight: 13 } },
+      yAxis: { type: 'value', min: 1, max: 5, interval: 1 },
+      series: WAVES.map((w, i) => ({ name: w, type: 'bar', itemStyle: { color: colors[i] }, data: STATEMENTS.map(([k]) => q('Store', w)?.[k] ?? null) })),
+    },
+    table: {
+      columns: ['Statement', ...WAVES.map((w) => `Stores, ${w}`), ...WAVES.map((w) => `Other sites, ${w}`)],
+      rows: STATEMENTS.map(([k, l]) => [l, ...WAVES.map((w) => (q('Store', w)?.[k] as number) ?? null), ...WAVES.map((w) => (q('Other sites', w)?.[k] as number) ?? null)]),
+    },
+  };
+}
+
+/** Each store's turnover before the reset against its change, dot size by headcount. */
+export function storePreVsChange(d: DashboardData): View {
+  const s = d.reset.per_store;
+  const size = (h: number) => Math.max(6, Math.sqrt(h) * 2.4);
+  return {
+    option: {
+      grid: { ...GRID, top: 20, bottom: 30, left: 16 },
+      tooltip: {
+        trigger: 'item',
+        formatter: (p: { data: [number, number, number, string] }) => `<b>${p.data[3]}</b><br/>Before ${p.data[0].toFixed(1)}%, change ${pp(p.data[1])}<br/>About ${Math.round(p.data[2])} colleagues`,
+      },
+      xAxis: { type: 'value', name: 'Voluntary turnover before the reset', nameLocation: 'middle', nameGap: 26, axisLabel: { formatter: '{value}%' } },
+      yAxis: { type: 'value', axisLabel: { formatter: '{value}' } },
+      series: [{
+        type: 'scatter',
+        data: s.map((x) => [x.pre, x.change, x.headcount, x.site]),
+        symbolSize: (v: [number, number, number]) => size(v[2]),
+        itemStyle: { color: (p: { data: [number, number] }) => (p.data[1] > 0 ? COLORS.bad : COLORS.accent), opacity: 0.75 },
+        markLine: { silent: true, symbol: 'none', lineStyle: { color: COLORS.muted, type: 'dashed' }, label: { show: false }, data: [{ yAxis: 0 }] },
+      }],
+    },
+    table: {
+      columns: ['Store', 'Before', 'Change (points)', 'Colleagues'],
+      rows: [...s].sort((a, b) => b.pre - a.pre).map((x) => [x.site, x.pre, x.change, Math.round(x.headcount)]),
+    },
+  };
+}
+
+const SITE_TYPES_ORDER = ['Store', 'Distribution Centre', 'Contact Centre', 'Head Office'];
+
+/** Month-end headcount by site type (one month at a time, never summed across months). */
+export function headcountByMonth(d: DashboardData): View {
+  const rows = d.turnover.headcount_monthly;
+  const colors = [COLORS.accent, COLORS.blue, COLORS.purple, COLORS.slate];
+  const n = (r: (typeof rows)[number], t: string) => Number(r[t] ?? 0);
+  return {
+    option: {
+      grid: { ...GRID, top: 44 }, legend: { top: 0, left: 0 },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      xAxis: { type: 'category', data: rows.map((r) => r.month), axisLabel: { formatter: (v: string) => (v.endsWith('-01') ? v.slice(0, 4) : '') } },
+      yAxis: { type: 'value' },
+      series: SITE_TYPES_ORDER.map((t, i) => ({ name: t, type: 'bar', stack: 'hc', barCategoryGap: '20%', itemStyle: { color: colors[i] }, data: rows.map((r) => n(r, t)) })),
+    },
+    table: {
+      columns: ['Month', ...SITE_TYPES_ORDER, 'Total'],
+      rows: rows.map((r) => [r.month, ...SITE_TYPES_ORDER.map((t) => n(r, t)), SITE_TYPES_ORDER.reduce((s, t) => s + n(r, t), 0)]),
+    },
+  };
+}
