@@ -1,8 +1,10 @@
 import { ChartCard, Kpi } from '../components/Card';
+import { facts, words } from '../lib/facts';
 import type { DashboardData, Item } from '../lib/types';
 import * as v from '../lib/views';
 
 const fmtPct = (x: number, d = 1) => `${x.toFixed(d)}%`;
+const signed = (x: number) => `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(1)}`;
 
 function List({ title, items }: { title: string; items: Item[] }) {
   return (
@@ -27,7 +29,7 @@ export function SummaryTab({ data }: { data: DashboardData }) {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Kpi label="Month-end headcount" value={k.headcount.toLocaleString('en-GB')} caption="30 September 2026" />
         <Kpi label="Store turnover, after the reset" value={fmtPct(k.store_post_pct)} caption={`from ${fmtPct(k.store_pre_pct)} before; voluntary, annualised`} />
-        <Kpi label="Beyond the comparison sites" value={`${k.did_pp.toFixed(1)} pts`} caption={`they moved ${fmtPct(k.comparison_pre_pct)} → ${fmtPct(k.comparison_post_pct)}`} />
+        <Kpi label="Beyond the comparison sites" value={`${signed(k.did_pp)} pts`} caption={`they moved ${fmtPct(k.comparison_pre_pct)} → ${fmtPct(k.comparison_post_pct)}`} />
         <Kpi label="Resign in their first year" value={fmtPct(k.first_year_share_pct)} caption="of voluntary leavers, Jan 2024 – Sep 2026" tone="warn" />
         <Kpi label="Sickness absence rate" value={fmtPct(k.absence_rate_pct, 2)} caption="days lost ÷ days available" />
         <Kpi label="Median gender pay gap" value={fmtPct(k.pay_gap_pct)} caption="base hourly pay, 30 April 2026" tone="warn" />
@@ -48,7 +50,15 @@ export function SummaryTab({ data }: { data: DashboardData }) {
 
 export function ResetTab({ data }: { data: DashboardData }) {
   const r = data.reset;
+  const f = facts(data);
   return (
+    <div className="space-y-4">
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <Kpi label="Store resignations avoided a year" value={`about ${r.value.avoided_per_year}`} caption={`${r.value.store_leavers_post_per_year} a year after the reset, against ${r.value.expected_leavers_per_year} on the comparison sites' trend`} />
+      <Kpi label="Beyond the comparison sites" value={`${signed(r.did_pp)} pts`} caption={`stores ${fmtPct(data.kpis.store_pre_pct)} → ${fmtPct(data.kpis.store_post_pct)}, voluntary, annualised`} />
+      <Kpi label="Store requisitions a month" value={f.storeRequisitions.post.toFixed(1)} caption={`from ${f.storeRequisitions.pre.toFixed(1)} before (${signed(f.storeRequisitions.change_pct)}%)`} />
+      <Kpi label="Store first-year turnover" value={fmtPct(f.storeFirstYear.post)} caption={`from ${fmtPct(f.storeFirstYear.pre)}; comparison sites ${fmtPct(f.cmpFirstYear.pre)} → ${fmtPct(f.cmpFirstYear.post)}`} />
+    </div>
     <div className="grid gap-4 xl:grid-cols-2">
       <ChartCard
         title="Voluntary turnover before and after, by site type"
@@ -58,19 +68,19 @@ export function ResetTab({ data }: { data: DashboardData }) {
       />
       <ChartCard
         title="Why store colleagues resigned, before and after"
-        why="Pay and hours fell to under a third of their earlier rate. Career progression rose and is now the main reason."
+        why={`Pay fell from ${f.payPre.toFixed(1)} to ${f.payPost.toFixed(1)} leavers a year per 100 colleagues, hours and scheduling from ${f.hoursPre.toFixed(1)} to ${f.hoursPost.toFixed(1)}. Career progression is now the main reason (${fmtPct(f.careerShareAfter, 0)} of store resignations, ${fmtPct(f.careerShareBefore, 0)} before).`}
         how="Store voluntary leavers by recorded reason, per 100 colleagues a year (leavers ÷ month-end headcount rows × 12 × 100). The table adds the comparison sites."
         view={v.storeReasons(data)}
       />
       <ChartCard
         title="Change in each store's voluntary turnover"
-        why="Turnover fell in 50 of 60 stores. The biggest falls were in stores that had the highest turnover before; the nine that rose are mostly small stores, where one or two leavers move the rate a lot."
+        why={`Turnover fell in ${f.storesFell} of ${f.storeCount} stores. The biggest falls were in stores that had the highest turnover before; the ${words(f.storesRose)} that rose are mostly small stores, where one or two leavers move the rate a lot.`}
         how="Post-Reset minus Pre-Reset, in points. Dashed line: the change at the comparison sites."
         view={v.storeChanges(data)} height={880} className="xl:row-span-2"
       />
       <ChartCard
         title="eNPS by survey wave"
-        why="Store eNPS turned positive after the reset (−11.3 to +7.2), driven by the rota and pay statements. The contact centre stays far below every other group."
+        why={`Store eNPS turned positive after the reset (${signed(f.enpsBefore)} to ${signed(f.enpsAfter)}), driven by the rota and pay statements. The contact centre stays far below every other group.`}
         how="eNPS = % scoring 9–10 minus % scoring 0–6. Survey groups as recorded; every group has at least 10 responses a wave."
         view={v.enpsByWave(data)}
       />
@@ -81,16 +91,21 @@ export function ResetTab({ data }: { data: DashboardData }) {
         view={v.enpsScatter(data)} height={320}
       />
     </div>
+    <p className="text-xs text-muted">
+      Resignations avoided: {Math.abs(r.did_pp).toFixed(1)} points × {Math.round(r.value.store_avg_headcount_post).toLocaleString('en-GB')} colleagues, the stores' average headcount after the reset. The data has no recruitment or training costs, so this is not turned into pounds.
+    </p>
+    </div>
   );
 }
 
 export function LosingTab({ data }: { data: DashboardData }) {
   const t = data.turnover;
+  const f = facts(data);
   return (
     <div className="grid gap-4 xl:grid-cols-3">
       <ChartCard
         title="How long voluntary leavers had stayed"
-        why={`${fmtPct(t.first_year_share_pct)} of the ${t.voluntary_leavers.toLocaleString('en-GB')} voluntary leavers left within a year, 521 of them within three months.`}
+        why={`${fmtPct(t.first_year_share_pct)} of the ${t.voluntary_leavers.toLocaleString('en-GB')} voluntary leavers left within a year, ${f.underThreeMonths.toLocaleString('en-GB')} of them within three months.`}
         how="Days from hire_date to termination_date, voluntary leavers who left between January 2024 and September 2026. Red: the first year."
         view={v.tenureAtExit(data)}
       />
@@ -102,26 +117,39 @@ export function LosingTab({ data }: { data: DashboardData }) {
       />
       <ChartCard
         title="Voluntary turnover by age band"
-        why="18–24-year-olds leave at 54.4% a year, nearly twice the 25–34 rate. From 35 the rate settles around 20%."
+        why={`18–24-year-olds leave at ${fmtPct(f.age1824)} a year, ${(f.age1824 / f.age2534).toFixed(1)} times the 25–34 rate (${fmtPct(f.age2534)}).`}
         how="Annualised voluntary turnover, January 2024 to September 2026, by the age band on each monthly row."
         view={v.byAgeBand(data)}
+      />
+      <ChartCard
+        title="Early leavers before and after the reset"
+        why={`The reset helped new store colleagues most: first-year turnover fell from ${fmtPct(f.storeFirstYear.pre)} to ${fmtPct(f.storeFirstYear.post)}, against ${fmtPct(f.cmpFirstYear.pre)} to ${fmtPct(f.cmpFirstYear.post)} at the comparison sites. It is still the stage where most people leave.`}
+        how="Annualised voluntary turnover, Pre-Reset against Post-Reset. First year: monthly rows with tenure_months under 12."
+        view={v.earlyLeaversByPeriod(data)} className="xl:col-span-1"
+      />
+      <ChartCard
+        title="Age bands before and after the reset"
+        why={`In stores, 18–24-year-olds went from ${fmtPct(f.store1824.pre)} to ${fmtPct(f.store1824.post)}; at the comparison sites they stayed at ${fmtPct(f.cmp1824.post)}. Young colleagues now leave fastest outside stores.`}
+        how="Annualised voluntary turnover by the age band on each monthly row, Pre-Reset against Post-Reset."
+        view={v.ageByPeriod(data)} className="xl:col-span-2"
       />
     </div>
   );
 }
 
 export function RecruitmentTab({ data }: { data: DashboardData }) {
+  const f = facts(data);
   return (
     <div className="grid gap-4 xl:grid-cols-2">
       <ChartCard
         title="Median days to fill, by job family"
-        why="Store posts fill in under three weeks; technology posts take about two months, and longer when hired externally."
+        why={`${f.fastestFamily.job_family} posts fill in a median ${f.fastestFamily.median_days} days; ${f.slowestFamily.job_family.toLowerCase()} posts take ${f.slowestFamily.median_days}, and ${f.slowestFamily.median_days_external} when hired externally.`}
         how="Median days_to_fill, requisitions Filled or Offer Accepted (the median, because time to fill is skewed)."
         view={v.timeToFill(data)}
       />
       <ChartCard
         title="Offer acceptance by recruitment source"
-        why="Referred candidates accept 91.9% of offers; the other external channels sit at 79–81%. Speed barely differs between channels (19–23 days median)."
+        why={`Referred candidates accept ${fmtPct(f.referralAcceptance)} of offers; the other external channels ${fmtPct(f.otherAcceptanceMin)} to ${fmtPct(f.otherAcceptanceMax)}. Speed barely differs between channels (${f.fillDaysMin}–${f.fillDaysMax} days median).`}
         how="Offers accepted ÷ offers made, all requisitions. Internal moves are left out of the chart (the table keeps them)."
         view={v.offerAcceptance(data)}
       />
@@ -131,11 +159,12 @@ export function RecruitmentTab({ data }: { data: DashboardData }) {
 
 export function AbsenceTab({ data }: { data: DashboardData }) {
   const a = data.absence;
+  const f = facts(data);
   return (
     <div className="grid gap-4 xl:grid-cols-3">
       <ChartCard
         title="Absence rate by site type and shift"
-        why="Distribution centre nights lose 5.80% of available days, more than twice the company rate; head office loses 1.17%."
+        why={`Distribution centre nights lose ${fmtPct(f.dcNight, 2)} of available days, ${(f.dcNight / a.company_rate_pct).toFixed(1)} times the company rate; head office loses ${fmtPct(f.headOffice, 2)}.`}
         how="Working days lost ÷ available working days, each table filtered by its own site and shift."
         view={v.absenceBySiteShift(data)}
       />
@@ -157,6 +186,7 @@ export function AbsenceTab({ data }: { data: DashboardData }) {
 
 export function PayTab({ data }: { data: DashboardData }) {
   const p = data.pay;
+  const f = facts(data);
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -168,19 +198,19 @@ export function PayTab({ data }: { data: DashboardData }) {
       <div className="grid gap-4 xl:grid-cols-3">
         <ChartCard
           title="Pay gap within each grade"
-          why="Within the grades where most colleagues work, men and women are paid the same; no grade comes near the 6.3% company gap."
+          why={`Within the grades where most colleagues work, men and women are paid the same; no grade has a gap above ${fmtPct(f.maxGradeGap)}, against ${fmtPct(p.median_gap_pct)} for the company.`}
           how="(Men's median − women's median) ÷ men's median, hourly_rate. G8 (one colleague) left out; G7 has six."
           view={v.gapByGrade(data)}
         />
         <ChartCard
           title="Women in each grade"
-          why="Women are two thirds of G1 store colleagues, the lowest-paid grade, and fewer than half of G5 and above."
+          why={`Women are ${fmtPct(f.womenG1)} of G1 store colleagues, the lowest-paid grade, and ${fmtPct(f.womenSeniorPct)} of G5 and above.`}
           how={`Colleagues in post on ${p.snapshot}, month-end headcount.`}
           view={v.womenByGrade(data)}
         />
         <ChartCard
           title="Women by site type and shift"
-          why="Distribution centres, where operatives (G2) earn more than store colleagues (G1), are over 80% men."
+          why={`Distribution centres, where operatives (G2) earn more than store colleagues (G1), are ${fmtPct(f.menAtDcPct)} men.`}
           how="Same snapshot. The table adds the median hourly rate."
           view={v.womenBySite(data)}
         />

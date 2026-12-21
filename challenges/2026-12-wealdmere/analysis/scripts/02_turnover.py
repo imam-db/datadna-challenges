@@ -1,7 +1,8 @@
 """Area 2: where are we losing people? Writes analysis/outputs/turnover.json."""
+import numpy as np
 import pandas as pd
 
-from common import load, r, turnover, write
+from common import NON_STORE_COMPARISON, POST, PRE, load, r, turnover, write
 
 t = load()
 hc, emp = t["hc"], t["emp"]
@@ -51,6 +52,16 @@ print(age[["age_band", "leavers", "avg_headcount", "turnover_pct"]].round(1))
 age_type = turnover(hc, ["age_band", "site_type"])["turnover_pct"].unstack().round(1)
 print(age_type)
 
+# The reset and early leavers: first-year turnover (monthly rows with under 12 months' service) and turnover by
+# age band, Pre-Reset against Post-Reset, stores against the comparison sites.
+hc["group"] = np.where(hc["site_type"].eq("Store"), "Stores", np.where(hc["site_type"].isin(NON_STORE_COMPARISON), "Comparison sites", "Head Office"))
+pp = hc[hc["period"].isin([PRE, POST]) & hc["group"].ne("Head Office")]
+pp = pp.assign(service=np.where(pp["tenure_months"] < 12, "First year", "One year or more"))
+by_service = turnover(pp, ["group", "service", "period"])["turnover_pct"].unstack()
+age_period = turnover(pp, ["group", "age_band", "period"])["turnover_pct"].unstack()
+src_period = turnover(pp[pp["group"].eq("Stores") & pp["service"].eq("First year")], ["recruitment_source", "period"])
+print(by_service.round(1), age_period.round(1), src_period["turnover_pct"].unstack().round(1), sep="\n")
+
 # Voluntary turnover by site type, last 12 months.
 last12_type = turnover(last12, ["site_type"]).reset_index()
 
@@ -64,5 +75,9 @@ write("turnover.json", {
     "first_year_cohort": {"hires": int(len(coh)), "rate_pct": r(coh["fy_resign"].mean() * 100), "from": "2024-01-01", "to": "2025-09-30"},
     "first_year_by_source_stores": {k: {"hires": int(v["size"]), "rate_pct": r(v["mean"] * 100)} for k, v in src_store.iterrows()},
     "by_age_band": [{"age_band": x.age_band, "leavers": int(x.leavers), "avg_headcount": r(x.avg_headcount), "turnover_pct": r(x.turnover_pct)} for x in age.itertuples()],
+    "by_service_period": [{"group": k[0], "service": k[1], "pre": r(v[PRE]), "post": r(v[POST])} for k, v in by_service.iterrows()],
+    "by_age_period": [{"group": k[0], "age_band": k[1], "pre": r(v[PRE]), "post": r(v[POST])} for k, v in age_period.iterrows()],
+    "store_first_year_by_source_period": [{"source": k, "pre": r(v[PRE]), "post": r(v[POST]),
+                                           "hc_rows_post": int(src_period.loc[(k, POST), "hc_rows"])} for k, v in src_period["turnover_pct"].unstack().iterrows()],
     "by_site_type_last12": [{"site_type": x.site_type, "leavers": int(x.leavers), "avg_headcount": r(x.avg_headcount), "turnover_pct": r(x.turnover_pct)} for x in last12_type.itertuples()],
 })

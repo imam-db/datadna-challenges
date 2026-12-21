@@ -36,6 +36,8 @@ export interface DashboardData {
     store_enps_vs_turnover: { site: string; wave: string; responses: number; enps: number; months_after: number; turnover_next6_pct: number }[];
     store_enps_corr: Record<string, { stores: number; months_after: number; pearson_r: number; spearman_r: number }>;
     site_waves_under_10: number;
+    value: { store_avg_headcount_post: number; store_leavers_post_per_year: number; expected_leavers_per_year: number; avoided_per_year: number; expected_rate_pct: number };
+    requisitions_per_month: { site_type: string; pre: number; post: number; change_pct: number }[];
   };
   turnover: {
     tenure_at_exit: { band: string; leavers: number }[];
@@ -47,6 +49,9 @@ export interface DashboardData {
     first_year_by_source_stores: Record<string, { hires: number; rate_pct: number }>;
     by_age_band: { age_band: string; leavers: number; avg_headcount: number; turnover_pct: number }[];
     by_site_type_last12: { site_type: string; leavers: number; avg_headcount: number; turnover_pct: number }[];
+    by_service_period: { group: string; service: string; pre: number; post: number }[];
+    by_age_period: { group: string; age_band: string; pre: number; post: number }[];
+    store_first_year_by_source_period: { source: string; pre: number; post: number; hc_rows_post: number }[];
   };
   recruitment: {
     median_days_to_fill: number;

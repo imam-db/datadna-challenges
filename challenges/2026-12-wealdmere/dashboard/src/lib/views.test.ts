@@ -40,6 +40,7 @@ describe('views', () => {
     ['timeToFill', v.timeToFill], ['offerAcceptance', v.offerAcceptance], ['absenceBySiteShift', v.absenceBySiteShift],
     ['absenceByQuarter', v.absenceByQuarter], ['absenceReasons', v.absenceReasons], ['gapByGrade', v.gapByGrade],
     ['womenByGrade', v.womenByGrade], ['womenBySite', v.womenBySite],
+    ['earlyLeaversByPeriod', v.earlyLeaversByPeriod], ['ageByPeriod', v.ageByPeriod],
   ];
 
   it.each(all)('%s gives a table whose rows match its columns', (_, fn) => {

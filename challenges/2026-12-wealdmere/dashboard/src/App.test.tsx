@@ -43,6 +43,12 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Pay gap' })).toBeInTheDocument();
   });
 
+  it('the reset tab states what the reset is worth, from the data', () => {
+    show('reset');
+    expect(screen.getByText('about 287')).toBeInTheDocument();
+    expect(screen.getByText(/Turnover fell in 50 of 60 stores/)).toBeInTheDocument();
+  });
+
   it('an unknown hash falls back to the summary', () => {
     show('nope');
     expect(screen.getByRole('heading', { level: 2, name: 'Summary' })).toBeInTheDocument();

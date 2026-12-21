@@ -23,6 +23,23 @@ cmp_change = by_group.loc["Comparison sites", POST] - by_group.loc["Comparison s
 print(by_group.round(1))
 print(f"store change {store_change:.1f} pp, comparison {cmp_change:.1f} pp, difference-in-differences {store_change - cmp_change:.1f} pp")
 
+# The reset in people: resignations a year it is worth, at the stores' Post-Reset headcount.
+tv_group = turnover(pp, ["group", "period"])
+store_hc_post = tv_group.loc[("Stores", POST), "avg_headcount"]
+store_leavers_post_yr = tv_group.loc[("Stores", POST), "leavers"] / tv_group.loc[("Stores", POST), "months"] * 12
+expected_rate = by_group.loc["Stores", PRE] + cmp_change  # stores' old rate, moved as the comparison sites moved
+expected_leavers_yr = expected_rate / 100 * store_hc_post
+avoided_yr = expected_leavers_yr - store_leavers_post_yr
+assert abs(avoided_yr - (-(store_change - cmp_change)) / 100 * store_hc_post) < 1
+print(f"store resignations a year: {store_leavers_post_yr:.0f} actual against {expected_leavers_yr:.0f} expected, {avoided_yr:.0f} avoided")
+
+# Requisitions opened a month, by site type, Pre-Reset against Post-Reset (by month of opening).
+rec = t["rec"].merge(t["loc"][["location_id", "site_type"]], on="location_id")
+rec["period"] = (rec["opened_date"] + pd.offsets.MonthEnd(0)).map(t["periods"])
+months_in = pp.groupby("period")["month_end_date"].nunique()
+req = rec[rec["period"].isin([PRE, POST])].groupby(["site_type", "period"]).size().unstack() / months_in
+print(req.round(1))
+
 # Monthly series per group: the month's annualised rate and a rolling 3-month rate.
 monthly = turnover(hc, ["group", "month_end_date"])[["leavers", "hc_rows"]].reset_index()
 series = []
@@ -104,6 +121,9 @@ write("reset.json", {
     "by_group": {g: {p: r(by_group.loc[g, p]) for p in (PRE, POST)} for g in by_group.index},
     "store_change_pp": r(store_change), "comparison_change_pp": r(cmp_change), "did_pp": r(store_change - cmp_change),
     "monthly": series,
+    "value": {"store_avg_headcount_post": r(store_hc_post), "store_leavers_post_per_year": r(store_leavers_post_yr, 0),
+              "expected_leavers_per_year": r(expected_leavers_yr, 0), "avoided_per_year": r(avoided_yr, 0), "expected_rate_pct": r(expected_rate)},
+    "requisitions_per_month": [{"site_type": k, "pre": r(v[PRE]), "post": r(v[POST]), "change_pct": r((v[POST] / v[PRE] - 1) * 100)} for k, v in req.iterrows()],
     "per_store": [{"site": k, "format": v["format"], "region": v["region"], "pre": r(v["pre"]), "post": r(v["post"]), "change": r(v["change"]),
                    "headcount": r(v["headcount"]), "leavers_pre": int(v["leavers_pre"]), "leavers_post": int(v["leavers_post"])}
                   for k, v in per_store.sort_values("change").iterrows()],

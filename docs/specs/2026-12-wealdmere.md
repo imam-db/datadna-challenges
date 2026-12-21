@@ -75,6 +75,15 @@ Every chart carries the footer "Synthetic data, DataDNA December 2026 challenge.
 - Gallery: the entry passes the existing entry rules (image exists, alt says synthetic, finding ≤160 characters with numbers visible in the image, dashboard path and committed data).
 - Smoke (Playwright): the December dashboard loads and every tab shows its first chart.
 
+## Changes
+
+### 2026-12-21: the reset in people, early leavers, numbers from the data
+
+- `01_reset.py` adds what the reset is worth: at the stores' average headcount after the reset (1,805), their old rate moved as the comparison sites moved (40.3%) gives 728 resignations a year against 441 actual, **about 287 avoided**. Requisitions opened a month by site type, before and after (stores 78.3 → 48.6). No costs are in the data, so no pounds.
+- `02_turnover.py` adds turnover by service (first year from `tenure_months` under 12) and by age band, before and after, stores against the comparison sites, and store first-year turnover by source before and after. The reset cut store first-year turnover from 79.3% to 51.6% (comparison sites 60.5% → 55.3%) and store 18–24 turnover from 72.3% to 39.2% (comparison sites unchanged at about 52%).
+- Findings: headline row for the 287, finding 3 and recommendations 1 and 4 rewritten (first-year support for under-25s now aimed at the contact centre and distribution centres), and a "What it is worth" / "Who it kept" part in the reset section.
+- Dashboard: a KPI row on The reset tab (resignations avoided, beyond the comparison sites, store requisitions a month, store first-year turnover) and two cards on Losing people (early leavers and age bands before and after). Every number in a chart description now comes from the data through `src/lib/facts.ts`; `facts.test.ts` checks the numbers and the wording around them (for example that the stores that rose are mostly small). Gallery image retaken (1600×1580).
+
 ## Done when
 
 - `analysis/findings.md` answers the six analysis areas, with method notes and caveats.

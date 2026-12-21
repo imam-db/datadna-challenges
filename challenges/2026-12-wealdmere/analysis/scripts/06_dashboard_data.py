@@ -46,9 +46,11 @@ data = {
     "findings": md_list("Top findings"),
     "recommendations": md_list("Recommendations for the 2027 people plan"),
     "reset": {k: reset[k] for k in ("by_site_type", "by_group", "store_change_pp", "comparison_change_pp", "did_pp", "monthly", "per_store",
-                                    "store_reasons", "enps_by_group", "questions", "store_enps_vs_turnover", "store_enps_corr", "site_waves_under_10")},
+                                    "store_reasons", "enps_by_group", "questions", "store_enps_vs_turnover", "store_enps_corr", "site_waves_under_10",
+                                    "value", "requisitions_per_month")},
     "turnover": {k: turn[k] for k in ("tenure_at_exit", "first_year_share_pct", "voluntary_leavers", "first_year_share_by_site_type", "first_year_by_source",
-                                      "first_year_cohort", "first_year_by_source_stores", "by_age_band", "by_site_type_last12")},
+                                      "first_year_cohort", "first_year_by_source_stores", "by_age_band", "by_site_type_last12",
+                                      "by_service_period", "by_age_period", "store_first_year_by_source_period")},
     "recruitment": rec,
     "absence": {k: absn[k] for k in ("company_rate_pct", "by_site_type", "by_shift", "by_site_type_shift", "by_quarter", "by_year_quarter", "reasons",
                                      "long_term_share_of_days_pct", "long_term_share_of_spells_pct", "by_site")},
@@ -59,6 +61,7 @@ data = {
 assert 3 <= len(data["findings"]) <= 5, len(data["findings"])
 assert len(data["recommendations"]) >= 3
 assert len(data["reset"]["per_store"]) == 60
+assert data["reset"]["value"]["avoided_per_year"] > 0
 assert all(x["responses"] >= 10 for x in data["reset"]["store_enps_vs_turnover"]), "survey results under 10 responses"
 assert sum(x["leavers"] for x in data["turnover"]["tenure_at_exit"]) == data["turnover"]["voluntary_leavers"]
 assert abs(sum(x["share_pct"] for x in data["absence"]["reasons"]) - 100) < 0.5

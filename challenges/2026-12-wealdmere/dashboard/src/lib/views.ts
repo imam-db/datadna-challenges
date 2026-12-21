@@ -333,3 +333,44 @@ export function womenBySite(d: DashboardData): View {
     table: { columns: ['Site type and shift', 'Women', 'Men', 'Share of women', 'Median hourly rate (£)'], rows: rows.map((x) => [label(x), x.women, x.men, x.women_pct, x.median_hourly]) },
   };
 }
+
+/** First-year and longer-serving voluntary turnover, before and after the reset, stores against the comparison sites. */
+export function earlyLeaversByPeriod(d: DashboardData): View {
+  const rows = d.turnover.by_service_period;
+  const label = (x: { group: string; service: string }) => `${x.group === 'Stores' ? 'Stores' : 'Comparison'}, ${x.service === 'First year' ? 'first year' : '1 year +'}`;
+  const order = [...rows].sort((a, b) => (a.group === b.group ? (a.service === 'First year' ? -1 : 1) : a.group === 'Stores' ? -1 : 1));
+  return {
+    option: {
+      grid: { ...GRID, top: 48 }, legend: { top: 0, left: 0 }, tooltip: tooltipPct,
+      xAxis: { type: 'category', data: order.map(label), axisLabel: { interval: 0, width: 90, overflow: 'break', lineHeight: 13 } },
+      yAxis: pctAxis,
+      series: [
+        { name: PRE, type: 'bar', itemStyle: { color: COLORS.slate }, data: order.map((x) => x.pre), label: { show: true, position: 'top', color: COLORS.muted, formatter: (p: { value: number }) => `${p.value.toFixed(1)}%` } },
+        { name: POST, type: 'bar', itemStyle: { color: COLORS.accent }, data: order.map((x) => x.post), label: { show: true, position: 'top', color: COLORS.body, formatter: (p: { value: number }) => `${p.value.toFixed(1)}%` } },
+      ],
+    },
+    table: { columns: ['Group', 'Service', 'Pre-Reset', 'Post-Reset', 'Change (points)'], rows: order.map((x) => [x.group, x.service, x.pre, x.post, Math.round((x.post - x.pre) * 10) / 10]) },
+  };
+}
+
+/** Voluntary turnover by age band, before and after, stores against the comparison sites. */
+export function ageByPeriod(d: DashboardData): View {
+  const bands = [...new Set(d.turnover.by_age_period.map((x) => x.age_band))];
+  const v = (g: string, b: string, k: 'pre' | 'post') => d.turnover.by_age_period.find((x) => x.group === g && x.age_band === b)?.[k] ?? null;
+  const series: [string, string, 'pre' | 'post', string][] = [
+    ['Stores, pre', 'Stores', 'pre', COLORS.slate], ['Stores, post', 'Stores', 'post', COLORS.accent],
+    ['Comparison, pre', 'Comparison sites', 'pre', '#3d5a6c'], ['Comparison, post', 'Comparison sites', 'post', COLORS.blue],
+  ];
+  return {
+    option: {
+      grid: { ...GRID, top: 44 }, legend: { top: 0, left: 0 }, tooltip: tooltipPct,
+      xAxis: { type: 'category', data: bands },
+      yAxis: pctAxis,
+      series: series.map(([name, g, k, color]) => ({ name, type: 'bar', itemStyle: { color }, data: bands.map((b) => v(g, b, k)) })),
+    },
+    table: {
+      columns: ['Age band', 'Stores, Pre-Reset', 'Stores, Post-Reset', 'Comparison sites, Pre-Reset', 'Comparison sites, Post-Reset'],
+      rows: bands.map((b) => [b, v('Stores', b, 'pre'), v('Stores', b, 'post'), v('Comparison sites', b, 'pre'), v('Comparison sites', b, 'post')]),
+    },
+  };
+}

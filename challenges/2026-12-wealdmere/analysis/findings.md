@@ -11,24 +11,25 @@ Synthetic data, DataDNA December 2026 challenge. Wealdmere Group and every colle
 | Store voluntary turnover, before → after the reset | **41.8% → 24.4%** | Pre-Reset (Jan 2024–Mar 2025) against Post-Reset (Jul 2025–Sep 2026), annualised |
 | Same change at the comparison sites | **27.3% → 25.9%** | Distribution centres and contact centre, same periods |
 | Store change beyond the comparison sites | **−15.9 points** | Difference of the two changes (difference-in-differences) |
+| Store resignations the reset is worth | **about 287 a year** | 15.9 points × 1,805 average store headcount after the reset: 441 resignations a year instead of the 728 the comparison sites' trend implies |
 | Voluntary leavers who left in their first year | **52.4%** | 2,224 voluntary leavers in the window, service from `hire_date` to `termination_date` |
 | Sickness absence rate | **2.71%** | Working days lost ÷ available working days, whole window |
 | Median gender pay gap, base hourly pay | **6.3%** | 30 April 2026 snapshot; men £14.19, women £13.30 |
 
 ## Top findings
 
-1. **The reset worked in stores, and the other sites show it was not a company-wide trend.** Store voluntary turnover fell from 41.8% to 24.4% a year (−17.4 points) between the Pre-Reset and Post-Reset periods. At the distribution centres and contact centre, which did not take part, it moved from 27.3% to 25.9% (−1.5 points), so stores fell about 16 points further. Head office fell from 13.3% to 10.2%. A before-and-after comparison with a control group is strong evidence, not proof: anything else that changed for stores in April 2025 would show up the same way.
+1. **The reset worked in stores, and the other sites show it was not a company-wide trend.** Store voluntary turnover fell from 41.8% to 24.4% a year (−17.4 points) between the Pre-Reset and Post-Reset periods. At the distribution centres and contact centre, which did not take part, it moved from 27.3% to 25.9% (−1.5 points), so stores fell about 16 points further. Head office fell from 13.3% to 10.2%. In people, that is about 287 fewer store resignations a year (441 instead of 728), and stores opened 49 requisitions a month after the reset against 78 before (−38%; the comparison sites −11% to −17%). A before-and-after comparison with a control group is strong evidence, not proof: anything else that changed for stores in April 2025 would show up the same way.
 2. **Store leavers stopped leaving over pay and hours; career progression is now their main reason.** Among store voluntary leavers, pay fell from 11.6 to 3.3 leavers a year per 100 colleagues, and hours and scheduling from 10.6 to 3.3. Career progression rose from 5.8 to 7.4 and is now 30% of store resignations (14% before). At the comparison sites these reasons barely moved. Store eNPS went from −11.3 (October 2024) to +7.2 (October 2025) and +7.9 (June 2026), driven by the rota and pay statements (2.91 → 3.84 and 2.89 → 3.74 out of 5); the career statement rose least (3.11 → 3.47).
-3. **Half the people who resign do so in their first year, and the recruitment channel predicts who.** 52.4% of voluntary leavers had less than a year's service; 521 left within three months. Of colleagues hired from January 2024 to September 2025, 20.7% of employee referrals resigned within a year, against 53.7% of job-board hires and 50.6% of agency hires. The same order holds for store hires alone (21.4% against 55.6%), so it is not a site mix. 18–24-year-olds leave at 54.4% a year, against 29.0% for 25–34 and about 20% from 35.
+3. **Half the people who resign do so in their first year; the reset helped most there, but the recruitment channel still predicts who leaves.** 52.4% of voluntary leavers had less than a year's service; 521 left within three months. The reset cut store first-year turnover from 79.3% to 51.6% a year (comparison sites 60.5% to 55.3%) and store turnover among 18–24-year-olds from 72.3% to 39.2%, while at the comparison sites it stayed at about 52%. The channel gap did not close: of colleagues hired from January 2024 to September 2025, 20.7% of employee referrals resigned within a year, against 53.7% of job-board hires and 50.6% of agency hires, and after the reset store first-year turnover is still 18.3% for referrals against 69.6% for job-board hires. The same order holds for store hires alone (21.4% against 55.6% within a year), so it is not a site mix.
 4. **Night shifts at the distribution centres have more than twice the company absence rate.** Distribution centre nights lose 5.80% of available days, against 2.71% for the company, 2.78% for distribution centre days and 2.34% in stores. The night shift is higher for every absence reason, most in musculoskeletal (1.60% against 0.80%) and mental health (1.30% against 0.63%). Absence peaks in the first quarter (3.33%, against 2.28% in the third).
 5. **The pay gap is a structure issue, not unequal pay for the same grade.** The median gap is 6.3% at 30 April 2026, yet within grades G1 to G3, where 89% of colleagues work, men and women are paid within 0.2% of each other, and no grade has a gap above 3.8% (G4). Women are 64.6% of G1 store colleagues (the lowest-paid grade) and under 20% of distribution centre colleagues. If women had men's grade mix, the median gap would be −0.1%.
 
 ## Recommendations for the 2027 people plan
 
-1. **Keep the Store Rota and Pay Reset, and extend the rota part to the contact centre first.** Store voluntary turnover fell about 16 points more than at the sites without it. The contact centre has the highest voluntary turnover outside stores (33.6% a year after the reset) and the lowest eNPS (−39.4 in June 2026); test the four-week rota there with distribution centres as the comparison, rather than rolling everything out at once.
+1. **Keep the Store Rota and Pay Reset, and extend the rota part to the contact centre first.** Store voluntary turnover fell about 16 points more than at the sites without it, about 287 fewer resignations a year. The contact centre has the highest voluntary turnover outside stores (33.6% a year after the reset) and the lowest eNPS (−39.4 in June 2026); test the four-week rota there with distribution centres as the comparison, rather than rolling everything out at once.
 2. **Give store colleagues a visible next step.** Career progression is now the top reason store colleagues resign and the survey statement that moved least. Set a target for internal fills of team leader posts (only 117 of 2,796 filled requisitions were internal) and measure store resignations for career progression each quarter.
 3. **Move hiring spend towards employee referrals.** Referral hires resign in their first year at less than half the job-board rate (20.7% against 53.7%) and accept 91.9% of offers (78.6–81.1% for the other external channels), with a similar time to fill (21 days median). The job board fills a third of posts; even partly replacing it saves hires that would otherwise leave within a year.
-4. **Target first-year retention for under-25s.** Add a structured first 90 days (buddying, a 30/60/90-day check-in) for new store colleagues, where most early leavers are, and track three-month and first-year resignation by channel and age band.
+4. **Take first-year support for under-25s to the contact centre and distribution centres.** After the reset, 18–24-year-olds leave the comparison sites at 52.4% a year against 39.2% in stores, where they were 72.3% before. Add a structured first 90 days there (a buddy, a 30/60/90-day check-in), keep it in stores, and track three-month and first-year resignation by channel and age band.
 5. **Treat distribution centre night shift absence as a health and safety issue.** Review manual handling, rest breaks and shift patterns on nights, with musculoskeletal and mental health support first, and plan cover for the first quarter.
 6. **Report the pay gap as structure and act on representation.** Publish the within-grade comparison alongside the headline gap. Closing it means more women in distribution centre and senior grades (G5 and above are 39% women), not pay adjustments within grades.
 
@@ -46,6 +47,17 @@ Annualised voluntary turnover: voluntary leaving rows ÷ month-end headcount row
 
 - **Store by store.** Turnover fell in 50 of the 60 stores (median change −14.0 points), was unchanged in one and rose in nine. The fall was largest where turnover had been highest: stores above 45% before the reset fell by a median of 33 points, stores at or below 35% by 8 (correlation of starting level and change −0.78). Part of that is the reset doing most where pay and hours drove people out; part is regression to the mean in small stores (median store headcount 29, so one or two leavers move a store's rate by several points). The stores that rose most, Doncaster (34.4% → 53.3%) and Kingston upon Thames (35.0% → 51.8%), are compact stores of about 18 colleagues; watch them, but do not read a trend into them yet.
 - **Store eNPS and later turnover.** Among stores with at least 10 responses in a wave, a store's eNPS goes with lower voluntary turnover in the six months after the survey: correlation −0.27 for October 2024 (52 stores) and −0.56 for October 2025 (55 stores). June 2026 (57 stores) has only three months after it in the data (−0.50). This is an association across stores, not evidence that raising a store's eNPS lowers its turnover. 15 site waves had fewer than 10 responses and are not shown.
+- **What it is worth.** At the stores' average headcount after the reset (1,805), their old rate moved as the comparison sites moved (40.3%) would mean 728 resignations a year; the actual Post-Reset rate gives 441, so about 287 fewer. Requisitions opened in stores fell from 78.3 to 48.6 a month; the distribution centres went from 14.4 to 12.9, the contact centre from 8.9 to 7.4 and head office from 4.2 to 3.7. The data has no recruitment or training costs, so this is not turned into pounds.
+- **Who it kept.** Turnover fell most for new and young store colleagues:
+
+| Group | Stores, pre → post | Comparison sites, pre → post |
+| --- | --- | --- |
+| First year of service | 79.3% → 51.6% | 60.5% → 55.3% |
+| One year or more | 26.5% → 15.3% | 18.7% → 17.2% |
+| Age 18–24 | 72.3% → 39.2% | 51.5% → 52.4% |
+| Age 25–34 | 39.5% → 23.9% | 28.6% → 27.7% |
+
+  Service from `tenure_months` on each monthly row (under 12 is the first year); age band from the monthly row.
 - **Not affected by the reset.** Absence in stores fell from 2.55% to 2.19%, but it fell at the comparison sites too (distribution centres 4.19% → 3.82%, contact centre 4.09% → 3.67%), so the reset cannot claim it.
 
 ## Where we lose people
@@ -79,7 +91,7 @@ The cohort ends at 30 September 2025 so every hire has a full year inside the da
 | 45–54 | 19.4% |
 | 55 and over | 21.3% |
 
-18–24 is the highest band at every site type (stores 55.6%, contact centre 70.0%).
+18–24 is the highest band at every site type over the whole window (stores 55.6%, contact centre 70.0%). After the reset it is highest at the comparison sites (52.4%, against 39.2% in stores).
 
 ## Recruitment
 
