@@ -25,4 +25,4 @@
 | Headline titles, short May summary, small text contrast | Done (2026-12-21) | [Spec](specs/2026-12-headlines-summary-contrast.md); all three dashboards |
 | KPI sparklines, two panels, 95% intervals | Done (2026-12-21) | [Spec](specs/2026-12-sparklines-panels-intervals.md), [ADR 0009](adr/0009-intervals-and-no-dual-axes.md); all three dashboards |
 | Dashboard UX: KPI colour, phone tabs, short summaries | Done (2026-12-21) | [Spec](specs/2026-12-dashboard-ux.md), [ADR 0008](adr/0008-kpi-colour-means-a-judgement.md); all three dashboards |
-| Per-page `<title>`, Open Graph image and sitemap | Not started | Entry pages are routed in the browser; consider prerendering when there are a few entries |
+| Per-page `<title>`, Open Graph image and sitemap | Done (2026-12-22) | [Spec](specs/link-previews.md); written into the HTML at build time |

@@ -40,6 +40,8 @@ Any other path: a short message and a link home.
 
 ### Every page
 
+Its own title, link preview and canonical URL in the HTML as served ([spec](link-previews.md)).
+
 Footer: all data is synthetic, from DataDNA challenges by Onyx Data, with links to DataDNA and vvizh.com.
 
 ## Data model

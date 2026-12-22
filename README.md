@@ -21,7 +21,8 @@ Each month DataDNA publishes a fictional company, a synthetic dataset, and the q
 2. Export the dashboard image as WebP, at most 1600 px wide, with the "Synthetic data, DataDNA …" footer, into `public/entries/`.
 3. Add the entry to `src/data/entries.ts`. Use `kind: 'practice'` if it was not submitted before the deadline.
    To publish an interactive dashboard, commit its `dashboard/src/generated/data.json` (aggregates only, no user IDs) and set `links.dashboard: '/<id>/dashboard/'`; `npm run build` builds it into `dist/<id>/dashboard/` ([ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md)).
-4. `npm test` checks the content rules; then update `CHANGELOG.md`.
+4. Run `npm run og` to draw the link preview image into `public/og/` (needs Chrome installed; also after changing an entry's text or image).
+5. `npm test` checks the content rules; then update `CHANGELOG.md`.
 
 ## Commands
 
@@ -29,7 +30,8 @@ Each month DataDNA publishes a fictional company, a synthetic dataset, and the q
 npm install
 npm run dev     # http://localhost:5173
 npm test        # Vitest: content rules, property tests, pages
-npm run build   # tsc, then vite build to ./dist
+npm run build   # tsc, vite build to ./dist, dashboards, then page tags and sitemap
+npm run og      # draw the link preview images
 npm run test:e2e   # build, then Playwright smoke tests in the installed Chrome (ADR 0007)
 BASE_URL=https://datadna.vvizh.com npm run test:e2e:live   # the same against the live site
 ```

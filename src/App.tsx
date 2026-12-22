@@ -1,12 +1,11 @@
 import { useEffect } from 'react';
 import type { Entry } from './types';
 import { entries as allEntries } from './data/entries';
-import { findEntry, formatMonth, sortEntries } from './lib/entries';
+import { findEntry, sortEntries } from './lib/entries';
+import { SITE_TITLE, entryMeta } from './lib/meta';
 import Home from './pages/Home';
 import EntryPage from './pages/EntryPage';
 import NotFound from './pages/NotFound';
-
-const SITE_TITLE = 'DataDNA challenges · vvizh.';
 
 /** '/' → home, '/<id>/' → entry, anything else → not found. Unknown paths reach here via the SPA fallback. */
 export function route(pathname: string, list: readonly Entry[]) {
@@ -26,8 +25,7 @@ export default function App({
   const r = route(pathname, entries);
 
   useEffect(() => {
-    document.title =
-      r.page === 'entry' ? `${r.entry.company} · ${formatMonth(r.entry.month)} · ${SITE_TITLE}` : SITE_TITLE;
+    document.title = r.page === 'entry' ? entryMeta(r.entry).title : SITE_TITLE;
   }, [r]);
 
   return (

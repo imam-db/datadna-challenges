@@ -179,3 +179,17 @@ for (const [name, url, next] of [['May', DASHBOARD, 'Fraud & Risk'], ['December'
     expect(width).toBeLessThanOrEqual(inner);
   });
 }
+
+// Link previews (docs/specs/link-previews.md): crawlers read the HTML as served, without running JavaScript.
+const IDS = ['2026-12-wealdmere', '2026-11-health-systems', '2026-05-music-streaming'];
+for (const path of ['/', ...IDS.flatMap((id) => [`/${id}/`, `/${id}/dashboard/`])]) {
+  test(`${path} has its own link preview`, async ({ request }, info) => {
+    test.skip(info.project.name === 'phone', 'the HTML is the same on every screen');
+    const html = await (await request.get(path)).text();
+    const image = `/og/${path === '/' ? 'home' : path.split('/')[1]}.jpg`;
+    expect(html).toContain(`<link rel="canonical" href="https://datadna.vvizh.com${path}" />`);
+    expect(html).toContain(`<meta property="og:image" content="https://datadna.vvizh.com${image}" />`);
+    expect((await request.get(image)).headers()['content-type']).toBe('image/jpeg');
+    expect(await (await request.get('/sitemap.xml')).text()).toContain(`<loc>https://datadna.vvizh.com${path}</loc>`);
+  });
+}

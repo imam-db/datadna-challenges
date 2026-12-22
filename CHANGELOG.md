@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-22 | Link previews, titles and sitemap per page | Every entry page and dashboard has its own title, description, canonical URL and 1200×630 preview image in the HTML as served; `sitemap.xml` lists all pages | [Spec](docs/specs/link-previews.md) |
 | 2026-12-22 | Annotations, last intervals, fewer repeats | Key points marked on the charts (peaks, the year the UK passed the EU, the December 2024 batch); 95% intervals for May recommendation 2 (lasting loss $13 of MRR a month, 95% CI $6 to $20) and the November Countries KPIs; a country is "above" or "below" all regions only when its interval says so | [Spec](docs/specs/2026-12-annotations-and-last-intervals.md) |
 | 2026-12-21 | Folded detail, May titles under filters | Six tabs with more than five charts open on the cards their findings rest on and fold the rest under "More detail"; May finding titles get a line saying they describe all users when the chart follows a filter | [Spec](docs/specs/2026-12-fold-and-filtered-titles.md) |
 | 2026-12-21 | Direct labels and fewer colours | Line charts name their lines at the line ends instead of in a legend, with labels pulled apart where lines end close together; legend kept on phones and for bars. Burnout scatter in one colour; eNPS and absence lines in grey with highlights | [Spec](docs/specs/2026-12-direct-labels.md) |
@@ -49,6 +50,18 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-22: link previews, titles and sitemap per page
+
+### Added
+- [Spec](docs/specs/link-previews.md).
+- `src/lib/meta.ts` and `scripts/build-pages.mjs`: the build writes an `index.html` per entry and adds description, canonical, Open Graph and Twitter tags to the home, entry and dashboard pages.
+- `npm run og` (`scripts/og-images.mjs`) draws the preview images in `public/og/`; a test fails when an entry's text or gallery image has changed since.
+- `sitemap.xml`, named in `robots.txt`.
+- Tests: `meta.test.ts`, and smoke tests of every page's raw HTML.
+
+### Fixed
+- Entry pages were served with the home page's title and a canonical URL pointing to the home page.
 
 ## 2026-12-22: annotations, last intervals, fewer repeats
 
