@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-22 | October 2026 analysis, dashboard and entry | Sunrise Coffee Chain (practice): four analysis scripts, findings, a seven-tab dashboard live at `/2026-10-sunrise-coffee/dashboard/` and a fourth gallery entry; stores sell the same, rent and staffing explain 80% of the differences in profit; a calculator for new sites | [Spec](docs/specs/2026-10-sunrise-coffee.md) |
 | 2026-12-22 | Link previews, titles and sitemap per page | Every entry page and dashboard has its own title, description, canonical URL and 1200×630 preview image in the HTML as served; `sitemap.xml` lists all pages | [Spec](docs/specs/link-previews.md) |
 | 2026-12-22 | Annotations, last intervals, fewer repeats | Key points marked on the charts (peaks, the year the UK passed the EU, the December 2024 batch); 95% intervals for May recommendation 2 (lasting loss $13 of MRR a month, 95% CI $6 to $20) and the November Countries KPIs; a country is "above" or "below" all regions only when its interval says so | [Spec](docs/specs/2026-12-annotations-and-last-intervals.md) |
 | 2026-12-21 | Folded detail, May titles under filters | Six tabs with more than five charts open on the cards their findings rest on and fold the rest under "More detail"; May finding titles get a line saying they describe all users when the chart follows a filter | [Spec](docs/specs/2026-12-fold-and-filtered-titles.md) |
@@ -50,6 +51,21 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-22: October 2026, Sunrise Coffee Chain
+
+### Added
+
+- `challenges/2026-10-sunrise-coffee/`: the brief in our own words, analysis scripts, `analysis/findings.md` and the dashboard (Summary, Stores, Loyalty, Revenue mix, Calendar, New sites, Method). Not submitted, so `practice`.
+- Main findings: store sales differ no more than chance would make them, while rent and staffing explain 80% of the differences in profit (margin 27.4% in the lowest-cost quarter of stores, 10.0% in the highest); London makes 8.5% because of its rent; loyalty adoption goes with no extra sales (+£5 a month for 10 points, 95% CI −£526 to +£536); weekends sell 25.4% less with the same staff hours.
+- New sites tab: a calculator for rent, staffing and sales, with every store against the 20% margin line.
+- `05_dashboard_data.py` fails when a number quoted in the findings is no longer the computed one.
+- Gallery entry with its image and link preview; the dashboard's unit tests run on CI; smoke tests for its seven tabs and the calculator.
+
+### Notes
+
+- The data has no Retail-Park stores and only two Transport-Hub stores, so formats are shown but not ranked. The dataset's own status label disagrees with its dictionary in 600 of 1,440 rows and is worked out again.
+- The dashboard waits up to 1.5 seconds for its font before drawing: charts measured with a fallback font cut off long store names.
 
 ## 2026-12-22: link previews, titles and sitemap per page
 

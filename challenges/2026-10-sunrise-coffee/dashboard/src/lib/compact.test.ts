@@ -1,0 +1,44 @@
+import raw from '../generated/data.json';
+import { compact } from './compact';
+import type { DashboardData } from './types';
+import * as v from './views';
+
+const data = raw as unknown as DashboardData;
+type Obj = Record<string, any>;
+const xAxis = (o: Obj) => (Array.isArray(o.xAxis) ? o.xAxis[0] : o.xAxis) as Obj;
+
+describe('compact chart layout for narrow screens', () => {
+  it('wraps category labels to their slot and keeps the input unchanged', () => {
+    const view = v.spreadNoise(data);
+    const before = JSON.stringify(view.option);
+    const x = xAxis(compact(view.option, 300) as Obj);
+    expect(x.axisLabel.interval).toBe(0);
+    expect(x.axisLabel.overflow).toBe('break');
+    expect(x.axisLabel.width).toBeLessThanOrEqual((300 - 48) / x.data.length);
+    expect(JSON.stringify(view.option)).toBe(before);
+  });
+
+  it('drops to a smaller font when a word does not fit its slot', () => {
+    // "Structural" is wider than a fifth of a 200 px chart.
+    const x = xAxis(compact(v.statusMonths(data).option, 200) as Obj);
+    expect(x.axisLabel.rotate).toBeUndefined();
+    expect(x.axisLabel).toMatchObject({ overflow: 'break', fontSize: 9 });
+  });
+
+  it('leaves a monthly axis to its own formatter', () => {
+    const x = xAxis(compact(v.monthlyProfit(data).option, 300) as Obj);
+    expect(x.axisLabel.overflow).toBeUndefined();
+    expect(typeof x.axisLabel.formatter).toBe('function');
+  });
+
+  it('moves the legend to one scrolling line at the top', () => {
+    const o = compact(v.mixQuarters(data).option, 300) as Obj;
+    expect(o.legend[0]).toMatchObject({ type: 'scroll', orient: 'horizontal', top: 0 });
+    expect(o.grid[0].right).toBeLessThanOrEqual(16);
+  });
+
+  it('keeps value labels with two bars to a group', () => {
+    const o = compact(v.spreadNoise(data).option, 300) as Obj;
+    expect(o.series.every((s: Obj) => s.label.show)).toBe(true);
+  });
+});

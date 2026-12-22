@@ -1,0 +1,118 @@
+"""Which stores, formats and regions make money, and why: monthly profit and loss of 60 stores over 24 months."""
+import numpy as np
+
+from common import FORMATS, STATUS, boot_ci, ci_round, load, mean_ci, r, slope_ci, write
+
+m = load()["month"]
+MONEY = ["revenue", "cogs", "rent", "staffing", "redemption", "profit"]
+
+
+def totals(df):
+    t = df[MONEY].sum()
+    n = df["store_id"].nunique()
+    return {"stores": int(n), "margin": r(t["profit"] / t["revenue"] * 100), **{k: r(t[k] / len(df), 0) for k in MONEY},
+            "loss_months_pct": r((df["profit"] < 0).mean() * 100), "sqft": r(df["revenue_per_sqft_gbp"].mean()), "footfall": r(df["avg_daily_footfall"].mean(), 0)}
+
+
+def margin_ci(df):
+    return ci_round(boot_ci(df, "store_id", ["profit", "revenue"], lambda s: s["profit"] / s["revenue"] * 100))
+
+
+estate = {**totals(m), "ci": margin_ci(m), "revenue_total": r(m["revenue"].sum(), 0), "profit_total": r(m["profit"].sum(), 0)}
+assert abs(estate["margin"] - 18.8) < 0.05, estate["margin"]
+by_year = [{"year": int(y), **totals(g)} for y, g in m.groupby("year")]
+by_format = [{"format": f, **totals(m[m["store_format"].eq(f)])} for f in FORMATS]
+by_format[0]["ci"] = margin_ci(m[m["store_format"].eq(FORMATS[0])])  # two hubs are too few for an interval
+
+regions = []
+for name, g in m.groupby("region"):
+    regions.append({"region": name, **totals(g), "ci": margin_ci(g), "loss": int(g["status"].isin(STATUS[3:]).sum()), "months": len(g)})
+regions.sort(key=lambda x: -x["margin"])
+london, rest = m[m["region"].eq("London")], m[m["region"].ne("London")]
+london_rest = {"london": totals(london), "rest": totals(rest), "rest_ci": margin_ci(rest)}
+
+# One row per store: its monthly averages, and a 95% interval for mean monthly profit over its 24 months.
+stores = []
+for (sid, name), g in m.groupby(["store_id", "store_name"]):
+    first, ci = g.iloc[0], mean_ci(g["profit"])
+    p23, p24 = (g[g["year"].eq(y)].sort_values("month_id")["profit"].to_numpy() for y in (2023, 2024))
+    se = float(np.sqrt(p23.var(ddof=1) / 12 + p24.var(ddof=1) / 12))
+    stores.append({
+        "store": name.replace("Sunrise Coffee ", ""), "region": first["region"], "format": first["store_format"], "state": first["store_status"],
+        **{k: r(g[k].mean(), 0) for k in ("revenue", "rent", "staffing", "profit")}, "ci": ci_round(ci, 0),
+        "margin": r(g["profit"].sum() / g["revenue"].sum() * 100), "loss_months": int((g["profit"] < 0).sum()),
+        "revenue_2023": r(g.loc[g["year"].eq(2023), "revenue"].mean(), 0), "revenue_2024": r(g.loc[g["year"].eq(2024), "revenue"].mean(), 0),
+        "change": r(p24.mean() - p23.mean(), 0), "change_ci": ci_round([p24.mean() - p23.mean() - 2.074 * se, p24.mean() - p23.mean() + 2.074 * se], 0),
+    })
+stores.sort(key=lambda x: x["profit"])
+
+
+def between(col):
+    """How much stores really differ: the spread of their 24-month averages against the spread that month-to-month
+    noise alone would give. The share is the intraclass correlation of a month; F is about 1 when stores do not differ."""
+    g = m.groupby("store_id")[col]
+    within, means = g.var().mean(), g.mean()
+    f = 24 * means.var() / within
+    signal = max(0.0, means.var() - within / 24)
+    y = m.pivot_table(index="store_id", columns="year", values=col, aggfunc="mean")
+    return {"sd": r(means.std(), 0), "noise_sd": r(np.sqrt(within / 24), 0), "share": r(signal / (signal + within) * 100), "f": r(f, 2),
+            "repeat_r": r(np.corrcoef(y[2023], y[2024])[0, 1], 2)}
+
+
+spread = {c: between(c) for c in ("revenue", "rent", "staffing", "profit")}
+assert spread["revenue"]["f"] < 1.36, "95th percentile of F(59, 1380) is about 1.33: stores would differ in revenue"
+
+avg = m.groupby("store_id")[["revenue", "rent", "staffing", "profit"]].mean()
+avg["fixed"] = avg["rent"] + avg["staffing"]
+fixed = slope_ci(avg["fixed"], avg["profit"])
+rent_revenue = slope_ci(avg["rent"], avg["revenue"])
+staff_revenue = slope_ci(avg["staffing"], avg["revenue"])
+drivers = {
+    "fixed_slope": r(fixed["slope"], 2), "fixed_intercept": r(fixed["intercept"], 0), "fixed_slope_ci": ci_round(fixed["ci"], 2), "fixed_r2": r(fixed["r"] ** 2 * 100, 0),
+    "rent_revenue_r": r(rent_revenue["r"], 2), "rent_revenue_r_ci": ci_round(rent_revenue["r_ci"], 2),
+    "staff_revenue_r": r(staff_revenue["r"], 2), "staff_revenue_r_ci": ci_round(staff_revenue["r_ci"], 2),
+    "sd_rent": r(avg["rent"].std(), 0), "sd_staffing": r(avg["staffing"].std(), 0),
+}
+
+quarters = []
+for k, idx in enumerate(np.array_split(avg.sort_values("fixed").index, 4)):
+    g = m[m["store_id"].isin(idx)]
+    quarters.append({"group": ["Lowest cost", "Second", "Third", "Highest cost"][k], **totals(g), "ci": margin_ci(g), "fixed": r(avg.loc[idx, "fixed"].mean(), 0)})
+
+# What a new site can afford: average sales, less goods and rewards, leaves this much for rent and staffing.
+t = m[MONEY].sum()
+left = 1 - (t["cogs"] + t["redemption"]) / t["revenue"]
+site = {
+    "revenue": r(t["revenue"] / len(m), 0), "left_pct": r(left * 100, 1), "contribution": r(t["revenue"] / len(m) * left, 0),
+    "month_sd": r(np.sqrt(m.groupby("store_id")["revenue"].var().mean()), 0),
+    "ceiling_20": r(t["revenue"] / len(m) * (left - 0.20), 0), "ceiling_0": r(t["revenue"] / len(m) * left, 0),
+    "over_20": int((avg["fixed"] > t["revenue"] / len(m) * (left - 0.20)).sum()),
+}
+
+# Bringing the stores with the highest staffing cost down to the median, all else equal.
+med = avg["staffing"].median()
+high = avg[avg["staffing"] >= avg["staffing"].quantile(0.75)]
+staffing_gap = {"median": r(med, 0), "stores": len(high), "saving_year": r((high["staffing"] - med).sum() * 12, 0), "revenue_high": r(high["revenue"].mean(), 0),
+                "revenue_other": r(avg.drop(high.index)["revenue"].mean(), 0)}
+
+changes = np.array([s["change"] for s in stores], float)
+clear = [s["store"] for s in stores if s["change_ci"][0] > 0 or s["change_ci"][1] < 0]
+year_change = {"clear": clear, "expected_by_chance": 3, "best": sorted(stores, key=lambda s: -s["change"])[:3], "worst": sorted(stores, key=lambda s: s["change"])[:3]}
+
+status_months = [{"status": s, "months": int(m["status"].eq(s).sum())} for s in STATUS]
+labels = {"differ": int((m["status"] != m["profitability_status"]).sum()), "rows": len(m)}
+review = [s for s in stores if s["ci"][0] <= 0]
+
+write("stores.json", {
+    "estate": estate, "by_year": by_year, "by_format": by_format, "regions": regions, "london_rest": london_rest, "stores": stores, "spread": spread,
+    "drivers": drivers, "quarters": quarters, "site": site, "staffing_gap": staffing_gap, "year_change": year_change,
+    "status_months": status_months, "labels": labels, "review": [s["store"] for s in review],
+})
+if __name__ == "__main__":
+    for k, v in (("estate", estate), ("years", by_year), ("formats", by_format), ("london", london_rest), ("spread", spread), ("drivers", drivers), ("quarters", quarters),
+                 ("site", site), ("staffing", staffing_gap), ("clear", clear), ("best", [(s["store"], s["change"], s["change_ci"]) for s in year_change["best"]]),
+                 ("worst", [(s["store"], s["change"], s["change_ci"]) for s in year_change["worst"]]), ("status", status_months), ("labels", labels),
+                 ("review", [(s["store"], s["region"], s["margin"], s["profit"], s["ci"], s["loss_months"], s["rent"], s["staffing"], s["state"]) for s in review])):
+        print(k, v)
+    for x in regions:
+        print(x["region"], x["stores"], x["margin"], x["ci"], x["rent"], x["staffing"], x["revenue"], x["loss"], x["months"])

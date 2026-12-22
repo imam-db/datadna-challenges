@@ -124,6 +124,45 @@ for (const tab of NOV_TABS) {
   });
 }
 
+// October 2026 (Sunrise Coffee): same checks for its seven tabs, and the new-site calculator.
+const OCT = '/2026-10-sunrise-coffee/dashboard/';
+const OCT_TABS = ['summary', 'stores', 'loyalty', 'mix', 'calendar', 'sites', 'method'];
+
+test('the gallery lists the October 2026 entry and links to its dashboard', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('/2026-10-sunrise-coffee/');
+  await expect(page.getByRole('link', { name: /Open the dashboard/ })).toHaveAttribute('href', OCT);
+  expect(problems).toEqual([]);
+});
+
+for (const tab of OCT_TABS) {
+  test(`October dashboard tab ${tab}: every chart draws, no errors`, async ({ page }) => {
+    const problems = watch(page);
+    await openDashboard(page, `${OCT}#${tab}`);
+    await expect(page.getByRole('tab', { selected: true })).toBeVisible();
+    expect(await chartsDrawn(page)).toBeGreaterThan(0);
+    await expect(page.getByText('Chart could not be drawn')).toHaveCount(0);
+    await expect(page.getByText('Synthetic data, DataDNA October 2026 challenge.')).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  test(`October dashboard tab ${tab}: no wider than a phone`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'phone width only');
+    await openDashboard(page, `${OCT}#${tab}`);
+    await chartsDrawn(page);
+    const { width, inner } = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, inner: window.innerWidth }));
+    expect(width).toBeLessThanOrEqual(inner);
+  });
+}
+
+test('October: the new-site calculator follows its presets', async ({ page }) => {
+  await openDashboard(page, `${OCT}#sites`);
+  const profit = page.getByText('Net profit a month', { exact: true }).locator('xpath=..').locator('dd');
+  await expect(profit).toHaveText('£11,825');
+  await page.getByRole('button', { name: 'Typical London costs' }).click();
+  await expect(profit).toHaveText('£5,025');
+});
+
 test('the data is its own file and the code stays under budget', async ({ page }) => {
   const scripts: { url: string; size: number }[] = [];
   let dataFile = '';
@@ -162,7 +201,7 @@ test('a country in the URL filters the numbers', async ({ page }) => {
 });
 
 // Phone tab bar (docs/specs/2026-12-dashboard-ux.md): one row, sticks to the top, and a tab change scrolls up to the new tab.
-for (const [name, url, next] of [['May', DASHBOARD, 'Fraud & Risk'], ['December', DEC, 'Method'], ['November', NOV, 'Method']] as const) {
+for (const [name, url, next] of [['May', DASHBOARD, 'Fraud & Risk'], ['December', DEC, 'Method'], ['November', NOV, 'Method'], ['October', OCT, 'Method']] as const) {
   test(`${name} dashboard: the tab bar is one sticky row on a phone`, async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'phone width only');
     await openDashboard(page, url);
@@ -181,7 +220,7 @@ for (const [name, url, next] of [['May', DASHBOARD, 'Fraud & Risk'], ['December'
 }
 
 // Link previews (docs/specs/link-previews.md): crawlers read the HTML as served, without running JavaScript.
-const IDS = ['2026-12-wealdmere', '2026-11-health-systems', '2026-05-music-streaming'];
+const IDS = ['2026-12-wealdmere', '2026-11-health-systems', '2026-10-sunrise-coffee', '2026-05-music-streaming'];
 for (const path of ['/', ...IDS.flatMap((id) => [`/${id}/`, `/${id}/dashboard/`])]) {
   test(`${path} has its own link preview`, async ({ request }, info) => {
     test.skip(info.project.name === 'phone', 'the HTML is the same on every screen');
