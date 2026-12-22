@@ -1,5 +1,5 @@
 import raw from '../generated/data.json';
-import { compact } from './compact';
+import { compact, nameMargin } from './compact';
 import type { DashboardData } from './types';
 import * as v from './views';
 
@@ -35,6 +35,14 @@ describe('compact chart layout for narrow screens', () => {
     const o = compact(v.mixQuarters(data).option, 300) as Obj;
     expect(o.legend[0]).toMatchObject({ type: 'scroll', orient: 'horizontal', top: 0 });
     expect(o.grid[0].right).toBeLessThanOrEqual(16);
+  });
+
+  it('gives the names of a wide horizontal chart a margin, and leaves other charts alone', () => {
+    const across = { grid: { left: 8, containLabel: true }, yAxis: { type: 'category', data: ['Leeds'] } };
+    expect((nameMargin(across) as Obj).grid).toEqual({ left: 20, containLabel: true });
+    expect(across.grid.left).toBe(8);
+    const upright = { grid: { left: 8 }, yAxis: { type: 'value' } };
+    expect(nameMargin(upright)).toBe(upright);
   });
 
   it('gives the names of a horizontal chart room for the longest one', () => {

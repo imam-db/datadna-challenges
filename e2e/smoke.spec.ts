@@ -124,9 +124,9 @@ for (const tab of NOV_TABS) {
   });
 }
 
-// October 2026 (Sunrise Coffee): same checks for its seven tabs, and the new-site calculator.
+// October 2026 (Sunrise Coffee): same checks for its eight tabs, the store picker and the new-site calculator.
 const OCT = '/2026-10-sunrise-coffee/dashboard/';
-const OCT_TABS = ['summary', 'stores', 'loyalty', 'mix', 'calendar', 'sites', 'method'];
+const OCT_TABS = ['summary', 'stores', 'store', 'loyalty', 'mix', 'calendar', 'sites', 'method'];
 
 test('the gallery lists the October 2026 entry and links to its dashboard', async ({ page }) => {
   const problems = watch(page);
@@ -154,6 +154,14 @@ for (const tab of OCT_TABS) {
     expect(width).toBeLessThanOrEqual(inner);
   });
 }
+
+test('October: a link opens one store and the picker changes it', async ({ page }) => {
+  await openDashboard(page, `${OCT}#store/Canary%20Wharf%20Express`);
+  await expect(page.getByRole('heading', { name: /^Canary Wharf Express earns .+ less than the average store, mostly from rent$/ })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Store' }).selectOption('Belfast Yard');
+  await expect(page.getByRole('heading', { name: /^Belfast Yard earned .+ more in 2024 than in 2023$/ })).toBeVisible();
+  await expect(page).toHaveURL(/#store\/Belfast%20Yard$/);
+});
 
 test('October: the new-site calculator follows its presets', async ({ page }) => {
   await openDashboard(page, `${OCT}#sites`);

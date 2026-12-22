@@ -6,6 +6,22 @@ export const COMPACT_BELOW = 420;
 type Obj = Record<string, unknown>;
 const arr = (x: unknown): Obj[] => (Array.isArray(x) ? x : x ? [x] : []) as Obj[];
 
+/** Extra room, in pixels, for the names of a horizontal chart. */
+const NAME_MARGIN = 12;
+
+/**
+ * Wide charts: more room left of the names of a horizontal chart. ECharts' estimate of their width came out about
+ * 6 px short, so a small difference in how a system draws text cut off the longest names.
+ * Pure: returns a new option and leaves the input alone.
+ */
+export function nameMargin(option: EChartsCoreOption): EChartsCoreOption {
+  const o = option as Obj;
+  const grids = arr(o.grid);
+  const ys = arr(o.yAxis);
+  if (grids.length !== 1 || ys.length !== 1 || ys[0].type !== 'category' || typeof grids[0].left !== 'number') return option;
+  return { ...o, grid: { ...grids[0], left: grids[0].left + NAME_MARGIN } } as EChartsCoreOption;
+}
+
 /**
  * Narrow-screen version of a chart option: legends move to one scrolling line at the top,
  * category labels wrap to the width of their slot, and labels get a smaller font.

@@ -56,6 +56,35 @@ describe('App', () => {
     expect(within(card).getByRole('table')).toHaveTextContent('Saturday');
   });
 
+  it('opens one store from the hash and changes it with the picker', () => {
+    show('store');
+    const picker = screen.getByRole('combobox', { name: 'Store' });
+    expect(picker).toHaveValue('South London Corner');
+    expect(screen.getByRole('heading', { name: /^South London Corner earns £.+ a month less than the average store, mostly from staffing$/ })).toBeInTheDocument();
+    act(() => {
+      window.location.hash = '#store/Coventry%20Roastery';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(screen.getByRole('combobox', { name: 'Store' })).toHaveValue('Coventry Roastery');
+    expect(screen.getByRole('heading', { name: 'No clear change at Coventry Roastery between 2023 and 2024' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^Coventry Roastery earns £.+ a month more/ })).toBeInTheDocument();
+  });
+
+  it('links the stores to review to their own page', () => {
+    show('stores');
+    expect(screen.getByRole('link', { name: 'Canary Wharf Express' })).toHaveAttribute('href', '#store/Canary%20Wharf%20Express');
+  });
+
+  it('gives the calculator a range that follows the inputs', () => {
+    show('sites');
+    const range = () => screen.getByText('Likely monthly average over a year').parentElement!.querySelector('dd')!.textContent;
+    const before = range();
+    expect(before).toMatch(/^£[\d,]+ to £[\d,]+$/);
+    fireEvent.change(screen.getByLabelText(/Staffing a month/), { target: { value: '30000' } });
+    expect(range()).toMatch(/^−£/);
+    expect(range()).not.toBe(before);
+  });
+
   it('recalculates a new site from its sliders and presets', () => {
     show('sites');
     const profit = () => screen.getByText('Net profit a month').parentElement!.querySelector('dd')!.textContent;

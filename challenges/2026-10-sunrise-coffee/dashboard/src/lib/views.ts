@@ -5,6 +5,7 @@ import { COLORS } from '../charts/echarts';
 import { callout, intervalSeries, twoPanels, withCi } from './panels';
 import type { DashboardData, Store } from './types';
 import type { Site } from './site';
+import { parts } from './store';
 
 export type Cell = string | number | null;
 export interface Table {
@@ -69,7 +70,7 @@ export function storeProfits(d: DashboardData): View {
   };
   return {
     option: {
-      grid: { ...GRID, left: 20, top: 32, bottom: 28 }, legend: { top: 0, left: 0 },
+      grid: { ...GRID, top: 32, bottom: 28 }, legend: { top: 0, left: 0 },
       tooltip: rowTip(rows, (x) => `<b>${x.store}</b>, ${label(x.region)}<br/>Profit ${gbp(x.profit)} a month (${gbp(x.ci[0])} to ${gbp(x.ci[1])})<br/>Rent ${gbp(x.rent)}, staffing ${gbp(x.staffing)}<br/>Months with a loss: ${x.loss_months} of 24`),
       xAxis: moneyAxis({ name: 'net profit a month', nameLocation: 'middle', nameGap: 24 }),
       yAxis: { type: 'category', data: rows.map((x) => x.store), axisLabel: { fontSize: 10, interval: 0 } },
@@ -209,6 +210,53 @@ export function statusMonths(d: DashboardData): View {
       series: [{ type: 'bar', barWidth: '55%', data: s.map((x, i) => ({ value: x.months, itemStyle: { color: colors[i] } })), label: valueLabel((v) => String(v)) }],
     },
     table: { columns: ['Status', 'Store-months', 'Share %'], rows: s.map((x) => [label(x.status), x.months, (x.months / total) * 100]) },
+  };
+}
+
+// ---- One store ----
+
+const signed = (x: number) => (Math.round(x) > 0 ? `+${gbp(x)}` : gbp(x));
+
+/** What sales, rent and staffing add to a store's profit against the average store, and the sum. */
+export function storeParts(d: DashboardData, s: Store): View {
+  const rows = [...parts(d, s).map((p) => ({ name: p.name, effect: p.effect })), { name: 'Net profit', effect: s.profit - d.stores.estate.profit }];
+  const e = d.stores.estate;
+  const own = [s.left, s.rent, s.staffing, s.profit];
+  const avg = [e.revenue - e.cogs - e.redemption, e.rent, e.staffing, e.profit];
+  return {
+    option: {
+      grid: { ...GRID, top: 28, bottom: 16 },
+      tooltip: rowTip(rows, (x) => `<b>${x.name}</b><br/>${signed(x.effect)} a month against the average store`),
+      xAxis: { type: 'category', data: rows.map((x) => x.name), axisLine: { onZero: false } },
+      yAxis: moneyAxis({ boundaryGap: ['12%', '12%'] }),
+      series: [{
+        type: 'bar', barWidth: '50%',
+        data: rows.map((x, i) => ({ value: x.effect, itemStyle: { color: i === 3 ? COLORS.blue : x.effect < 0 ? COLORS.bad : COLORS.accent }, label: { position: x.effect < 0 ? 'bottom' : 'top' } })),
+        label: valueLabel(signed),
+        markLine: { silent: true, symbol: 'none', label: { show: false }, lineStyle: { color: COLORS.muted, type: 'solid', width: 1 }, data: [{ yAxis: 0 }] },
+      }],
+    },
+    table: {
+      columns: ['Part', `${s.store} (£ a month)`, 'Average store (£ a month)', 'Effect on profit (£ a month)'],
+      rows: rows.map((x, i) => [i === 0 ? 'Sales after goods and rewards' : x.name, own[i], avg[i], x.effect]),
+    },
+  };
+}
+
+/** A store's average monthly profit by quarter, against all stores. */
+export function storeQuarters(d: DashboardData, s: Store): View {
+  const q = d.stores.quarter_average;
+  return {
+    option: {
+      grid: GRID, legend: { top: 0, left: 0 }, tooltip: { trigger: 'axis', valueFormatter: (v: unknown) => (typeof v === 'number' ? gbp(v) : String(v)) },
+      xAxis: { type: 'category', data: q.map((x) => x.quarter), axisLine: { onZero: false }, axisLabel: { formatter: (v: string) => (v.endsWith('Q1') ? v.slice(0, 4) : v.slice(5)), interval: 0 } },
+      yAxis: moneyAxis(),
+      series: [
+        { name: 'This store', type: 'line', symbolSize: 6, lineStyle: { width: 2.5, color: COLORS.accent }, itemStyle: { color: COLORS.accent }, data: s.quarters },
+        { name: 'All stores', type: 'line', showSymbol: false, lineStyle: { width: 1.5, type: 'dashed', color: COLORS.slate }, itemStyle: { color: COLORS.slate }, data: q.map((x) => x.profit) },
+      ],
+    },
+    table: { columns: ['Quarter', `${s.store} (£ a month)`, 'All stores (£ a month)'], rows: q.map((x, i) => [x.quarter, s.quarters[i], x.profit]) },
   };
 }
 

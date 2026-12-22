@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { DashboardData } from './lib/types';
 import { useTabBar } from './lib/useTabBar';
-import { CalendarTab, LoyaltyTab, MethodTab, MixTab, SitesTab, StoresTab, SummaryTab } from './tabs/Tabs';
+import { CalendarTab, LoyaltyTab, MethodTab, MixTab, SitesTab, StoresTab, StoreTab, SummaryTab } from './tabs/Tabs';
 
 export const TABS = [
   { id: 'summary', label: 'Summary', blurb: 'What the Chief Commercial Officer needs to know before choosing the 2025 sites.' },
   { id: 'stores', label: 'Stores', blurb: 'Which stores, regions and formats make money, and why.' },
+  { id: 'store', label: 'One store', blurb: 'Why one store earns more or less than the average: its sales, rent and staffing.' },
   { id: 'loyalty', label: 'Loyalty', blurb: 'Whether the loyalty programme brings extra sales, and what it would take to pay for itself.' },
   { id: 'mix', label: 'Revenue mix', blurb: 'What customers buy, whether it is shifting, and which products earn the most.' },
   { id: 'calendar', label: 'Calendar', blurb: 'Days of the week, bank holidays and months, and whether staffing follows sales.' },
@@ -17,14 +18,27 @@ export type TabId = (typeof TABS)[number]['id'];
 const GITHUB = 'https://github.com/imam-db/datadna-challenges/tree/main/challenges/2026-10-sunrise-coffee';
 
 function tabFromHash(): TabId {
-  const h = window.location.hash.replace('#', '');
+  const h = window.location.hash.replace('#', '').split('/')[0];
   return (TABS.find((t) => t.id === h)?.id ?? 'summary') as TabId;
+}
+
+/** What follows the tab id in the hash: the store in #store/Belfast%20Yard. */
+function paramFromHash(): string {
+  try {
+    return decodeURIComponent(window.location.hash.replace('#', '').split('/').slice(1).join('/'));
+  } catch {
+    return '';
+  }
 }
 
 export function App({ data }: { data: DashboardData }) {
   const [tab, setTab] = useState<TabId>(tabFromHash);
+  const [param, setParam] = useState(paramFromHash);
   useEffect(() => {
-    const on = () => setTab(tabFromHash());
+    const on = () => {
+      setTab(tabFromHash());
+      setParam(paramFromHash());
+    };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
@@ -33,6 +47,7 @@ export function App({ data }: { data: DashboardData }) {
   const body = {
     summary: <SummaryTab data={data} />,
     stores: <StoresTab data={data} />,
+    store: <StoreTab data={data} store={param} />,
     loyalty: <LoyaltyTab data={data} />,
     mix: <MixTab data={data} />,
     calendar: <CalendarTab data={data} />,

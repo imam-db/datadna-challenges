@@ -1,6 +1,7 @@
 import raw from '../generated/data.json';
 import { compact } from './compact';
-import { siteResult } from './site';
+import { normalBelow, siteRange, siteResult } from './site';
+import { mainPart, parts, rank, versus } from './store';
 import type { DashboardData } from './types';
 import * as v from './views';
 
@@ -10,7 +11,8 @@ const arr = (x: unknown): Obj[] => (Array.isArray(x) ? x : x ? [x] : []) as Obj[
 const average = { revenue: data.stores.site.revenue, rent: data.stores.estate.rent, staffing: data.stores.estate.staffing };
 const views: [string, v.View][] = Object.entries(v)
   .filter(([name, f]) => typeof f === 'function' && !['gbp', 'label'].includes(name))
-  .map(([name, f]) => [name, (f as (d: DashboardData, s: unknown) => v.View)(data, average)]);
+  // The one-store views take a store; the calculator's map takes a site; the others ignore the second argument.
+  .map(([name, f]) => [name, (f as (d: DashboardData, s: unknown) => v.View)(data, name.startsWith('storeP') || name === 'storeQuarters' ? data.stores.stores[0] : average)]);
 
 describe('every chart view', () => {
   it('is found', () => expect(views.length).toBeGreaterThan(18));
@@ -73,6 +75,47 @@ describe('what the titles claim', () => {
     const [lo, hi] = c.weekend.hours_ratio_ci;
     expect(lo).toBeLessThan(1);
     expect(hi).toBeGreaterThan(1);
+  });
+});
+
+describe('one store against the average', () => {
+  const s = data.stores;
+  const find = (name: string) => s.stores.find((x) => x.store === name)!;
+  it('sales, rent and staffing add up to the difference in profit for every store', () => {
+    for (const x of s.stores) expect(Math.abs(parts(data, x).reduce((a, p) => a + p.effect, 0) - (x.profit - s.estate.profit)), x.store).toBeLessThan(4); // rounded pounds
+    expect(s.split.left + s.split.rent + s.split.staffing).toBeCloseTo(100, 0);
+  });
+  it('quarters average to the store average', () => {
+    for (const x of s.stores) expect(Math.abs(x.quarters.reduce((a, b) => a + b, 0) / 8 - x.profit), x.store).toBeLessThan(2);
+  });
+  it('names what sets the review stores apart', () => {
+    expect(s.review.map((name) => mainPart(data, find(name)).key)).toEqual(['staffing', 'rent', 'staffing']);
+    expect(s.review.map((name) => versus(data, find(name)))).toEqual(['below', 'below', 'below']);
+  });
+  it('ranks from the nearer end', () => {
+    expect(rank(data, find('South London Corner'), 'staffing')).toBe('highest of 60');
+    const cheapest = [...s.stores].sort((a, b) => a.rent - b.rent);
+    expect(rank(data, cheapest[0], 'rent')).toBe('lowest of 60');
+    expect(rank(data, cheapest[1], 'rent')).toBe('2nd lowest of 60');
+  });
+});
+
+describe('the range of the calculator', () => {
+  const sd = data.stores.site.profit_sd;
+  it('knows the normal distribution', () => {
+    expect(normalBelow(0)).toBeCloseTo(0.5, 6);
+    expect(normalBelow(-1.96)).toBeCloseTo(0.025, 4);
+    expect(normalBelow(1.96)).toBeCloseTo(0.975, 4);
+  });
+  it('centres on the profit, and a site that breaks even loses money half the time', () => {
+    const r = siteRange(5000, sd);
+    expect((r.low + r.high) / 2).toBeCloseTo(5000, 6);
+    expect(siteRange(0, sd).lossMonths).toBeCloseTo(6, 5);
+  });
+  it('predicts the loss months the 60 stores had', () => {
+    const { stores, estate } = data.stores;
+    const predicted = stores.reduce((a, x) => a + siteRange(x.profit, sd).lossMonths / 12, 0) / stores.length;
+    expect(Math.abs(predicted * 100 - estate.loss_months_pct)).toBeLessThan(1);
   });
 });
 

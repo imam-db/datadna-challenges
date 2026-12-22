@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-22 | October 2026: one store, a range, what 80% means | A "One store" tab with a picker shows what sales, rent and staffing add to a store's profit; the new-site calculator gives a 95% range and the months with a loss; the 80% is explained as partly arithmetic, with the exact split (staffing 63.5%, rent 22.7%, sales 13.9%) | [Spec](docs/specs/2026-10-sunrise-coffee.md#later-on-2026-12-22-one-store-a-range-and-what-80-means) |
 | 2026-12-22 | Chart labels no longer cut off | All dashboards wait up to 1.5 seconds for their font before drawing; on phones, horizontal charts set the room for names from the longest one (up to 19 px was missing in December) | — |
 | 2026-12-22 | October 2026 analysis, dashboard and entry | Sunrise Coffee Chain (practice): four analysis scripts, findings, a seven-tab dashboard live at `/2026-10-sunrise-coffee/dashboard/` and a fourth gallery entry; stores sell the same, rent and staffing explain 80% of the differences in profit; a calculator for new sites | [Spec](docs/specs/2026-10-sunrise-coffee.md) |
 | 2026-12-22 | Link previews, titles and sitemap per page | Every entry page and dashboard has its own title, description, canonical URL and 1200×630 preview image in the HTML as served; `sitemap.xml` lists all pages | [Spec](docs/specs/link-previews.md) |
@@ -52,6 +53,22 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-22: October 2026, one store, a range, what 80% means
+
+### Added
+
+- "One store" tab: pick a store (or link to it with `#store/Name`; the Stores tab links the three to review) to see its profit with its interval, its rank on rent and staffing, what sales, rent and staffing add against the average store, and its profit by quarter. South London Corner earns £13,826 a month less than the average store, £10,482 of it from staffing.
+- New-site calculator: the likely monthly average over a year (95%) and the months with a loss. The spread behind it, £10,600 a month, predicts a loss in 15.6% of store-months, the share the 60 stores had.
+
+### Fixed
+
+- Names left of horizontal charts keep a 12 px margin on wide screens too, in October, November and December. ECharts' estimate was about 6 px short there as well, which left so little room that the longest names were still cut off on Linux; the new smoke test caught it on CI.
+
+### Changed
+
+- The finding that rent and staffing explain 80% of the differences in profit now says that costs are part of the profit sum, so some link is certain, and that the finding is that sales do not make up for them. The exact split is in the findings and the script.
+- Gallery image and link preview retaken.
 
 ## 2026-12-22: chart labels no longer cut off
 

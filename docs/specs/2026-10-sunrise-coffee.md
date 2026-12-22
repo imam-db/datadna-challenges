@@ -19,12 +19,13 @@ Checked before designing anything:
 ## Design
 
 - Analysis: `common.py`, `01_stores.py`, `02_loyalty.py`, `03_mix.py`, `04_calendar.py`, `05_dashboard_data.py`. Every number behind a recommendation has a 95% interval (ADR 0009). Findings and recommendations are written once, in `analysis/findings.md`.
-- Dashboard: the November dashboard's shell, chart helpers and conventions (ADRs 0003 to 0009). Seven tabs:
+- Dashboard: the November dashboard's shell, chart helpers and conventions (ADRs 0003 to 0009). Eight tabs:
 
 | Tab | Shows |
 | --- | --- |
 | Summary | Six KPIs, sales and profit by cost group, findings and recommendations in one line each |
 | Stores | Each store's monthly profit with its interval, cost against profit, sales in 2023 against 2024, regions; more: rent against sales, change by year, months by status |
+| One store | Added later the same day; see below |
 | Loyalty | Adoption against sales, extra sales seen against needed, adoption groups; more: member share, regions |
 | Revenue mix | Shares by quarter, change a year, catalogue margins |
 | Calendar | Day of the week with sales per staff hour, bank holidays, months against noise; more: 2023 against 2024 |
@@ -32,6 +33,12 @@ Checked before designing anything:
 | Method | Definitions, stores per region, what the data cannot show |
 
 - New sites calculator: profit = sales × 60.2% − rent − staffing, where 60.2% is what is left of sales after goods and rewards across the estate. Starts at the estate's averages.
+
+### Later on 2026-12-22: one store, a range, and what 80% means
+
+- **One store**: a picker (also `#store/Name`, linked from the stores to review), six KPIs, and what sales, rent and staffing add to its profit against the average store. The three parts add up to the difference exactly, because profit is sales after goods and rewards, less rent, less staffing. A store is above or below average only when the average lies outside its 95% interval. Profit by quarter uses quarterly averages, not the monthly rows.
+- **Range in the calculator**: the 95% range of a year's average month, ±1.96 × £10,600 ÷ √12, and the expected months with a loss. Checked in `01_stores.py`: the same spread predicts a loss in 15.6% of store-months (15.6% seen) and yearly averages that vary by £3,060 (£2,975 seen).
+- **The 80%**: rent and staffing are part of the profit sum, so part of the link is arithmetic. The finding, the chart and the Method tab now say so, and give the exact split: staffing 63.5%, rent 22.7%, sales after goods and rewards 13.9%.
 
 ## Tests
 

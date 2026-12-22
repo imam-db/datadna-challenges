@@ -54,6 +54,8 @@ quoted = [
     gbp(store["South London Corner"]["staffing"]), gbp(store["Manchester Collective"]["staffing"]), gbp(store["Canary Wharf Express"]["rent"]),
     gbp(store["Bristol Station"]["change"]), gbp(store["Belfast Yard"]["change"]),
 ]
+sp = stores["split"]
+quoted += [f"staffing accounts for {sp['staffing']}%", f"rent for {sp['rent']}%", f"rewards for {sp['left']}%", gbp(site["profit_sd"]), f"predicts a loss in {site['loss_months_predicted']}% of months"]
 missing = [q for q in quoted if q not in TEXT]
 assert not missing, f"findings.md does not quote the computed numbers: {missing}"
 assert stores["review"] == ["South London Corner", "Canary Wharf Express", "Manchester Collective"], stores["review"]

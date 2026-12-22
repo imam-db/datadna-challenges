@@ -2,7 +2,8 @@ import { useId, useState } from 'react';
 import { ChartCard, DataTable, Kpi, TONE_CLASS, type Tone } from '../components/Card';
 import { MoreDetail } from '../components/MoreDetail';
 import { ciRange } from '../lib/panels';
-import { siteResult, type Site } from '../lib/site';
+import { siteRange, siteResult, type Site } from '../lib/site';
+import { mainPart, rank, versus } from '../lib/store';
 import type { DashboardData, Item } from '../lib/types';
 import * as v from '../lib/views';
 
@@ -40,7 +41,7 @@ export function SummaryTab({ data }: Props) {
         <Kpi label="Net profit margin" value={fmtPct(estate.margin)} caption={`95% CI ${ciRange(estate.ci, 1)}%; ${million(estate.profit_total)} on ${million(estate.revenue_total)} of sales`}
           spark={{ values: months.map((m) => (m.profit / m.revenue) * 100), labels: months.map((m) => m.month), unit: '%' }} />
         <Kpi label="Margin, London" value={fmtPct(lr.london.margin)} caption={`${fmtPct(lr.rest.margin)} in the other ${lr.rest.stores} stores, on the same sales`} tone="bad" />
-        <Kpi label="Rent and staffing" value={`${drivers.fixed_r2}%`} caption="of the differences in profit between stores; sales barely differ" />
+        <Kpi label="Rent and staffing" value={`${drivers.fixed_r2}%`} caption="of the differences in profit between stores: costlier ones do not sell more" />
         <Kpi label="Loyalty rewards" value={million(p.cost, 2)} caption={`${fmtPct(p.break_even_member_pct)} of members' spending must be extra to pay for them`} tone="warn" />
         <Kpi label="Weekend sales" value={`−${drop(we.ratio)}`} caption={`against weekdays (95% CI ${drop(we.ratio_ci[1])} to ${drop(we.ratio_ci[0])} less)`} tone="warn"
           spark={{ values: data.calendar.week.map((d) => d.revenue), labels: data.calendar.week.map((d) => d.day), unit: ' GBP', digits: 0 }} />
@@ -78,13 +79,13 @@ export function StoresTab({ data }: Props) {
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
           title={`Three stores cannot be told apart from making nothing: ${s.review.slice(0, -1).join(', ')} and ${s.review[s.review.length - 1]}`}
-          why={`Their 95% intervals include zero. ${s.review[2]} is marked temporarily closed, although it records sales in every month.`}
+          why={<>Their 95% intervals include zero. See why: {s.review.map((name, i) => <span key={name}>{i > 0 && ', '}<a className="text-body underline decoration-line underline-offset-2 hover:text-accent" href={`#store/${encodeURIComponent(name)}`}>{name}</a></span>)}. {s.review[2]} is marked temporarily closed, although it records sales in every month.</>}
           how="Average net profit a month over 24 months, with its 95% interval."
           view={v.storeProfits(data)} height={1090} className="xl:row-span-3"
         />
         <ChartCard
           title={`Rent and staffing explain ${s.drivers.fixed_r2}% of the differences in profit`}
-          why={`Each extra £1 a month goes with £${Math.abs(s.drivers.fixed_slope).toFixed(2)} less profit (95% CI £${Math.abs(s.drivers.fixed_slope_ci[1]).toFixed(2)} to £${Math.abs(s.drivers.fixed_slope_ci[0]).toFixed(2)}). Amber: London.`}
+          why={`Each extra £1 a month goes with £${Math.abs(s.drivers.fixed_slope).toFixed(2)} less profit (95% CI £${Math.abs(s.drivers.fixed_slope_ci[1]).toFixed(2)} to £${Math.abs(s.drivers.fixed_slope_ci[0]).toFixed(2)}). Costs are part of profit, so some link is certain; the finding is that costlier stores do not sell more to make up for it. Amber: London.`}
           how="One dot a store; averages over 24 months."
           view={v.costProfit(data)}
         />
@@ -134,6 +135,68 @@ export function StoresTab({ data }: Props) {
           />
         </div>
       </MoreDetail>
+    </div>
+  );
+}
+
+const DRIVER = { left: 'sales', rent: 'rent', staffing: 'staffing' } as const;
+
+export function StoreTab({ data, store }: Props & { store: string }) {
+  const { stores, estate, review, site, spread } = data.stores;
+  const s = stores.find((x) => x.store === store) ?? stores.find((x) => x.store === review[0])!;
+  const choose = (name: string) => {
+    window.location.hash = `store/${encodeURIComponent(name)}`;
+  };
+  const regions = [...new Set(stores.map((x) => x.region))].sort();
+  const state = versus(data, s);
+  const gap = s.profit - estate.profit;
+  const driver = DRIVER[mainPart(data, s).key];
+  const over = s.rent + s.staffing - site.ceiling_20;
+  const changed = data.stores.year_change.clear.includes(s.store);
+  const quarter = nearest((1.96 * site.profit_sd) / Math.sqrt(3), 1000);
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-xs text-muted">
+          Store
+          <select value={s.store} onChange={(e) => choose(e.target.value)} className="rounded border border-line bg-surface px-2 py-1.5 text-sm text-body">
+            {regions.map((region) => (
+              <optgroup key={region} label={v.label(region)}>
+                {stores.filter((x) => x.region === region).sort((a, b) => a.store.localeCompare(b.store)).map((x) => <option key={x.store} value={x.store}>{x.store}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <div className="flex flex-wrap items-center gap-2 pb-0.5 text-xs text-muted">
+          To review first:
+          {review.map((name) => (
+            <button key={name} type="button" aria-pressed={name === s.store} onClick={() => choose(name)} className={`rounded border px-2 py-1 hover:border-accent hover:text-accent ${name === s.store ? 'border-accent text-accent' : 'border-line'}`}>{name}</button>
+          ))}
+        </div>
+        <p className="pb-1.5 text-xs text-muted">{v.label(s.region)} · {v.label(s.format)} · {v.label(s.state)}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <Kpi label="Net profit a month" value={gbp(s.profit)} caption={`95% CI ${gbp(s.ci[0])} to ${gbp(s.ci[1])}; average store ${gbp(estate.profit)}`} tone={({ above: 'good', below: 'bad', unclear: 'neutral' } as const)[state]} />
+        <Kpi label="Net profit margin" value={fmtPct(s.margin)} caption={`all stores ${fmtPct(estate.margin)}`} />
+        <Kpi label="Months with a loss" value={`${s.loss_months} of 24`} caption={`the average store has ${((estate.loss_months_pct / 100) * 24).toFixed(1)}`} />
+        <Kpi label="Rent a month" value={gbp(s.rent)} caption={`${rank(data, s, 'rent')}; average ${gbp(estate.rent)}`} />
+        <Kpi label="Staffing a month" value={gbp(s.staffing)} caption={`${rank(data, s, 'staffing')}; average ${gbp(estate.staffing)}`} />
+        <Kpi label="Sales a month" value={gbp(s.revenue)} caption={`average ${gbp(estate.revenue)}; differences are chance (2023 to 2024: r = ${spread.revenue.repeat_r.toFixed(2)})`} />
+      </div>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <ChartCard
+          title={state === 'unclear' ? `${s.store} is not clearly different from the average store` : `${s.store} earns ${gbp(Math.abs(gap))} a month ${gap < 0 ? 'less' : 'more'} than the average store, mostly from ${driver}`}
+          why={`Rent and staffing take ${gbp(s.rent + s.staffing)} a month, ${gbp(Math.abs(over))} ${over > 0 ? 'above' : 'below'} the ${gbp(site.ceiling_20)} that leaves a 20% margin at average sales.${driver === 'sales' && state !== 'unclear' ? ' The sales part may not last: no store reliably sells more than another.' : ''}`}
+          how="What each part adds to monthly profit against the average store; the first three add up to the last. Sales: after cost of goods and rewards."
+          view={v.storeParts(data, s)} height={300}
+        />
+        <ChartCard
+          title={changed ? `${s.store} earned ${gbp(Math.abs(s.change))} a month ${s.change < 0 ? 'less' : 'more'} in 2024 than in 2023` : `No clear change at ${s.store} between 2023 and 2024`}
+          why={`2024 less 2023: ${gbp(s.change)} a month (95% CI ${gbp(s.change_ci[0])} to ${gbp(s.change_ci[1])}). ${changed ? `Among 60 stores about ${data.stores.year_change.expected_by_chance} would look this clear by chance. ` : ''}Chance alone moves a single quarter by up to ${gbp(quarter)} a month either way.`}
+          how="Average net profit a month in each quarter. Dashed: all 60 stores."
+          view={v.storeQuarters(data, s)} height={300}
+        />
+      </div>
     </div>
   );
 }
@@ -298,6 +361,7 @@ export function SitesTab({ data }: Props) {
   const [site, setSite] = useState<Site>(start);
   const set = (key: keyof Site) => (x: number) => setSite((s) => ({ ...s, [key]: x }));
   const r = siteResult(site, base.left_pct);
+  const range = siteRange(r.profit, base.profit_sd);
   const tone: Tone = r.margin >= 20 ? 'good' : r.margin >= 0 ? 'neutral' : 'bad';
   const presets: [string, Site][] = [
     ['Average store', start],
@@ -323,6 +387,8 @@ export function SitesTab({ data }: Props) {
           {([
             ['Net profit a month', gbp(r.profit), TONE_CLASS[tone]],
             ['Margin', fmtPct(r.margin), TONE_CLASS[tone]],
+            ['Likely monthly average over a year', `${gbp(nearest(range.low, 100))} to ${gbp(nearest(range.high, 100))}`, range.low < 0 ? 'text-warn' : 'text-body'],
+            ['Months with a loss, in a year', `about ${Math.round(range.lossMonths)} of 12`, 'text-body'],
             ['Sales needed to break even', gbp(r.breakEven), 'text-body'],
             ['Highest rent for a 20% margin', r.rentFor20 > 0 ? gbp(r.rentFor20) : 'none', 'text-body'],
           ] as const).map(([name, value, cls]) => (
@@ -332,7 +398,7 @@ export function SitesTab({ data }: Props) {
             </div>
           ))}
         </dl>
-        <p className="font-mono text-[11px] leading-relaxed text-muted">Profit = sales × {fmtPct(base.left_pct)} − rent − staffing. {fmtPct(base.left_pct)} is what the estate keeps of its sales after goods and loyalty rewards.</p>
+        <p className="font-mono text-[11px] leading-relaxed text-muted">Profit = sales × {fmtPct(base.left_pct)} − rent − staffing. {fmtPct(base.left_pct)} is what the estate keeps of its sales after goods and loyalty rewards. Range: 95% of years, a month on average, if these three inputs are right; a store's monthly profit moves about {gbp(nearest(base.profit_sd, 100))} around its own average by chance.</p>
       </section>
       <ChartCard
         title={`${base.over_20} of 60 stores are above the ${gbp(nearest(base.ceiling_20, 1000))} line for a 20% margin`}

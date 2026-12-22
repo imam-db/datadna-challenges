@@ -1,9 +1,13 @@
 """Which stores, formats and regions make money, and why: monthly profit and loss of 60 stores over 24 months."""
+import math
+
 import numpy as np
 
 from common import FORMATS, STATUS, boot_ci, ci_round, load, mean_ci, r, slope_ci, write
 
 m = load()["month"]
+m["quarter"] = m["month_id"].str[:4] + " Q" + ((m["month_id"].str[-2:].astype(int) + 2) // 3).astype(str)
+m["left"] = m["revenue"] - m["cogs"] - m["redemption"]  # what is left of sales for rent, staffing and profit
 MONEY = ["revenue", "cogs", "rent", "staffing", "redemption", "profit"]
 
 
@@ -39,9 +43,10 @@ for (sid, name), g in m.groupby(["store_id", "store_name"]):
     se = float(np.sqrt(p23.var(ddof=1) / 12 + p24.var(ddof=1) / 12))
     stores.append({
         "store": name.replace("Sunrise Coffee ", ""), "region": first["region"], "format": first["store_format"], "state": first["store_status"],
-        **{k: r(g[k].mean(), 0) for k in ("revenue", "rent", "staffing", "profit")}, "ci": ci_round(ci, 0),
+        **{k: r(g[k].mean(), 0) for k in ("revenue", "left", "rent", "staffing", "profit")}, "ci": ci_round(ci, 0),
         "margin": r(g["profit"].sum() / g["revenue"].sum() * 100), "loss_months": int((g["profit"] < 0).sum()),
         "revenue_2023": r(g.loc[g["year"].eq(2023), "revenue"].mean(), 0), "revenue_2024": r(g.loc[g["year"].eq(2024), "revenue"].mean(), 0),
+        "quarters": [r(x, 0) for x in g.groupby("quarter")["profit"].mean()],
         "change": r(p24.mean() - p23.mean(), 0), "change_ci": ci_round([p24.mean() - p23.mean() - 2.074 * se, p24.mean() - p23.mean() + 2.074 * se], 0),
     })
 stores.sort(key=lambda x: x["profit"])
@@ -74,6 +79,14 @@ drivers = {
     "sd_rent": r(avg["rent"].std(), 0), "sd_staffing": r(avg["staffing"].std(), 0),
 }
 
+# Where the differences in profit come from, exactly: profit is what is left of sales, less rent, less staffing, so its
+# variance splits into the covariance of each part with profit. Unlike r squared, this adds up to 100%.
+parts = m.groupby("store_id")[["left", "rent", "staffing", "profit"]].mean()
+split = {k: r(sign * parts[k].cov(parts["profit"]) / parts["profit"].var() * 100) for k, sign in (("left", 1), ("rent", -1), ("staffing", -1))}
+assert abs(sum(split.values()) - 100) < 0.2, split
+quarter_average = [{"quarter": q, "profit": r(x, 0)} for q, x in m.groupby("quarter")["profit"].mean().items()]
+assert len(quarter_average) == 8
+
 quarters = []
 for k, idx in enumerate(np.array_split(avg.sort_values("fixed").index, 4)):
     g = m[m["store_id"].isin(idx)]
@@ -88,6 +101,15 @@ site = {
     "ceiling_20": r(t["revenue"] / len(m) * (left - 0.20), 0), "ceiling_0": r(t["revenue"] / len(m) * left, 0),
     "over_20": int((avg["fixed"] > t["revenue"] / len(m) * (left - 0.20)).sum()),
 }
+
+# How far a store's profit moves around its own average: the spread of single months. The calculator's range uses it, so
+# check that it describes these stores: the months with a loss it predicts, and the spread of yearly averages.
+profit_sd = float(np.sqrt(m.groupby("store_id")["profit"].var().mean()))
+predicted = np.mean([0.5 * (1 + math.erf(-x / profit_sd / math.sqrt(2))) for x in avg["profit"]]) * 100
+yearly = m.pivot_table(index="store_id", columns="year", values="profit", aggfunc="mean")
+site.update({"profit_sd": r(profit_sd, 0), "loss_months_predicted": r(predicted), "year_sd": r((yearly[2024] - yearly[2023]).std() / math.sqrt(2), 0), "year_sd_expected": r(profit_sd / math.sqrt(12), 0)})
+assert abs(predicted - estate["loss_months_pct"]) < 1, predicted
+assert abs(site["year_sd"] / site["year_sd_expected"] - 1) < 0.1, site
 
 # Bringing the stores with the highest staffing cost down to the median, all else equal.
 med = avg["staffing"].median()
@@ -105,11 +127,11 @@ review = [s for s in stores if s["ci"][0] <= 0]
 
 write("stores.json", {
     "estate": estate, "by_year": by_year, "by_format": by_format, "regions": regions, "london_rest": london_rest, "stores": stores, "spread": spread,
-    "drivers": drivers, "quarters": quarters, "site": site, "staffing_gap": staffing_gap, "year_change": year_change,
+    "drivers": drivers, "split": split, "quarter_average": quarter_average, "quarters": quarters, "site": site, "staffing_gap": staffing_gap, "year_change": year_change,
     "status_months": status_months, "labels": labels, "review": [s["store"] for s in review],
 })
 if __name__ == "__main__":
-    for k, v in (("estate", estate), ("years", by_year), ("formats", by_format), ("london", london_rest), ("spread", spread), ("drivers", drivers), ("quarters", quarters),
+    for k, v in (("estate", estate), ("years", by_year), ("formats", by_format), ("london", london_rest), ("spread", spread), ("drivers", drivers), ("split", split), ("quarters", quarters),
                  ("site", site), ("staffing", staffing_gap), ("clear", clear), ("best", [(s["store"], s["change"], s["change_ci"]) for s in year_change["best"]]),
                  ("worst", [(s["store"], s["change"], s["change_ci"]) for s in year_change["worst"]]), ("status", status_months), ("labels", labels),
                  ("review", [(s["store"], s["region"], s["margin"], s["profit"], s["ci"], s["loss_months"], s["rent"], s["staffing"], s["state"]) for s in review])):

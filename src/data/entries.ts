@@ -62,7 +62,7 @@ export const entries: Entry[] = [
       src: '/entries/2026-10-sunrise-coffee.webp',
       alt: 'Summary of a store performance dashboard for Sunrise Coffee on synthetic data: 18.8% net profit margin, 8.5% in London, rent and staffing explaining 80% of the differences in profit, £1.73 million of loyalty rewards, weekend sales 25.4% below weekdays, bars showing equal sales but falling profit from the lowest- to the highest-cost stores, and the top findings and recommendations.',
       width: 1600,
-      height: 1309,
+      height: 1330,
     },
     links: {
       challenge: 'https://datadna.onyxdata.co.uk/challenges/october-2026-datadna-sunrise-coffee-chain-analytics-challenge/',

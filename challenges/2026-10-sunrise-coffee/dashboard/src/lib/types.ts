@@ -16,7 +16,10 @@ export interface Totals {
 
 export interface Store {
   store: string; region: string; format: string; state: string;
-  revenue: number; rent: number; staffing: number; profit: number; ci: CI; margin: number; loss_months: number;
+  /** `left`: sales less cost of goods and rewards. */
+  revenue: number; left: number; rent: number; staffing: number; profit: number; ci: CI; margin: number; loss_months: number;
+  /** Average monthly profit in each of the eight quarters. */
+  quarters: number[];
   revenue_2023: number; revenue_2024: number; change: number; change_ci: CI;
 }
 
@@ -42,8 +45,11 @@ export interface DashboardData {
       fixed_slope: number; fixed_intercept: number; fixed_slope_ci: CI; fixed_r2: number;
       rent_revenue_r: number; rent_revenue_r_ci: CI; staff_revenue_r: number; staff_revenue_r_ci: CI; sd_rent: number; sd_staffing: number;
     };
+    /** Percent of the differences in profit that comes from each part; adds up to 100. */
+    split: { left: number; rent: number; staffing: number };
+    quarter_average: { quarter: string; profit: number }[];
     quarters: (Totals & { group: string; ci: CI; fixed: number })[];
-    site: { revenue: number; left_pct: number; contribution: number; month_sd: number; ceiling_20: number; ceiling_0: number; over_20: number };
+    site: { revenue: number; left_pct: number; contribution: number; month_sd: number; ceiling_20: number; ceiling_0: number; over_20: number; profit_sd: number; loss_months_predicted: number; year_sd: number; year_sd_expected: number };
     staffing_gap: { median: number; stores: number; saving_year: number; revenue_high: number; revenue_other: number };
     year_change: { clear: string[]; expected_by_chance: number };
     status_months: { status: string; months: number }[];

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { echarts, type EChartsCoreOption } from '../charts/echarts';
-import { COMPACT_BELOW, compact } from '../lib/compact';
+import { COMPACT_BELOW, compact, nameMargin } from '../lib/compact';
 import { directLabels } from '../lib/labels';
 
 export interface ChartClick {
@@ -33,7 +33,7 @@ export function EChart({ option, height = 260, onClick, label }: Props) {
   // Recompute only when crossing the threshold or, while narrow, when the width changes by a step.
   // Wider charts name their lines at the line ends instead of in a legend (lib/labels.ts).
   const step = narrow ? Math.round(width / 20) * 20 : Math.round(width / 40) * 40;
-  const shown = useMemo(() => (narrow ? compact(option, step) : directLabels(option, step, height)), [option, narrow, step, height]);
+  const shown = useMemo(() => (narrow ? compact(option, step) : directLabels(nameMargin(option), step, height)), [option, narrow, step, height]);
 
   useEffect(() => {
     const node = el.current;
