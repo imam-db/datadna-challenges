@@ -22,7 +22,7 @@ const REQUIRED_CSV = [
   'tier_by_country', 'tier_migration_matrix', 'track_performance', 'track_release_year_perf', 'upgrade_paths',
 ];
 const REQUIRED_JSON = [
-  'distributions', 'fraud_impact', 'free_conversion', 'genre_country_overindex', 'headline_numbers',
+  'cancellation_intervals', 'distributions', 'fraud_impact', 'free_conversion', 'genre_country_overindex', 'headline_numbers',
   'null_report', 'pre_churn_behavior', 'table_shapes',
 ];
 // Per-user files are never copied into the app. Only an aggregate is derived from this one.

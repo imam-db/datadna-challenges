@@ -7,6 +7,7 @@ import {
   LegendComponent,
   MarkAreaComponent,
   MarkLineComponent,
+  MarkPointComponent,
   AxisPointerComponent,
 } from 'echarts/components';
 import { SVGRenderer } from 'echarts/renderers';
@@ -14,7 +15,7 @@ import type { EChartsCoreOption } from 'echarts/core';
 
 echarts.use([
   BarChart, CustomChart, LineChart, ScatterChart,
-  GridComponent, TooltipComponent, LegendComponent, MarkAreaComponent, MarkLineComponent, AxisPointerComponent,
+  GridComponent, TooltipComponent, LegendComponent, MarkAreaComponent, MarkLineComponent, MarkPointComponent, AxisPointerComponent,
   SVGRenderer,
 ]);
 

@@ -78,3 +78,15 @@ export function ciRange(ci: CI, digits = 2): string | null {
   const f = (x: number) => (x < 0 ? `−${Math.abs(x).toFixed(digits)}` : x.toFixed(digits));
   return `${f(ci[0])} to ${f(ci[1])}`;
 }
+
+/** Marks points of a chart with a short label (docs/specs/2026-12-annotations-and-last-intervals.md): spread as a series' `markPoint`. */
+export function callout(points: { x: string; y: number; text: string; position?: string; distance?: number }[], o: { color?: string; dot?: boolean } = {}): Obj {
+  const color = o.color ?? '#e8e8e8';
+  return {
+    silent: true, symbol: 'circle', symbolSize: o.dot === false ? 0 : 8, itemStyle: { color },
+    data: points.map((p) => ({
+      coord: [p.x, p.y], value: p.text,
+      label: { show: true, formatter: p.text, position: p.position ?? 'top', distance: p.distance ?? 6, color, fontSize: 11 },
+    })),
+  };
+}

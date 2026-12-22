@@ -3,7 +3,9 @@
 The brief asks to look at countries, not only the overall average. Everything here is the mean of the
 country's own rows, beside the same measure for all regions and for the EU members.
 """
-from common import PHASES, eu, load, r, write
+import numpy as np
+
+from common import PHASES, ci_round, eu, load, r, write
 
 t = load()
 p, w = t["perf"], t["work"]
@@ -43,13 +45,55 @@ def summary(prof):
     }
 
 
+# 95% t multipliers for a country's 4, 8 or 12 regions (n - 1 degrees of freedom).
+T95 = {4: 3.182, 8: 2.365, 12: 2.201}
+
+
+def intervals(perf, work):
+    """95% t intervals from the country's regions: how far its mean could move with other regions like these.
+
+    One number per region first (its quarters are not independent), then mean ± t × sd / √n over the 4 to 12
+    regions. A bootstrap over 4 regions would come out too narrow. The wait ratio is a ratio of means, so it
+    uses the linearised residuals (y − ratio × x) / mean(x).
+    """
+    ph = perf.pivot_table(index="system_id", columns="pandemic_phase", values=["icu_occupancy_pct", "ed_4hr_pct", "excess_mortality_per_100k"])
+    wait = perf.pivot_table(index="system_id", columns="year", values="elective_wait_weeks")
+    sv = work.groupby("system_id")["vacancy_rate_pct"].mean()
+    burn = work[work["survey_year"].eq(2024)].groupby("system_id")["burnout_index"].mean()
+
+    def mean_ci(x, d):
+        x = np.asarray(x, float)
+        half = T95[len(x)] * x.std(ddof=1) / np.sqrt(len(x))
+        return ci_round([x.mean() - half, x.mean() + half], d)
+
+    def ratio_ci(y, x, d):
+        ratio = y.mean() / x.mean()
+        e = (y - ratio * x) / x.mean()
+        half = T95[len(x)] * e.std(ddof=1) / np.sqrt(len(x))
+        return ci_round([ratio - half, ratio + half], d)
+
+    icu, ed, ex = ph["icu_occupancy_pct"], ph["ed_4hr_pct"], ph["excess_mortality_per_100k"]
+    return {
+        "icu_change": mean_ci(icu["Acute Pandemic"] - icu["Pre-Pandemic"], 1),
+        "ed_recovery": mean_ci(ed["Recovery"], 1),
+        "excess_post": mean_ci(ex["Post-Pandemic"], 1),
+        "wait_2024_2019": ratio_ci(wait[2024], wait[2019], 2),
+        "spend": mean_ci(perf.groupby("system_id")["health_spend_per_capita_usd"].mean(), 0),
+        "vacancy": mean_ci(sv, 2),
+        "burnout_2024": mean_ci(burn, 1),
+    }
+
+
 countries = []
 info = t["country"].set_index("country_name")
 for name in sorted(p["country_name"].unique()):
-    prof = profile(p[p["country_name"].eq(name)], w[w["country_name"].eq(name)])
+    own_p, own_w = p[p["country_name"].eq(name)], w[w["country_name"].eq(name)]
+    prof, ci = profile(own_p, own_w), intervals(own_p, own_w)
+    for k, (lo, hi) in ci.items():
+        assert lo <= summary(prof)[k] <= hi, (name, k, summary(prof)[k], lo, hi)
     c = info.loc[name]
     countries.append({"country": name, "who_region": c.who_region, "income_group": c.income_group, "model": c.healthcare_model,
-                      "eu": bool(c.is_eu_member), "regions": int(t["system"]["country_id"].eq(c.country_id).sum()), **prof, "summary": summary(prof)})
+                      "eu": bool(c.is_eu_member), "regions": int(t["system"]["country_id"].eq(c.country_id).sum()), **prof, "summary": summary(prof), "ci": ci})
 
 all_prof, eu_prof = profile(p, w), profile(eu(p), eu(w))
 quarters = p.drop_duplicates("date_id").sort_values("date_id")["year_quarter"].tolist()
@@ -87,7 +131,7 @@ for x in rows:
 assert rows[3]["values"][0] == 1.88
 
 uk = next(c for c in countries if c["country"] == "United Kingdom")
-print("United Kingdom:", uk["summary"])
+print("United Kingdom:", uk["summary"], uk["ci"])
 print("all regions:", summary(all_prof))
 # Checks: these must agree with the other scripts' numbers.
 assert len(countries) == 32 and len(quarters) == 28

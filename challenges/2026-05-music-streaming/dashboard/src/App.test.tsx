@@ -492,4 +492,22 @@ describe('folded detail and filtered titles (spec 2026-12-fold-and-filtered-titl
     render(<App data={data} />);
     expect(screen.queryAllByTestId('title-scope')).toHaveLength(0);
   });
+
+  it('shows the intervals behind recommendation 2 without filters, and drops them under one', async () => {
+    const data = await real();
+    window.history.replaceState(null, '', '/#opportunities');
+    const a = render(<App data={data} />);
+    expect(screen.getByText('$6 to $20')).toBeInTheDocument();
+    expect(screen.getByText(/kept after a year · 95% CI \$19 to \$60/)).toBeInTheDocument();
+    a.unmount();
+    window.history.replaceState(null, '', '/?country=SE#opportunities');
+    render(<App data={data} />);
+    expect(screen.queryByText(/95% CI/)).toBeNull();
+  });
+
+  it('shows MRR over time once on the Executive tab: the chart, no sparkline', async () => {
+    window.history.replaceState(null, '', '/#executive');
+    render(<App data={await real()} />);
+    expect(screen.queryByTestId('sparkline')).toBeNull();
+  });
 });

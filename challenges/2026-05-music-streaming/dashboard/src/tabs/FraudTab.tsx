@@ -58,7 +58,7 @@ export function FraudTab() {
   const rateBars = (rows: Row[], key: string) => ({
     grid: { ...GRID, top: 20 },
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (v: number) => `${v.toFixed(1)}%` },
-    xAxis: { type: 'category', data: rows.map((r) => String(r[key])), axisLabel: { interval: 0 } },
+    xAxis: { type: 'category', data: rows.map((r) => String(r[key])), axisLabel: { interval: 0, fontSize: 11 } },
     yAxis: { type: 'value', min: 0, max: 100, axisLabel: { formatter: '{value}%' } },
     series: [{ type: 'bar', barWidth: 28, data: rows.map((r) => n(r.fraud_rate)), itemStyle: { color: COLORS.bad }, label: { show: true, position: 'top', color: COLORS.body, formatter: (p: { value: number }) => `${p.value.toFixed(0)}%` } }],
   });
@@ -90,7 +90,7 @@ export function FraudTab() {
                 return tipRows(label, [['Non-fraud', f(real)], ['Fraud-flagged', f(fraud)]]);
               },
             },
-            xAxis: { type: 'category', data: metrics.map((m) => m[0]), axisLabel: { interval: 0 } },
+            xAxis: { type: 'category', data: metrics.map((m) => m[0]), axisLabel: { interval: 0, width: 58, overflow: 'break', lineHeight: 13, fontSize: 11 } },
             yAxis: { type: 'value', axisLabel: { formatter: '{value}' } },
             series: [
               { name: 'Non-fraud', type: 'bar', data: metrics.map(() => 100), itemStyle: { color: COLORS.slate } },
@@ -100,7 +100,7 @@ export function FraudTab() {
         />
         <ChartCard
           title="Japan and Sweden have the highest share of flagged users" headline
-          why="Share of users flagged in each market; highest in Japan and Sweden. Click a bar to filter the dashboard to that market."
+          why="Share of users flagged in each market. Click a bar to filter the dashboard to that market."
           raw={data.fraud_by_country}
           rows={byCountry}
           supports={users ?? ['country']}
@@ -119,7 +119,7 @@ export function FraudTab() {
         />
         <ChartCard
           title="Smart speakers and smart TVs carry the most flagged sessions" headline
-          why="Share of sessions from flagged accounts, by device. Smart speakers and smart TVs are highest."
+          why="Share of sessions from flagged accounts, by device."
           raw={data.device_fraud}
           rows={devices}
           supports={users}
@@ -137,7 +137,7 @@ export function FraudTab() {
       <div className="mt-3 grid gap-3 xl:grid-cols-2">
         <ChartCard
           title="The biggest hits are played almost only by flagged accounts" headline
-          why="Royalties are paid per play. For the 15 most-played tracks, plays from fraud-flagged accounts against plays from other users. The biggest hits are played almost only by flagged accounts, so most of their royalties go to flagged listening."
+          why="Royalties are paid per play. For the 15 most-played tracks, plays from fraud-flagged accounts against plays from other users. Most of the biggest hits' royalties go to flagged listening."
           raw={data.non_fraud?.track_performance}
           rows={leaks}
           supports={[]}
@@ -222,7 +222,7 @@ export function FraudTab() {
         <div>
           <ChartCard
             title="Almost every session between midnight and 6 AM is flagged" headline
-            why="Share of each hour's sessions from flagged accounts. Almost every session between midnight and 6 AM is flagged."
+            why="Share of each hour's sessions from flagged accounts."
             raw={data.hourly_fraud}
             rows={hourly}
             supports={users}
@@ -250,7 +250,7 @@ export function FraudTab() {
         <div className="grid gap-3 xl:grid-cols-4">
           <ChartCard
             title="About half the users in every tier are flagged" headline
-            why="Share of users flagged in each tier: about half in every tier."
+            why="Share of users flagged in each tier."
             raw={data.fraud_by_tier}
             rows={byTier}
             supports={users ?? ['tier']}
@@ -259,7 +259,7 @@ export function FraudTab() {
           />
           <ChartCard
             title="Every age group is 43% to 53% flagged" headline
-            why="Share of users flagged in each age group: between 43% and 53%."
+            why="Share of users flagged in each age group."
             raw={data.fraud_by_age}
             rows={byAge}
             supports={users}

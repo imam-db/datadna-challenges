@@ -101,6 +101,11 @@ export interface DashboardData {
   free_conversion?: FreeConversion;
   genre_country_overindex?: GenreCountryOverindex;
   pre_churn_behavior?: PreChurnBehavior;
+  /** 95% intervals behind recommendation 2 (analysis/scripts/11_cancellation_intervals.py). */
+  cancellation_intervals?: Record<
+    'change_vs_before_90_180_pct' | 'change_vs_never_cancelled_pct' | 'mrr_lost_per_month' | 'mrr_not_back_per_month' | 'missed_per_cancellation' | 'kept_after_year_at_25pct',
+    { value: number; ci: [number, number] }
+  > & { came_back: { value: number; of: number; not_back: number; pct: number; ci: [number, number] } };
   distributions?: Record<string, Record<string, number>>;
   null_report?: Record<string, Record<string, number>>;
   table_shapes?: Record<string, { rows: number; cols: number }>;

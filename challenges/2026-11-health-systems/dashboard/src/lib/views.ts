@@ -2,7 +2,7 @@
 // Every chart card can show its table instead of the chart ("Table" switch).
 import type { EChartsCoreOption } from '../charts/echarts';
 import { COLORS, PALETTE } from '../charts/echarts';
-import { ciRange, intervalSeries, twoPanels, withCi } from './panels';
+import { callout, ciRange, intervalSeries, twoPanels, withCi } from './panels';
 import type { ByPhase, CountryProfile, DashboardData, Phase, Profile, Trend } from './types';
 
 export type Cell = string | number | null;
@@ -37,19 +37,24 @@ function phaseBands(quarters: { quarter: string; phase: Phase }[]) {
   return { silent: true, label: { color: COLORS.muted, fontSize: 10, position: 'insideTop' }, data: bands };
 }
 
+/** The row with the largest (or, with sign -1, smallest) value. */
+const extreme = <T,>(rows: T[], value: (x: T) => number, sign: 1 | -1 = 1): T => rows.reduce((a, b) => (sign * value(b) > sign * value(a) ? b : a));
+
 const quarterLabel = (v: string) => (v.endsWith('Q1') ? v.slice(0, 4) : '');
 
 /** ICU occupancy and ED 4-hour performance by quarter, with the Acute and Recovery phases shaded. */
 export function shockTrend(d: DashboardData): View {
   const q = d.shock.quarters;
+  const icuPeak = extreme(q, (x) => x.icu);
+  const edLow = extreme(q, (x) => x.ed, -1);
   return {
     option: {
       grid: { ...GRID, top: 44 }, legend: { top: 0, left: 0 }, tooltip: tip(),
       xAxis: { type: 'category', data: q.map((x) => x.quarter), axisLabel: { formatter: quarterLabel, interval: 0 } },
-      yAxis: pctAxis({ min: 50, max: 90 }),
+      yAxis: pctAxis({ min: 50, max: 100 }),
       series: [
-        { name: 'ICU occupancy', type: 'line', showSymbol: false, lineStyle: { width: 3, color: COLORS.bad }, itemStyle: { color: COLORS.bad }, data: q.map((x) => x.icu), markArea: phaseBands(q) },
-        { name: 'ED seen within 4 hours', type: 'line', showSymbol: false, lineStyle: { width: 3, color: COLORS.blue }, itemStyle: { color: COLORS.blue }, data: q.map((x) => x.ed) },
+        { name: 'ICU occupancy', type: 'line', showSymbol: false, lineStyle: { width: 3, color: COLORS.bad }, itemStyle: { color: COLORS.bad }, data: q.map((x) => x.icu), markArea: phaseBands(q), markPoint: callout([{ x: icuPeak.quarter, y: icuPeak.icu, text: `Peak ${icuPeak.icu.toFixed(1)}%, ${icuPeak.quarter}` }], { color: COLORS.bad }) },
+        { name: 'ED seen within 4 hours', type: 'line', showSymbol: false, lineStyle: { width: 3, color: COLORS.blue }, itemStyle: { color: COLORS.blue }, data: q.map((x) => x.ed), markPoint: callout([{ x: edLow.quarter, y: edLow.ed, text: `Low ${edLow.ed.toFixed(1)}%, ${edLow.quarter}`, position: 'bottom' }], { color: COLORS.blue }) },
       ],
     },
     table: { columns: ['Quarter', 'Phase', 'ICU occupancy %', 'ED within 4 hours %', 'Respiratory illness %'], rows: q.map((x) => [x.quarter, x.phase, x.icu, x.ed, x.respiratory]) },
@@ -95,14 +100,20 @@ export function respiratoryTrend(d: DashboardData): View {
 /** Excess deaths by quarter, with the phases shaded and the expected level as a line. */
 export function excessTrend(d: DashboardData): View {
   const q = d.shock.quarters;
+  const peak = extreme(q, (x) => x.excess);
+  const last = q[q.length - 1];
   return {
     option: {
       grid: GRID, tooltip: tip(' per 100,000', 1),
       xAxis: { type: 'category', data: q.map((x) => x.quarter), axisLabel: { formatter: quarterLabel, interval: 0 } },
-      yAxis: { type: 'value', name: 'per 100,000' },
+      yAxis: { type: 'value', name: 'per 100,000', nameTextStyle: { align: 'left' }, boundaryGap: [0, '20%'] }, // room for the peak label under the phase names
       series: [{
         name: 'Excess deaths', type: 'bar', barWidth: '70%', data: q.map((x) => ({ value: x.excess, itemStyle: { color: x.phase === 'Post-Pandemic' ? COLORS.warn : x.phase === 'Pre-Pandemic' ? COLORS.slate : COLORS.bad } })),
         markArea: phaseBands(q),
+        markPoint: callout([
+          { x: peak.quarter, y: peak.excess, text: `Peak ${peak.excess.toFixed(1)}, ${peak.quarter}` },
+          { x: last.quarter, y: last.excess, text: last.excess.toFixed(1) },
+        ], { dot: false }),
       }],
     },
     table: { columns: ['Quarter', 'Phase', 'Excess deaths per 100,000'], rows: q.map((x) => [x.quarter, x.phase, x.excess]) },
@@ -114,7 +125,7 @@ export function excessByCountry(d: DashboardData): View {
   const c = [...d.shock.excess_by_country].sort((a, b) => a.post - b.post);
   return {
     option: {
-      grid: { ...GRID, top: 8 },
+      grid: { ...GRID, top: 8, bottom: 28 },
       tooltip: {
         trigger: 'axis', axisPointer: { type: 'shadow' },
         formatter: (ps: { dataIndex: number }[]) => {
@@ -152,7 +163,7 @@ export function icuByCountry(d: DashboardData): View {
   const c = [...d.shock.icu_by_country].sort((a, b) => a.change - b.change);
   return {
     option: {
-      grid: { ...GRID, top: 8 },
+      grid: { ...GRID, top: 8, bottom: 28 },
       tooltip: {
         trigger: 'axis', axisPointer: { type: 'shadow' },
         formatter: (ps: { dataIndex: number }[]) => {
@@ -160,7 +171,7 @@ export function icuByCountry(d: DashboardData): View {
           return `<b>${x.country}</b><br/>Pre ${x.pre.toFixed(1)}% → Acute ${x.acute.toFixed(1)}% (+${x.change.toFixed(1)})<br/>Recovery ${x.recovery.toFixed(1)}%, Post ${x.post.toFixed(1)}%<br/>Peak: ${x.peak_phase}`;
         },
       },
-      xAxis: { type: 'value', name: 'points', nameLocation: 'end', nameTextStyle: { color: COLORS.muted } },
+      xAxis: { type: 'value', name: 'points', nameLocation: 'middle', nameGap: 24 },
       yAxis: { type: 'category', data: c.map((x) => x.country), axisLabel: { fontSize: 10, interval: 0 } },
       series: [{
         type: 'bar', barWidth: '70%',
@@ -295,13 +306,14 @@ export function beveridgeRecovery(d: DashboardData): View {
 /** United Kingdom against the EU members: average elective wait by year. */
 export function ukEuWaits(d: DashboardData): View {
   const y = d.electives.uk_eu_by_year;
+  const passed = y.find((x) => x.uk > x.eu);
   return {
     option: {
       grid: { ...GRID, top: 64 }, legend: { top: 0, left: 0 }, tooltip: tip(' weeks'),
       xAxis: { type: 'category', data: y.map((x) => String(x.year)) },
       yAxis: { type: 'value', name: 'weeks', min: 0 },
       series: [
-        { name: 'United Kingdom', type: 'line', symbolSize: 7, lineStyle: { width: 3, color: COLORS.bad }, itemStyle: { color: COLORS.bad }, data: y.map((x) => x.uk) },
+        { name: 'United Kingdom', type: 'line', symbolSize: 7, lineStyle: { width: 3, color: COLORS.bad }, itemStyle: { color: COLORS.bad }, data: y.map((x) => x.uk), ...(passed ? { markPoint: callout([{ x: String(passed.year), y: passed.uk, text: `UK passes the EU, ${passed.year}`, position: 'bottom', distance: 18 }], { color: COLORS.bad }) } : {}) },
         { name: 'EU members', type: 'line', symbolSize: 7, lineStyle: { width: 3, color: COLORS.blue }, itemStyle: { color: COLORS.blue }, data: y.map((x) => x.eu) },
       ],
     },
@@ -354,12 +366,14 @@ export function spendEuCountries(d: DashboardData): View {
 /** Burnout index and vacancy rate by survey year. */
 export function burnoutVacancyByYear(d: DashboardData): View {
   const y = d.workforce.by_year;
+  const burn = extreme(y, (x) => x.burnout_index);
+  const vac = extreme(y, (x) => x.vacancy_rate_pct);
   return {
     option: {
       tooltip: { trigger: 'axis' },
       ...twoPanels(y.map((x) => String(x.year)),
-        { name: 'Burnout index (0–100)', yAxis: { min: 50, max: 80 }, series: [{ name: 'Burnout index (0–100)', type: 'line', symbolSize: 7, lineStyle: { width: 3, color: COLORS.warn }, itemStyle: { color: COLORS.warn }, data: y.map((x) => x.burnout_index) }] },
-        { name: 'Vacancy rate (%)', yAxis: { min: 0, max: 14, axisLabel: { formatter: '{value}%' } }, series: [{ name: 'Vacancy rate (%)', type: 'line', symbolSize: 7, lineStyle: { width: 3, color: COLORS.blue }, itemStyle: { color: COLORS.blue }, data: y.map((x) => x.vacancy_rate_pct) }] }),
+        { name: 'Burnout index (0–100)', yAxis: { min: 50, max: 80 }, series: [{ name: 'Burnout index (0–100)', type: 'line', symbolSize: 7, lineStyle: { width: 3, color: COLORS.warn }, itemStyle: { color: COLORS.warn }, data: y.map((x) => x.burnout_index), markPoint: callout([{ x: String(burn.year), y: burn.burnout_index, text: `Peak ${burn.burnout_index.toFixed(1)}, ${burn.year}` }], { color: COLORS.warn }) }] },
+        { name: 'Vacancy rate (%)', yAxis: { min: 0, max: 14, axisLabel: { formatter: '{value}%' } }, series: [{ name: 'Vacancy rate (%)', type: 'line', symbolSize: 7, lineStyle: { width: 3, color: COLORS.blue }, itemStyle: { color: COLORS.blue }, data: y.map((x) => x.vacancy_rate_pct), markPoint: callout([{ x: String(vac.year), y: vac.vacancy_rate_pct, text: `Peak ${vac.vacancy_rate_pct.toFixed(1)}%, ${vac.year}` }], { color: COLORS.blue }) }] }),
     },
     table: {
       columns: ['Year', 'Burnout index', 'Vacancy rate %', 'Doctors per 1,000', 'Nurses per 1,000', 'Trained abroad %'],
@@ -441,13 +455,14 @@ export function ukEuVacancy(d: DashboardData): View {
 /** Burnout by year, United Kingdom against the other high-income countries. */
 export function ukBurnout(d: DashboardData): View {
   const y = d.workforce.burnout_uk_other_hi;
+  const peak = extreme(y, (x) => x.uk);
   return {
     option: {
       grid: { ...GRID, top: 44 }, legend: { top: 0, left: 0 }, tooltip: tip(''),
       xAxis: { type: 'category', data: y.map((x) => String(x.year)) },
       yAxis: { type: 'value', min: 50, max: 80 },
       series: [
-        { name: 'United Kingdom', type: 'line', symbolSize: 7, lineStyle: { width: 3, color: COLORS.bad }, itemStyle: { color: COLORS.bad }, data: y.map((x) => x.uk) },
+        { name: 'United Kingdom', type: 'line', symbolSize: 7, lineStyle: { width: 3, color: COLORS.bad }, itemStyle: { color: COLORS.bad }, data: y.map((x) => x.uk), markPoint: callout([{ x: String(peak.year), y: peak.uk, text: `Peak ${peak.uk.toFixed(1)}, ${peak.year}` }], { color: COLORS.bad }) },
         { name: 'Other high-income countries', type: 'line', symbolSize: 7, lineStyle: { width: 3, color: COLORS.slate }, itemStyle: { color: COLORS.slate }, data: y.map((x) => x.other_high_income) },
       ],
     },
@@ -543,10 +558,10 @@ export function countryPhases(d: DashboardData, c: CountryProfile): View {
       xAxis: { type: 'category', data: PHASES },
       yAxis: pctAxis({ min: 40, max: 100 }),
       series: [
-        lineSeries(`${c.country}: ICU occupancy`, COLORS.bad, c.phases.map((x) => x.icu), 3),
-        lineSeries('All regions: ICU occupancy', COLORS.bad, all.phases.map((x) => x.icu), 1),
-        lineSeries(`${c.country}: ED within 4 hours`, COLORS.blue, c.phases.map((x) => x.ed), 3),
-        lineSeries('All regions: ED within 4 hours', COLORS.blue, all.phases.map((x) => x.ed), 1),
+        lineSeries('ICU occupancy', COLORS.bad, c.phases.map((x) => x.icu), 3),
+        lineSeries('ICU, all regions', COLORS.bad, all.phases.map((x) => x.icu), 1),
+        lineSeries('ED within 4 hours', COLORS.blue, c.phases.map((x) => x.ed), 3),
+        lineSeries('ED, all regions', COLORS.blue, all.phases.map((x) => x.ed), 1),
       ].map((s, i) => (i % 2 ? { ...s, lineStyle: { ...s.lineStyle, type: 'dashed' }, symbol: 'none' } : s)),
     },
     table: {
@@ -559,13 +574,14 @@ export function countryPhases(d: DashboardData, c: CountryProfile): View {
 /** Excess deaths by quarter, one country against all regions. */
 export function countryExcess(d: DashboardData, c: CountryProfile): View {
   const q = d.by_country.quarters;
+  const top = c.excess_quarters.indexOf(Math.max(...c.excess_quarters));
   return {
     option: {
       grid: { ...GRID, top: 44 }, legend: { top: 0, left: 0 }, tooltip: tip(' per 100,000', 1),
       xAxis: { type: 'category', data: q, axisLabel: { formatter: quarterLabel, interval: 0 } },
-      yAxis: { type: 'value' },
+      yAxis: { type: 'value', boundaryGap: [0, '20%'] },
       series: [
-        { name: c.country, type: 'bar', barWidth: '70%', itemStyle: { color: COLORS.warn }, data: c.excess_quarters, markArea: phaseBands(d.shock.quarters) },
+        { name: c.country, type: 'bar', barWidth: '70%', itemStyle: { color: COLORS.warn }, data: c.excess_quarters, markArea: phaseBands(d.shock.quarters), markPoint: callout([{ x: q[top], y: c.excess_quarters[top], text: `Peak ${c.excess_quarters[top].toFixed(1)}, ${q[top]}` }], { dot: false }) },
         { ...lineSeries('All regions', COLORS.body, d.by_country.all.excess_quarters), showSymbol: false, lineStyle: { color: COLORS.body, type: 'dashed', width: 2 } },
       ],
     },
@@ -628,7 +644,7 @@ export function vacancyRecovery(d: DashboardData): View {
   });
   return {
     option: {
-      grid: { ...GRID, top: 44 }, legend: { top: 0, left: 0 },
+      grid: { ...GRID, top: 64, bottom: 28 }, legend: { top: 0, left: 0 },
       tooltip: { trigger: 'item', formatter: (p: { data: [number, number, string] }) => `${p.data[2]}<br/>Vacancies ${p.data[0].toFixed(1)}%, 2024 wait ${p.data[1].toFixed(2)}× 2019` },
       xAxis: { type: 'value', name: 'vacancy rate, 2022–2024', nameLocation: 'middle', nameGap: 24, min: 4, axisLabel: { formatter: '{value}%' } },
       yAxis: { type: 'value', name: '2024 wait ÷ 2019', nameTextStyle: { align: 'left' }, min: 0.8 },

@@ -101,6 +101,8 @@ export interface CountryProfile extends Profile {
   model: string;
   eu: boolean;
   regions: number;
+  /** 95% t intervals over the country's own regions. */
+  ci: Record<'icu_change' | 'ed_recovery' | 'excess_post' | 'wait_2024_2019' | 'spend' | 'vacancy' | 'burnout_2024', [number, number]>;
 }
 
 export interface Trend {

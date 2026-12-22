@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-22 | Annotations, last intervals, fewer repeats | Key points marked on the charts (peaks, the year the UK passed the EU, the December 2024 batch); 95% intervals for May recommendation 2 (lasting loss $13 of MRR a month, 95% CI $6 to $20) and the November Countries KPIs; a country is "above" or "below" all regions only when its interval says so | [Spec](docs/specs/2026-12-annotations-and-last-intervals.md) |
 | 2026-12-21 | Folded detail, May titles under filters | Six tabs with more than five charts open on the cards their findings rest on and fold the rest under "More detail"; May finding titles get a line saying they describe all users when the chart follows a filter | [Spec](docs/specs/2026-12-fold-and-filtered-titles.md) |
 | 2026-12-21 | Direct labels and fewer colours | Line charts name their lines at the line ends instead of in a legend, with labels pulled apart where lines end close together; legend kept on phones and for bars. Burnout scatter in one colour; eNPS and absence lines in grey with highlights | [Spec](docs/specs/2026-12-direct-labels.md) |
 | 2026-12-21 | Headline titles, short May summary, readable small text | 78 chart titles now state the finding (e.g. "Referral hires resign in their first year at less than half the job-board rate"); May's Executive shows one line per top finding and recommendation; muted text #a3a3a3 (7.4:1), no faded or 10 px text | [Spec](docs/specs/2026-12-headlines-summary-contrast.md) |
@@ -48,6 +49,26 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-22: annotations, last intervals, fewer repeats
+
+### Added
+- [Spec](docs/specs/2026-12-annotations-and-last-intervals.md).
+- `callout()` in `src/lib/panels.ts` (identical copies) marks points on a chart. November: ICU peak and ED low, excess deaths peak and latest quarter, burnout and vacancy peaks, the year UK waits passed the EU's, the UK burnout peak, each country's peak quarter. May: the December 2024 reconciliation batch.
+- May `11_cancellation_intervals.py`: 95% intervals behind recommendation 2, resampling whole users. Sessions are 14% shorter before a cancellation (8% to 19%); $12.91 of MRR a month does not come back ($6 to $20), from only 13 cancellations; saving a quarter keeps $39 ($19 to $60). Shown on Opportunities and Listening when no filter is on.
+- November `07_countries.py`: 95% t intervals over each country's regions, shown on the Countries KPIs.
+- Tests: 92 November, 318 May, 73 December.
+
+### Changed
+- Countries: titles say "not clearly different from all regions" when the average lies inside the country's interval (vacancies in 18 countries, 2024 burnout in 26), and those KPIs have no judgement colour. The phase chart names its lines at their ends.
+- About 40 "why" texts no longer repeat their title.
+- Gallery images retaken.
+
+### Removed
+- The MRR sparkline on May's Executive tab, directly above the MRR chart.
+
+### Fixed
+- Clipped or colliding chart text: axis names in four charts, store names and the "Comparison sites" label on the store chart, the eNPS legend, x labels on two Fraud charts.
 
 ## 2026-12-21: folded detail, May titles under filters
 

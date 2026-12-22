@@ -10,7 +10,7 @@ import { mergeCountryRevenue, lastN } from '../lib/shape';
 import { COLORS, PALETTE } from '../charts/echarts';
 import { pctValue, GRID, dimStyle, fmtCurrency0, tipRows, yearTick } from '../charts/common';
 import { retentionHeatmap } from '../charts/options';
-import { twoPanels } from '../lib/panels';
+import { callout, twoPanels } from '../lib/panels';
 import { formatCurrency, formatPercent } from '../lib/formatters';
 
 export function RevenueTab() {
@@ -213,7 +213,8 @@ export function RevenueTab() {
               series: [
                 { name: 'User-driven', type: 'bar', stack: 'up', data: rows.map((r) => r.user), itemStyle: { color: COLORS.accent } },
                 { name: 'Reconciliation', type: 'bar', stack: 'up', data: rows.map((r) => r.recon), itemStyle: { color: COLORS.slate } },
-                { name: 'Last-day batch', type: 'bar', stack: 'up', data: rows.map((r) => r.batch), itemStyle: { color: COLORS.warn } },
+                { name: 'Last-day batch', type: 'bar', stack: 'up', data: rows.map((r) => r.batch), itemStyle: { color: COLORS.warn },
+                  ...(batch ? { markPoint: callout(rows.filter((r) => r.batch > 0).map((r) => ({ x: String(r.year_month), y: r.user + r.recon + r.batch, text: `${r.batch} in one batch`, position: 'left', distance: 14 })), { color: COLORS.warn, dot: false }) } : {}) },
               ],
             };
           }}

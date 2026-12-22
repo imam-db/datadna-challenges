@@ -1,6 +1,6 @@
 import { ChartCard, DataTable, Kpi } from '../components/Card';
 import { MoreDetail } from '../components/MoreDetail';
-import { facts, listOf, words } from '../lib/facts';
+import { facts, listOf } from '../lib/facts';
 import type { DashboardData, Item } from '../lib/types';
 import * as v from '../lib/views';
 import { ciRange } from '../lib/panels';
@@ -76,7 +76,7 @@ export function ShockTab({ data }: { data: DashboardData }) {
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
           title={`Excess deaths are still above the expected level in ${data.shock.excess_still_above} of ${data.meta.countries} countries`}
-          why={`Still above the expected level in ${data.shock.excess_still_above} of ${data.meta.countries} countries; ${listOf(f.excessBelow)} is the only one below it. Highest in ${f.excessHighest.country} (${f.excessHighest.post.toFixed(1)}); the United Kingdom is ${f.excessUkRank === 5 ? 'fifth' : `number ${f.excessUkRank}`} (${f.excessUk.toFixed(1)}).`}
+          why={`${listOf(f.excessBelow)} is the only country below it. Highest in ${f.excessHighest.country} (${f.excessHighest.post.toFixed(1)}); the United Kingdom is ${f.excessUkRank === 5 ? 'fifth' : `number ${f.excessUkRank}`} (${f.excessUk.toFixed(1)}).`}
           how="Post-Pandemic (2023 Q1–2024 Q4) mean of the country's region-quarters, per 100,000 a quarter. The table has every phase."
           view={v.excessByCountry(data)} height={720} className="xl:row-span-2"
         />
@@ -109,7 +109,7 @@ export function ShockTab({ data }: { data: DashboardData }) {
           />
           <ChartCard
             title="Every region's emergency departments fell furthest in Recovery"
-            why={`Every region has the same shape: lowest in Recovery, part-recovered after. The lowest quarter overall is ${f.edLowest.quarter} (${fmtPct(f.edLowest.ed)}).`}
+            why={`All regions recovered part of the way after. The lowest quarter overall is ${f.edLowest.quarter} (${fmtPct(f.edLowest.ed)}).`}
             how="Mean of the region-quarters in each WHO region and phase. Eastern Mediterranean and South-East Asia are one country each."
             view={v.edByRegion(data)}
           />
@@ -121,7 +121,7 @@ export function ShockTab({ data }: { data: DashboardData }) {
           />
           <ChartCard
             title="Beds fell a little every year; all-cause deaths rose and came back down"
-            why={`Beds per 1,000 fell a little every year, ${slow[0].beds.toFixed(2)} to ${slow[slow.length - 1].beds.toFixed(2)}, with no pandemic step. All-cause deaths per 1,000 rose to ${Math.max(...slow.map((x) => x.mortality)).toFixed(2)} and were ${slow[slow.length - 1].mortality.toFixed(2)} in ${slow[slow.length - 1].year}, the same shape as excess deaths.`}
+            why={`Beds per 1,000 went from ${slow[0].beds.toFixed(2)} to ${slow[slow.length - 1].beds.toFixed(2)}, with no pandemic step. All-cause deaths per 1,000 rose to ${Math.max(...slow.map((x) => x.mortality)).toFixed(2)} and were ${slow[slow.length - 1].mortality.toFixed(2)} in ${slow[slow.length - 1].year}, the same shape as excess deaths.`}
             how="Mean of all region-quarters in each calendar year. Deaths per 1,000 is a crude rate: part of a country's level is the age of its population."
             view={v.slowMeasures(data)}
           />
@@ -150,7 +150,7 @@ export function ElectivesTab({ data }: { data: DashboardData }) {
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
           title={`Waits rose at least 1.5 times in ${e.at_least_1_5} of ${e.countries} countries`}
-          why={`A similar rise almost everywhere: ${e.at_least_1_5} of ${e.countries} countries at least 1.5 times. Only the five Western Pacific countries (green, ${times(e.western_pacific_range[0])}–${times(e.western_pacific_range[1])}) rose less; ${f.highest.country} most (${times(f.highest.ratio)}).`}
+          why={`Only the five Western Pacific countries (green, ${times(e.western_pacific_range[0])}–${times(e.western_pacific_range[1])}) rose less; ${f.highest.country} most (${times(f.highest.ratio)}).`}
           how={`Country's 2021 mean ÷ its 2019 mean. Red: more than ${e.similar_band} above the overall ${times(e.ratio_2021_2019)}.`}
           view={v.electiveRatios(data)} height={720} className="xl:row-span-2"
         />
@@ -183,7 +183,7 @@ export function ElectivesTab({ data }: { data: DashboardData }) {
           />
           <ChartCard
             title={`Tax-funded systems ended 2024 anywhere from ${times(f.beveridgeFastest.vs_2019)} to ${times(f.beveridgeUk)} their 2019 wait`}
-            why={`The twelve tax-funded systems ended 2024 from ${times(f.beveridgeFastest.vs_2019)} their 2019 wait (${f.beveridgeFastest.country}) to ${times(f.beveridgeUk)} (United Kingdom). Whatever slowed the United Kingdom, it was not the model it shares with the Nordic countries.`}
+            why={`${f.beveridgeFastest.country} is the lowest of the twelve, the United Kingdom the highest. Whatever slowed the United Kingdom, it was not the model it shares with the Nordic countries.`}
             how="2024 mean wait ÷ the country's 2019 mean, Beveridge countries only."
             view={v.beveridgeRecovery(data)}
           />
@@ -221,13 +221,13 @@ export function SpendingTab({ data }: { data: DashboardData }) {
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
           title={`The United Kingdom spends ${Math.round((1 - s.uk_to_eu) * 100)}% less per person than the EU, and the gap does not close`}
-          why={`The United Kingdom spends ${Math.round((1 - s.uk_to_eu) * 100)}% less per person than the EU average, and both grow at the same pace, so the gap does not close.`}
+          why={`Both grow at the same pace from 2018 to 2024, so neither catches up.`}
           how="Health spending per person in USD; mean of the region-quarters in each year."
           view={v.spendByYear(data)}
         />
         <ChartCard
           title={`Only ${listOf(f.cheapestEu)} spend less per person than the United Kingdom`}
-          why={`EU members range from ${usd(f.euRange[0])} to ${usd(f.euRange[1])}. Only ${listOf(f.cheapestEu)} spend less than the United Kingdom.`}
+          why={`EU members range from ${usd(f.euRange[0])} to ${usd(f.euRange[1])}. The United Kingdom spends ${usd(s.uk)}.`}
           how="Mean of each country's region-quarters, 2018–2024. Dashed line: the United Kingdom."
           view={v.spendEuCountries(data)}
         />
@@ -258,7 +258,7 @@ export function WorkforceTab({ data }: { data: DashboardData }) {
         />
         <ChartCard
           title="More burnout goes with more vacancies"
-          why={`Higher burnout goes with more vacancies (r = ${w.corr.pooled.toFixed(2)}, r² ${w.corr.r_squared.toFixed(2)}): about ${w.corr.vacancy_per_burnout_point.toFixed(2)} vacancy points for each burnout point.`}
+          why={`Correlation r = ${w.corr.pooled.toFixed(2)}, r² ${w.corr.r_squared.toFixed(2)}: about ${w.corr.vacancy_per_burnout_point.toFixed(2)} vacancy points for each burnout point.`}
           how="Each dot is one region in one survey year. Dashed: least-squares line. A correlation, not a cause."
           view={v.burnoutScatter(data)} height={320}
         />
@@ -270,7 +270,7 @@ export function WorkforceTab({ data }: { data: DashboardData }) {
         />
         <ChartCard
           title={`The UK's vacancy rate is ${times(w.uk_eu_vacancy.ratio)} the EU's, and the gap widened`}
-          why={`The United Kingdom's vacancy rate is ${times(w.uk_eu_vacancy.ratio)} the EU's, and the gap widened from ${times(f.vacancyRatioFirst)} in ${f.firstYear} to ${times(f.vacancyRatioLast)} in ${f.lastYear}.`}
+          why={`Year by year, the United Kingdom's rate went from ${times(f.vacancyRatioFirst)} the EU's in ${f.firstYear} to ${times(f.vacancyRatioLast)} in ${f.lastYear}.`}
           how="United Kingdom region-years against the 10 EU members' region-years."
           view={v.ukEuVacancy(data)}
         />
@@ -287,25 +287,24 @@ export function WorkforceTab({ data }: { data: DashboardData }) {
 
 export function DiseaseTab({ data }: { data: DashboardData }) {
   const f = facts(data);
-  const regions = data.disease.cvd.length;
   return (
     <div className="space-y-4">
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
           title="Recorded cardiovascular disease rises in every region, with no pandemic dip"
-          why={`Rising steadily in all ${words(regions)} regions, ${f.cvdSlopeMin.toFixed(2)} to ${f.cvdSlopeMax.toFixed(2)} points a year, with no dip in the pandemic years. A crude all-age rate, so part of the rise can be populations getting older.`}
+          why={`Up ${f.cvdSlopeMin.toFixed(2)} to ${f.cvdSlopeMax.toFixed(2)} points a year. A crude all-age rate, so part of the rise can be populations getting older.`}
           how="Share of the population with recorded cardiovascular disease; mean of the region-quarters in each year. Crude, not age-standardised."
           view={v.cvdTrend(data)}
         />
         <ChartCard
           title="Age-adjusted diabetes rises in every region"
-          why={`The same steady rise everywhere, ${f.diaSlopeMin.toFixed(2)} to ${f.diaSlopeMax.toFixed(2)} points a year in every region. This rate is age-adjusted, so the rise is not populations getting older: more adults of the same age have diabetes.`}
+          why={`Up ${f.diaSlopeMin.toFixed(2)} to ${f.diaSlopeMax.toFixed(2)} points a year in every region. This rate is age-adjusted, so the rise is not populations getting older: more adults of the same age have diabetes.`}
           how="Share of adults aged 20 to 79 with diabetes, age-adjusted (comparative prevalence); mean of the region-quarters in each year."
           view={v.diabetesTrend(data)}
         />
         <ChartCard
           title="No region is rising much faster than the others"
-          why="No region stands out: the slopes sit close together for both conditions. South-East Asia (India alone) is highest for cardiovascular disease."
+          why="The slopes sit close together for both conditions. South-East Asia (India alone) is highest for cardiovascular disease."
           how="Least-squares slope of the yearly averages, 2018–2024, in percentage points a year. The table under each trend chart has the endpoint estimate ((2024 − 2018) ÷ 6)."
           view={v.diseaseSlopes(data)}
         />
@@ -357,6 +356,10 @@ export function CountriesTab({ data, country }: { data: DashboardData; country: 
   const choose = (name: string) => {
     window.location.hash = `countries/${encodeURIComponent(name)}`;
   };
+  // A country is above or below all regions only when their average lies outside its own 95% interval.
+  type Key = keyof typeof c.ci;
+  const versus = (k: Key) => (all[k] < c.ci[k][0] ? 'above' : all[k] > c.ci[k][1] ? 'below' : 'not clearly different from');
+  const toneOf = (k: Key, above: 'warn' | 'bad' | 'good', below: 'warn' | 'bad' | 'good') => ({ above, below, 'not clearly different from': 'neutral' } as const)[versus(k)];
   const diff = (x: number, y: number, d = 1, unit = '') => `${x >= y ? '+' : '−'}${Math.abs(x - y).toFixed(d)}${unit}`;
   const rows = [...list].sort((a, b) => a.country.localeCompare(b.country));
   return (
@@ -376,46 +379,46 @@ export function CountriesTab({ data, country }: { data: DashboardData; country: 
         </p>
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Kpi label="ICU rise, acute phase" value={`+${s.icu_change.toFixed(1)} pts`} caption={`all regions +${all.icu_change.toFixed(1)}`} tone={s.icu_change > all.icu_change ? 'warn' : 'good'} />
-        <Kpi label="ED within 4 hours, Recovery" value={fmtPct(s.ed_recovery)} caption={`all regions ${fmtPct(all.ed_recovery)}`} tone={s.ed_recovery < all.ed_recovery ? 'bad' : 'good'} />
-        <Kpi label="Excess deaths after" value={s.excess_post.toFixed(1)} caption={`per 100,000 a quarter; all regions ${all.excess_post.toFixed(1)}`} tone={s.excess_post > all.excess_post ? 'bad' : 'good'}
+        <Kpi label="ICU rise, acute phase" value={`+${s.icu_change.toFixed(1)} pts`} caption={`95% CI ${ciRange(c.ci.icu_change, 1)}; all regions +${all.icu_change.toFixed(1)}`} tone={toneOf('icu_change', 'warn', 'good')} />
+        <Kpi label="ED within 4 hours, Recovery" value={fmtPct(s.ed_recovery)} caption={`95% CI ${ciRange(c.ci.ed_recovery, 1)}%; all regions ${fmtPct(all.ed_recovery)}`} tone={toneOf('ed_recovery', 'good', 'bad')} />
+        <Kpi label="Excess deaths after" value={s.excess_post.toFixed(1)} caption={`per 100,000 a quarter; 95% CI ${ciRange(c.ci.excess_post, 1)}; all regions ${all.excess_post.toFixed(1)}`} tone={toneOf('excess_post', 'bad', 'good')}
           spark={{ values: c.excess_quarters, labels: data.by_country.quarters }} />
-        <Kpi label="Elective wait, 2024 ÷ 2019" value={times(s.wait_2024_2019)} caption={`2021: ${times(s.wait_2021_2019)}; all regions ${times(all.wait_2024_2019)} in 2024`} tone={s.wait_2024_2019 > all.wait_2024_2019 ? 'bad' : 'good'}
+        <Kpi label="Elective wait, 2024 ÷ 2019" value={times(s.wait_2024_2019)} caption={`95% CI ${ciRange(c.ci.wait_2024_2019)}; all regions ${times(all.wait_2024_2019)}`} tone={toneOf('wait_2024_2019', 'bad', 'good')}
           spark={{ values: c.years.map((x) => x.wait), labels: yearsOf(c.years), unit: ' weeks' }} />
-        <Kpi label="Spending per person" value={usd(s.spend)} caption={`2018–2024; all regions ${usd(all.spend)}`}
+        <Kpi label="Spending per person" value={usd(s.spend)} caption={`2018–2024; 95% CI ${usd(c.ci.spend[0])} to ${usd(c.ci.spend[1])}; all regions ${usd(all.spend)}`}
           spark={{ values: c.years.map((x) => x.spend), labels: yearsOf(c.years), unit: ' USD', digits: 0 }} />
-        <Kpi label="Vacancy rate" value={fmtPct(s.vacancy)} caption={`all survey years; all regions ${fmtPct(all.vacancy)}`} tone={s.vacancy > all.vacancy ? 'warn' : 'good'}
+        <Kpi label="Vacancy rate" value={fmtPct(s.vacancy)} caption={`all survey years; 95% CI ${ciRange(c.ci.vacancy, 1)}%; all regions ${fmtPct(all.vacancy)}`} tone={toneOf('vacancy', 'warn', 'good')}
           spark={{ values: c.years.map((x) => x.vacancy), labels: yearsOf(c.years), unit: '%' }} />
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
           title={`${c.country}: ICU up ${s.icu_change.toFixed(1)} points in the acute phase`}
-          why={`ICU occupancy rose ${s.icu_change.toFixed(1)} points in the acute phase (all regions ${all.icu_change.toFixed(1)}). After the pandemic, ED 4-hour performance is ${diff(s.ed_post_gap, 0)} points against its own Pre-Pandemic level (all regions ${diff(all.ed_post_gap, 0)}).`}
+          why={`All regions rose ${all.icu_change.toFixed(1)}. After the pandemic, ED 4-hour performance is ${diff(s.ed_post_gap, 0)} points against its own Pre-Pandemic level (all regions ${diff(all.ed_post_gap, 0)}).`}
           how="Mean of the country's region-quarters in each phase. Dashed: all regions."
           view={v.countryPhases(data, c)}
         />
         <ChartCard
           title={`${c.country}: ${s.excess_post.toFixed(1)} excess deaths per 100,000 a quarter after the pandemic`}
-          why={`After the pandemic ${c.country} averages ${s.excess_post.toFixed(1)} excess deaths per 100,000 a quarter, ${diff(s.excess_post, all.excess_post)} against all regions.`}
+          why={`${diff(s.excess_post, all.excess_post)} against all regions, which average ${all.excess_post.toFixed(1)}.`}
           how="Deaths above the 2015–2019 expected level, per 100,000; can be negative. Dashed: all regions."
           view={v.countryExcess(data, c)}
         />
         <ChartCard
           className="xl:col-span-2"
           title={`${c.country}: waits ${times(s.wait_2024_2019)} their 2019 level in 2024`}
-          why={`The wait was ${times(s.wait_2021_2019)} its 2019 level in 2021 and ${times(s.wait_2024_2019)} in 2024; for all regions ${times(all.wait_2021_2019)} and ${times(all.wait_2024_2019)}.`}
+          why={`In 2021 it was ${times(s.wait_2021_2019)}. All regions: ${times(all.wait_2021_2019)} in 2021 and ${times(all.wait_2024_2019)} in 2024.`}
           how="Median elective wait in weeks; mean of the region-quarters in each year."
           view={v.countryWaits(data, c)}
         />
         <ChartCard
-          title={`${c.country}: vacancies ${s.vacancy > all.vacancy ? 'above' : 'below'} all regions`}
-          why={`Vacancies average ${fmtPct(s.vacancy)} over the survey years, against ${fmtPct(all.vacancy)} for all regions.`}
+          title={`${c.country}: vacancies ${versus('vacancy')} all regions`}
+          why={`Vacancies average ${fmtPct(s.vacancy)} over the survey years (95% CI ${ciRange(c.ci.vacancy, 1)}%), against ${fmtPct(all.vacancy)} for all regions.`}
           how="Funded clinical posts vacant at the survey date; mean of the country's regions in each survey year."
           view={v.countryVacancy(data, c)}
         />
         <ChartCard
-          title={`${c.country}: burnout ${s.burnout_2024 > all.burnout_2024 ? 'above' : 'below'} all regions in 2024`}
-          why={`Burnout was ${s.burnout_2024.toFixed(1)} in 2024, against ${all.burnout_2024.toFixed(1)} for all regions.`}
+          title={`${c.country}: burnout ${versus('burnout_2024')} all regions in 2024`}
+          why={`Burnout was ${s.burnout_2024.toFixed(1)} (95% CI ${ciRange(c.ci.burnout_2024, 1)}), against ${all.burnout_2024.toFixed(1)} for all regions.`}
           how="Burnout index, 0 (none) to 100 (severe), annual staff survey; mean of the country's regions in each year."
           view={v.countryBurnout(data, c)}
         />

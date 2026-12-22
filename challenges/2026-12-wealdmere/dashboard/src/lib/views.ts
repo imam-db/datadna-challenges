@@ -85,7 +85,8 @@ export function storeChanges(d: DashboardData): View {
   const stores = [...d.reset.per_store].sort((a, b) => b.change - a.change);
   return {
     option: {
-      grid: { ...GRID, top: 8 },
+      // Past 40 names ECharts measures only some of them, so the longest store names need extra room on the left.
+      grid: { ...GRID, left: 38, top: 24, bottom: 28 },
       tooltip: {
         trigger: 'axis', axisPointer: { type: 'shadow' },
         formatter: (ps: { dataIndex: number }[]) => {
@@ -93,7 +94,7 @@ export function storeChanges(d: DashboardData): View {
           return `<b>${s.site}</b> (${s.format})<br/>${s.pre.toFixed(1)}% → ${s.post.toFixed(1)}%: ${pp(s.change)}<br/>About ${Math.round(s.headcount)} colleagues`;
         },
       },
-      xAxis: { type: 'value', axisLabel: { formatter: '{value}' }, name: 'points', nameLocation: 'end', nameTextStyle: { color: COLORS.muted } },
+      xAxis: { type: 'value', axisLabel: { formatter: '{value}' }, name: 'points', nameLocation: 'middle', nameGap: 24 },
       yAxis: { type: 'category', data: stores.map((s) => s.site), axisLabel: { fontSize: 10, interval: 0 } },
       series: [{
         type: 'bar', barWidth: '70%',
@@ -144,7 +145,7 @@ export function enpsByWave(d: DashboardData): View {
       // Colour for the two groups the title names; the rest in grey (spec 2026-12-direct-labels).
       series: groups.map((g) => {
         const color = g === 'Store' ? COLORS.accent : g === 'Contact Centre' ? COLORS.bad : OTHER;
-        return { name: g, type: 'line', symbolSize: 7, lineStyle: { width: g === 'Store' ? 3 : 1.5, color }, itemStyle: { color }, data: WAVES.map((w) => v(g, w)) };
+        return { name: g.replace('Head Office', 'HO'), type: 'line', symbolSize: 7, lineStyle: { width: g === 'Store' ? 3 : 1.5, color }, itemStyle: { color }, data: WAVES.map((w) => v(g, w)) };
       }),
     },
     table: {

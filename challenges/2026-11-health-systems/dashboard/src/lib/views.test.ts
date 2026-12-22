@@ -195,3 +195,27 @@ describe('two panels, not two axes; 95% intervals (spec 2026-12-sparklines-panel
     expect(vac.all_no_uk_ci[1]).toBeGreaterThan(0);
   });
 });
+
+describe('annotations and country intervals (docs/specs/2026-12-annotations-and-last-intervals.md)', () => {
+  const marks = (o: Obj) => (o.series as Obj[]).flatMap((s) => s.markPoint?.data ?? []) as Obj[];
+
+  it('marks the largest value of each trend, read from the data', () => {
+    const q = data.shock.quarters;
+    const [icu, ed] = marks(v.shockTrend(data).option as Obj);
+    expect(icu.coord[1]).toBe(Math.max(...q.map((x) => x.icu)));
+    expect(ed.coord[1]).toBe(Math.min(...q.map((x) => x.ed)));
+    expect(marks(v.excessTrend(data).option as Obj)[0].coord).toEqual([data.shock.excess_peak.quarter, data.shock.excess_peak.excess]);
+    expect(marks(v.burnoutVacancyByYear(data).option as Obj)[0].coord[0]).toBe(String(data.workforce.burnout_peak.year));
+    expect(marks(v.ukEuWaits(data).option as Obj)[0].value).toBe('UK passes the EU, 2022');
+  });
+
+  it('gives every country intervals that contain its own values', () => {
+    for (const c of data.by_country.countries) {
+      for (const [k, [lo, hi]] of Object.entries(c.ci)) {
+        const value = c.summary[k as keyof typeof c.ci];
+        expect(value, `${c.country} ${k}`).toBeGreaterThanOrEqual(lo);
+        expect(value, `${c.country} ${k}`).toBeLessThanOrEqual(hi);
+      }
+    }
+  });
+});

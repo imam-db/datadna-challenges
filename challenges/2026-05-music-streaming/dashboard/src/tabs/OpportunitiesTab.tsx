@@ -5,6 +5,7 @@ import { ChartCard, Panel } from '../components/ChartCard';
 import { TabShell } from '../components/TabShell';
 import { useData, useFilters } from '../store';
 import { selectionFrom } from '../lib/cubes';
+import { activeDimensions } from '../lib/filters';
 import { endMrr, fraudLever, marketLever, retentionLever, upgradeLever } from '../lib/opportunities';
 import { monthLabel } from '../lib/periods';
 import { formatCurrency } from '../lib/formatters';
@@ -75,6 +76,8 @@ export function OpportunitiesTab() {
   const assumption = target ?? (u?.monthly ? 100 : 60);
   const m = marketLever(data, sel, points);
   const f = fraudLever(data, sel);
+  // 95% intervals behind recommendation 2: computed without filters, so not shown under one.
+  const ci = activeDimensions(state).length === 0 ? data.cancellation_intervals : undefined;
   const genuine = data._population === 'genuine';
   const end = monthLabel(base.end);
 
@@ -191,16 +194,18 @@ export function OpportunitiesTab() {
           <Facts rows={[
             [r.monthlyMrrNotBack !== null ? 'Paid cancellations a month' : 'Cancellations a month', r.monthlyCancellations.toFixed(1)],
             ['MRR cancelled a month', formatCurrency(r.monthlyMrrLost)],
+            ...(ci ? [['Cancelled, 95% CI', ci.mrr_lost_per_month.ci.map(usd).join(' to ')] as [string, string]] : []),
             ...(r.monthlyMrrNotBack !== null
               ? [
                   ['Upgraded again later', `${r.cameBack} of ${Math.round(r.monthlyCancellations * r.months)}`] as [string, string],
                   ['MRR a month that did not come back', formatCurrency(r.monthlyMrrNotBack)] as [string, string],
+                  ...(ci ? [['Not back, 95% CI', ci.mrr_not_back_per_month.ci.map(usd).join(' to ')] as [string, string]] : []),
                 ]
               : []),
             ['Window', `${r.months} months to ${end}`],
           ]} />
           <Slider label="Cancellations saved" value={saved} min={0} max={50} unit="%" onChange={setSaved} />
-          <Result value={r.kept} share={r.share} caption="kept after a year" />
+          <Result value={r.kept} share={r.share} caption={`kept after a year${ci && saved > 0 ? ` · 95% CI ${ci.mrr_not_back_per_month.ci.map((x) => usd(x * 12 * (saved / 100))).join(' to ')}` : ''}`} />
         </Panel>
 
         <Panel

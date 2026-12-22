@@ -59,7 +59,7 @@ describe('App', () => {
   it('the shock tab shows excess deaths, still above zero', () => {
     show('shock');
     expect(screen.getByRole('heading', { name: /^Excess deaths peaked in 2021 Q1 and are still above zero$/ })).toBeInTheDocument();
-    expect(screen.getByText(/Mexico is the only one below it/)).toBeInTheDocument();
+    expect(screen.getByText(/Mexico is the only country below it/)).toBeInTheDocument();
   });
 
   it('the method tab lists how numbers are measured and what the data cannot show', () => {
@@ -158,5 +158,14 @@ describe('folded detail (spec 2026-12-fold-and-filtered-titles)', () => {
       expect(within(fold).getByRole('heading', { name: inside })).toBeInTheDocument();
       expect(screen.getAllByTestId('chart-card').filter((c) => !fold.contains(c))).toHaveLength(3);
     }
+  });
+
+  it('calls a country above or below all regions only when its interval says so', () => {
+    show('countries');
+    expect(screen.getByRole('heading', { name: 'United Kingdom: vacancies above all regions' })).toBeInTheDocument();
+    cleanup();
+    show('countries/Kenya');
+    expect(screen.getByRole('heading', { name: 'Kenya: vacancies not clearly different from all regions' })).toBeInTheDocument();
+    expect(screen.getAllByText(/95% CI/).length).toBeGreaterThanOrEqual(6);
   });
 });

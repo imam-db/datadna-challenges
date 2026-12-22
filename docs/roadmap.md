@@ -19,6 +19,7 @@
 | `datadna.vvizh.com` live | Done (2026-12-19) | Deployed with `wrangler deploy`; the custom domain is in `wrangler.jsonc` |
 | Connect Workers Builds (deploy on push to `main`) | Done (2026-12-19) | Build `npm run build`, deploy `npx wrangler deploy`, preview builds for other branches |
 | Link from vvizh.com Series | Done (2026-12-19) | Card with the May 2026 image links to datadna.vvizh.com |
+| Annotations, last intervals, fewer repeats | Done (2026-12-22) | [Spec](specs/2026-12-annotations-and-last-intervals.md); all three dashboards |
 | Folded detail, May titles under filters | Done (2026-12-21) | [Spec](specs/2026-12-fold-and-filtered-titles.md); six long tabs, 22 May titles |
 | Direct labels and fewer colours | Done (2026-12-21) | [Spec](specs/2026-12-direct-labels.md); November and December (May has no multi-line chart) |
 | Headline titles, short May summary, small text contrast | Done (2026-12-21) | [Spec](specs/2026-12-headlines-summary-contrast.md); all three dashboards |
