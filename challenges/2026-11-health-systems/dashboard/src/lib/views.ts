@@ -395,7 +395,7 @@ export function burnoutScatter(d: DashboardData): View {
       grid: { ...GRID, top: 40, right: 72, bottom: 28 },
       tooltip: { trigger: 'item', formatter: (p: { data: [number, number, string] }) => `${p.data[2]}<br/>Burnout ${p.data[0].toFixed(1)}, vacancies ${p.data[1].toFixed(1)}%` },
       xAxis: { type: 'value', name: 'burnout index', nameLocation: 'middle', nameGap: 24, min: Math.floor(lo / 5) * 5, max: Math.ceil(hi / 5) * 5 },
-      yAxis: pctAxis({ name: 'vacancy rate', min: 0 }),
+      yAxis: pctAxis({ name: 'vacancy rate', nameTextStyle: { align: 'left' }, min: 0 }),
       series: [
         {
           name: 'Region-years', type: 'scatter', symbolSize: 4, itemStyle: { color: COLORS.blue, opacity: 0.45 },

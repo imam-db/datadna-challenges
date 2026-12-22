@@ -55,6 +55,15 @@ export function compact(option: EChartsCoreOption, width: number): EChartsCoreOp
     });
   }
 
+  // Names on the value side of a horizontal chart: ECharts estimates their room and came out up to 20 px short,
+  // cutting off the first letters. Set it from the longest name instead, about 5.2 px a character at 10 px.
+  const names = ys.length === 1 && ys[0].type === 'category' && Array.isArray(ys[0].data) ? ys[0].data.map(String) : [];
+  if (names.length && grids.length === 1) {
+    const room = Math.min(Math.round(width * 0.32), Math.ceil(Math.max(...names.map((n) => n.length)) * 5.2));
+    const g = arr(o.grid)[0];
+    o.grid = [{ ...g, containLabel: false, left: room + 12, bottom: Number(g.bottom ?? 0) + 20 }];
+  }
+
   o.series = arr(o.series).map((s) => {
     const label = s.label as Obj | undefined;
     const many = arr(o.series).length > 2;

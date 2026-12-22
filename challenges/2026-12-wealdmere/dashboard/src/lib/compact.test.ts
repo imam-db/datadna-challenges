@@ -54,6 +54,15 @@ describe('compact chart layout for narrow screens', () => {
     expect(labels.every((l: Obj) => l.position === 'insideEndTop')).toBe(true);
   });
 
+  it('gives the names of a horizontal chart room for the longest one', () => {
+    const chart = (names: string[]) => compact({ grid: { left: 8, bottom: 8, containLabel: true }, xAxis: { type: 'value' }, yAxis: { type: 'category', data: names }, series: [] }, 300) as Obj;
+    expect(chart(['Leeds', 'York']).grid[0]).toMatchObject({ containLabel: false, left: 38, bottom: 34 });
+    // Long names are truncated at 32% of the chart, so the room stops there too.
+    const long = chart(['Kingston upon Thames High Street']);
+    expect(long.grid[0].left).toBe(96 + 12);
+    expect(long.yAxis[0].axisLabel).toMatchObject({ width: 96, overflow: 'truncate' });
+  });
+
   it('every view still produces an option', () => {
     // Views are the exports that return { option, table }; helpers such as pp take other arguments.
     const views = Object.entries(v).filter(([name, f]) => typeof f === 'function' && !['pp', 'pct'].includes(name));

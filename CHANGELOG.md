@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-22 | Chart labels no longer cut off | All dashboards wait up to 1.5 seconds for their font before drawing; on phones, horizontal charts set the room for names from the longest one (up to 19 px was missing in December) | — |
 | 2026-12-22 | October 2026 analysis, dashboard and entry | Sunrise Coffee Chain (practice): four analysis scripts, findings, a seven-tab dashboard live at `/2026-10-sunrise-coffee/dashboard/` and a fourth gallery entry; stores sell the same, rent and staffing explain 80% of the differences in profit; a calculator for new sites | [Spec](docs/specs/2026-10-sunrise-coffee.md) |
 | 2026-12-22 | Link previews, titles and sitemap per page | Every entry page and dashboard has its own title, description, canonical URL and 1200×630 preview image in the HTML as served; `sitemap.xml` lists all pages | [Spec](docs/specs/link-previews.md) |
 | 2026-12-22 | Annotations, last intervals, fewer repeats | Key points marked on the charts (peaks, the year the UK passed the EU, the December 2024 batch); 95% intervals for May recommendation 2 (lasting loss $13 of MRR a month, 95% CI $6 to $20) and the November Countries KPIs; a country is "above" or "below" all regions only when its interval says so | [Spec](docs/specs/2026-12-annotations-and-last-intervals.md) |
@@ -51,6 +52,18 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-22: chart labels no longer cut off
+
+### Fixed
+
+- May, November and December now wait up to 1.5 seconds for their font before drawing, as October did: charts measured with a fallback font gave names too little room. With a font arriving 0.7 seconds late, November and December cut off up to 7 labels on a tab; May had none.
+- On phones (charts under 420 px), horizontal charts in October, November and December take the room for their names from the longest name. ECharts' own estimate was up to 19 px short ("Kingston upon Thames" in December's store chart).
+- November: the "vacancy rate" axis name no longer starts left of its chart on phones.
+
+### Added
+
+- Smoke tests that load four tabs with a late font and fail when a label starts outside its chart; a unit test for the room given to names.
 
 ## 2026-12-22: October 2026, Sunrise Coffee Chain
 

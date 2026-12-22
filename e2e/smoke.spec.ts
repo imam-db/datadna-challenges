@@ -219,6 +219,23 @@ for (const [name, url, next] of [['May', DASHBOARD, 'Fraud & Risk'], ['December'
   });
 }
 
+// Long names at the left edge, with a font that arrives late: charts must wait for it and give the names enough room.
+for (const [name, url] of [['October stores', `${OCT}#stores`], ['November electives', `${NOV}#electives`], ['December reset', `${DEC}#reset`], ['December absence', `${DEC}#absence`]] as const) {
+  test(`${name}: no chart label is cut off at the edge`, async ({ page }) => {
+    await page.route(/fonts\.gstatic\.com/, async (r) => {
+      await new Promise((done) => setTimeout(done, 700));
+      await r.continue().catch(() => {});
+    });
+    await openDashboard(page, url);
+    await chartsDrawn(page);
+    const cut = () => page.evaluate(() => [...document.querySelectorAll('section [role="img"] svg')].flatMap((svg) => {
+      const edge = svg.getBoundingClientRect().left - 0.5;
+      return [...svg.querySelectorAll('text')].filter((t) => t.getBoundingClientRect().left < edge).map((t) => t.textContent);
+    }));
+    await expect.poll(cut).toEqual([]);
+  });
+}
+
 // Link previews (docs/specs/link-previews.md): crawlers read the HTML as served, without running JavaScript.
 const IDS = ['2026-12-wealdmere', '2026-11-health-systems', '2026-10-sunrise-coffee', '2026-05-music-streaming'];
 for (const path of ['/', ...IDS.flatMap((id) => [`/${id}/`, `/${id}/dashboard/`])]) {
