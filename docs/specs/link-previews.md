@@ -1,6 +1,6 @@
 # Link previews, titles and sitemap per page
 
-Status: in progress (2026-12-22). Applies to the gallery, the entry pages and the dashboards.
+Status: done (2026-12-22). Applies to the gallery, the entry pages and the dashboards.
 
 ## Goal
 
@@ -28,4 +28,4 @@ A link to any page shows that page's own title, finding and image on LinkedIn an
 ## Done when
 
 - [x] Unit and smoke tests pass; the build writes all pages
-- [ ] Live HTML checked on datadna.vvizh.com
+- [x] Live HTML checked on datadna.vvizh.com

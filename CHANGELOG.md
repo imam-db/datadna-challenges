@@ -58,7 +58,7 @@ All notable changes to datadna-challenges. Newest first.
 - `src/lib/meta.ts` and `scripts/build-pages.mjs`: the build writes an `index.html` per entry and adds description, canonical, Open Graph and Twitter tags to the home, entry and dashboard pages.
 - `npm run og` (`scripts/og-images.mjs`) draws the preview images in `public/og/`; a test fails when an entry's text or gallery image has changed since.
 - `sitemap.xml`, named in `robots.txt`.
-- Tests: `meta.test.ts`, and smoke tests of every page's raw HTML.
+- Tests: `meta.test.ts`, and smoke tests of every page's raw HTML. Checked on the live site the same day.
 
 ### Fixed
 - Entry pages were served with the home page's title and a canonical URL pointing to the home page.
