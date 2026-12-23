@@ -17,14 +17,17 @@ function show(hash: string) {
 }
 
 describe('App', () => {
-  it('opens on the summary with six KPIs, the trend, findings and priorities', () => {
+  it('opens on the summary with the decision, four KPIs, the trend and the findings', () => {
     render(<App data={data} />);
     expect(screen.getByRole('heading', { level: 2, name: 'Summary' })).toBeInTheDocument();
-    expect(screen.getAllByTestId('kpi-tile')).toHaveLength(6);
+    expect(screen.getAllByTestId('kpi-tile')).toHaveLength(4);
     expect(screen.getByText('24.4%')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /Store turnover fell after the reset/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Top findings' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Priorities for the 2027 people plan' })).toBeInTheDocument();
+    const decision = screen.getByRole('region', { name: 'Keep the reset and test the rota in the contact centre next' });
+    expect(within(decision).getByText('About 287')).toBeInTheDocument();
+    expect(within(decision).getByText(/95% CI 192 to 383/)).toBeInTheDocument();
+    expect(within(decision).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['#reset', '#reset', '#losing', '#losing']);
   });
 
   it.each(TABS.map((t) => [t.id, t.label]))('tab %s renders its charts and the footer', (id, label) => {
@@ -60,7 +63,7 @@ describe('App', () => {
   it('the summary shows one line per finding and priority, with the full lists folded away', () => {
     render(<App data={data} />);
     expect(screen.getByText(data.short[0].title)).toBeInTheDocument();
-    expect(screen.getByText(data.recommendations_short[0].title)).toBeInTheDocument();
+    for (const x of data.recommendations_short) expect(screen.getByTestId('decision')).toHaveTextContent(x.title.replace(/\.$/, ''));
     expect(screen.getByText('Findings and recommendations in full')).toBeInTheDocument();
     expect(data.short).toHaveLength(data.findings.length);
     expect(data.recommendations_short).toHaveLength(data.recommendations.length);
@@ -70,15 +73,15 @@ describe('App', () => {
   it('summary KPIs carry a sparkline, and the reset effect its 95% interval', () => {
     render(<App data={data} />);
     const sparks = screen.getAllByTestId('sparkline');
-    expect(sparks).toHaveLength(3);
-    expect(sparks[0].getAttribute('aria-label')).toMatch(/^Trend: [\d,]+ in 2024-01 to [\d,]+ in 2026-09$/);
+    expect(sparks).toHaveLength(2);
+    expect(sparks[0].getAttribute('aria-label')).toMatch(/^Trend: [\d.]+% in 2024-\d\d to [\d.]+% in 2026-09$/);
     expect(screen.getByText(/95% CI −21\.2 to −10\.7/)).toBeInTheDocument();
   });
 
-  it('KPI colour is a judgement: sizes are neutral, improvements green (ADR 0008)', () => {
+  it('KPI colour is a judgement: levels are neutral, improvements green (ADR 0008)', () => {
     render(<App data={data} />);
     const value = (label: string) => within(screen.getAllByTestId('kpi-tile').find((t) => t.textContent!.includes(label))!).getByText((_, el) => typeof el?.className === 'string' && el.className.includes('font-heading'));
-    expect(value('Month-end headcount')).toHaveClass('text-body');
+    expect(value('Sickness absence rate')).toHaveClass('text-body');
     expect(value('Store turnover, after the reset')).toHaveClass('text-accent');
   });
 
@@ -111,15 +114,15 @@ describe('small text is readable (spec 2026-12-headlines-summary-contrast)', () 
 import { cleanup } from '@testing-library/react';
 
 describe('folded detail (spec 2026-12-fold-and-filtered-titles)', () => {
-  it('keeps three cards open on the long tabs and folds the rest, closed', () => {
-    for (const [hash, inside] of [['reset', 'The rota and pay statements moved most; career moved least'], ['losing', 'Performance ratings barely predict who resigns']] as const) {
+  it('keeps the cards the findings rest on open and folds the rest, closed', () => {
+    for (const [hash, inside, open, folded] of [['reset', 'The rota and pay statements moved most; career moved least', 4, 3], ['losing', 'Performance ratings barely predict who resigns', 3, 4]] as const) {
       cleanup();
       show(hash);
       const fold = screen.getByTestId('more-detail');
-      expect(fold).toHaveTextContent('More detail · 4 more');
+      expect(fold).toHaveTextContent(`More detail · ${folded} more`);
       expect(fold).not.toHaveAttribute('open');
       expect(within(fold).getByRole('heading', { name: inside })).toBeInTheDocument();
-      expect(screen.getAllByTestId('chart-card').filter((c) => !fold.contains(c))).toHaveLength(3);
+      expect(screen.getAllByTestId('chart-card').filter((c) => !fold.contains(c))).toHaveLength(open);
     }
   });
 });

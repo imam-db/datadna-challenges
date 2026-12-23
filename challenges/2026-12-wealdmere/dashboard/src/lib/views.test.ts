@@ -1,4 +1,6 @@
+import { COLORS } from '../charts/echarts';
 import raw from '../generated/data.json';
+import { linked, nameAt } from './linked';
 import type { DashboardData } from './types';
 import * as v from './views';
 
@@ -32,8 +34,7 @@ describe('published data', () => {
   });
 });
 
-describe('views', () => {
-  const all: [string, (d: DashboardData) => v.View][] = [
+const all: [string, (d: DashboardData) => v.View][] = [
     ['turnoverTrend', v.turnoverTrend], ['resetBySiteType', v.resetBySiteType], ['storeChanges', v.storeChanges],
     ['storeReasons', v.storeReasons], ['enpsByWave', v.enpsByWave], ['enpsScatter', v.enpsScatter],
     ['tenureAtExit', v.tenureAtExit], ['firstYearBySource', v.firstYearBySource], ['byAgeBand', v.byAgeBand],
@@ -45,6 +46,7 @@ describe('views', () => {
     ['ratingByPeriod', v.ratingByPeriod], ['leaverTypesByPeriod', v.leaverTypesByPeriod],
   ];
 
+describe('views', () => {
   it.each(all)('%s gives a table whose rows match its columns', (_, fn) => {
     const { table } = fn(data);
     expect(table.rows.length).toBeGreaterThan(0);
@@ -109,5 +111,57 @@ describe('95% intervals (spec 2026-12-sparklines-panels-intervals)', () => {
     expect(series.some((s) => s.type === 'custom')).toBe(true);
     expect(view.table.columns).toContain('95% interval');
     for (const x of data.turnover.first_year_by_source) expect(x.ci[0] <= x.rate_pct && x.rate_pct <= x.ci[1]).toBe(true);
+  });
+});
+
+describe('charts of stores are linked (spec 2026-12-decision-first-linked-colours)', () => {
+  const stores = new Set(data.reset.per_store.map((x) => x.site));
+  const withMarks = all.map(([name, fn]) => [name, fn(data)] as const).filter(([, view]) => view.marks);
+
+  it('all three of them', () => expect(withMarks.map(([n]) => n).sort()).toEqual(['enpsScatter', 'storeChanges', 'storePreVsChange']));
+
+  it.each(withMarks)('%s: every mark is a store, drawn where the mark says', (_, view) => {
+    const o = view.option as { series: { data: unknown[] }[]; yAxis: { data?: string[] } };
+    for (const m of view.marks!) {
+      expect(stores.has(m.name), m.name).toBe(true);
+      const point = o.series[m.seriesIndex].data[m.dataIndex];
+      expect(point).toBeDefined();
+      if (Array.isArray(point)) expect(point).toContain(m.name);
+      if (o.yAxis.data) expect(o.yAxis.data[m.dataIndex]).toBe(m.name);
+    }
+  });
+
+  it('a store with several dots is not dimmed by its own other dot', () => {
+    for (const [, view] of withMarks) {
+      const names = view.marks!.map((m) => m.name);
+      const several = new Set(names).size < names.length;
+      for (const s of (view.option as { series: { emphasis: { focus: string } }[] }).series) expect(s.emphasis.focus).toBe(several ? 'none' : 'self');
+    }
+  });
+
+  it('finds the name under a mark or an axis label, and tells every listener until it leaves', () => {
+    const marks = [{ name: 'Doncaster', seriesIndex: 1, dataIndex: 4 }];
+    expect(nameAt(marks, { seriesIndex: 1, dataIndex: 4 })).toBe('Doncaster');
+    expect(nameAt(marks, { seriesIndex: 0, dataIndex: 4 })).toBeNull();
+    expect(nameAt(marks, { componentType: 'yAxis', value: 'Doncaster' })).toBe('Doncaster');
+    const seen: (string | null)[] = [];
+    const off = linked.subscribe((x) => seen.push(x));
+    linked.show('Doncaster');
+    off();
+    linked.show(null);
+    expect(seen).toEqual(['Doncaster']);
+  });
+});
+
+describe('one meaning per colour (ADR 0010)', () => {
+  const judged = ['storeChanges', 'storePreVsChange', 'enpsByWave'];
+  it.each(all)('%s: no amber or green, red only for a judgement, purple only for site types', (name, fn) => {
+    const option = fn(data).option as { series: { itemStyle?: { color?: unknown } }[] };
+    // Colours set by a function do not reach the JSON; read their source.
+    const text = JSON.stringify(option) + option.series.map((s) => (typeof s.itemStyle?.color === 'function' ? String(s.itemStyle.color(name === 'storePreVsChange' ? { data: [0, 1] } : {})) : '')).join();
+    expect(text).not.toContain(COLORS.warn);
+    expect(text).not.toContain(COLORS.accent);
+    expect(text.includes(COLORS.bad)).toBe(judged.includes(name));
+    expect(text.includes(COLORS.purple)).toBe(name === 'headcountByMonth');
   });
 });

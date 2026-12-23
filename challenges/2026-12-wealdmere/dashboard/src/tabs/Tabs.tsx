@@ -1,6 +1,8 @@
 import { ChartCard, Kpi } from '../components/Card';
+import { Decision } from '../components/Decision';
 import { MoreDetail } from '../components/MoreDetail';
 import { facts, words } from '../lib/facts';
+import { ciRange } from '../lib/panels';
 import type { DashboardData, Item } from '../lib/types';
 import * as v from '../lib/views';
 
@@ -9,8 +11,6 @@ const signed = (x: number) => `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(1)}`;
 /** "95% CI −21.2 to −10.7" */
 const num = (x: number) => `${x < 0 ? '−' : ''}${Math.abs(x).toFixed(1)}`;
 const ci = (c: [number, number]) => `95% CI ${num(c[0])} to ${num(c[1])}`;
-/** Month-end headcount across all site types. */
-const total = (row: Record<string, number | string>) => Object.entries(row).reduce((a, [key, v]) => a + (key !== 'month' && typeof v === 'number' ? v : 0), 0);
 const storeMonths = (data: DashboardData) => data.reset.monthly.filter((x) => x.group === 'Stores');
 
 function List({ title, items }: { title: string; items: Item[] }) {
@@ -29,32 +29,51 @@ function List({ title, items }: { title: string; items: Item[] }) {
   );
 }
 
+/** The first priority with its effect in people, then the three a number can stand next to; the data has no costs. */
+function Plan({ data }: { data: DashboardData }) {
+  const [reset, career, referrals, young, ...rest] = data.recommendations_short;
+  const f = facts(data);
+  const { value } = data.reset;
+  return (
+    <Decision
+      first={{
+        ...reset, value: `About ${value.avoided_per_year}`, unit: `fewer store resignations a year than if stores had followed the sites without the reset (95% CI ${value.avoided_ci[0]} to ${value.avoided_ci[1]})`,
+        href: '#reset', link: 'See the evidence',
+      }}
+      heading="Next in the 2027 people plan"
+      next={[
+        { ...career, value: fmtPct(f.careerShareAfter, 0), unit: `of store resignations are for career progression, ${fmtPct(f.careerShareBefore, 0)} before the reset`, href: '#reset', link: 'See the reasons' },
+        { ...referrals, value: fmtPct(f.referral.rate_pct), unit: `of referrals resign in their first year (95% CI ${ciRange(f.referral.ci, 1)}%), against ${fmtPct(f.jobBoard.rate_pct)} of job-board hires (${ciRange(f.jobBoard.ci, 1)}%)`, href: '#losing', link: 'See the channels' },
+        { ...young, value: fmtPct(f.cmp1824.post), unit: `a year is the voluntary turnover of 18–24-year-olds at the sites without the reset, against ${fmtPct(f.store1824.post)} in stores`, href: '#losing', link: 'See the ages' },
+      ]}
+    >
+      Also in the plan: {rest.map((x, i) => <span key={x.title}>{i > 0 && ' '}<strong className="font-medium text-body">{x.title}</strong> {x.text}</span>)}
+    </Decision>
+  );
+}
+
 export function SummaryTab({ data }: { data: DashboardData }) {
   const k = data.kpis;
-  const hc = data.turnover.headcount_monthly;
   const stores = storeMonths(data);
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Kpi label="Month-end headcount" value={k.headcount.toLocaleString('en-GB')} caption="30 September 2026"
-          spark={{ values: hc.map((x) => total(x)), labels: hc.map((x) => x.month), digits: 0 }} />
+      <Plan data={data} />
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Kpi label="Store turnover, after the reset" value={fmtPct(k.store_post_pct)} caption={`from ${fmtPct(k.store_pre_pct)} before; voluntary, annualised`} tone="good"
           spark={{ values: stores.map((x) => x.rolling3_pct), labels: stores.map((x) => x.month), unit: '%' }} />
         <Kpi label="Beyond the comparison sites" value={`${signed(k.did_pp)} pts`} caption={`${ci(data.reset.did_ci)}; they moved ${fmtPct(k.comparison_pre_pct)} → ${fmtPct(k.comparison_post_pct)}`} tone="good" />
         <Kpi label="Resign in their first year" value={fmtPct(k.first_year_share_pct)} caption="of voluntary leavers, Jan 2024 – Sep 2026" tone="warn" />
-        <Kpi label="Sickness absence rate" value={fmtPct(k.absence_rate_pct, 2)} caption="days lost ÷ days available"
+        <Kpi label="Sickness absence rate" value={fmtPct(k.absence_rate_pct, 2)} caption={`days lost ÷ days available; ${fmtPct(facts(data).dcNight, 2)} on distribution centre nights`}
           spark={{ values: data.absence.by_year_quarter.map((x) => x.rate_pct), labels: data.absence.by_year_quarter.map((x) => `${x.year} Q${x.quarter}`), unit: '%', digits: 2 }} />
-        <Kpi label="Median gender pay gap" value={fmtPct(k.pay_gap_pct)} caption="base hourly pay, 30 April 2026" tone="warn" />
       </div>
-      <ChartCard
-        title="Store turnover fell after the reset; the sites without it stayed where they were"
-        why="The Store Rota and Pay Reset ran from April to June 2025. The distribution centres and the contact centre did not take part."
-        how="Voluntary leaving rows ÷ month-end headcount rows × 12, rolling three months. Comparison sites: distribution centres and the contact centre."
-        view={v.turnoverTrend(data)} height={300}
-      />
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <ChartCard
+          title="Store turnover fell after the reset; the sites without it stayed where they were"
+          why="The Store Rota and Pay Reset ran from April to June 2025. The distribution centres and the contact centre did not take part."
+          how="Voluntary leaving rows ÷ month-end headcount rows × 12, rolling three months. Comparison sites: distribution centres and the contact centre."
+          view={v.turnoverTrend(data)} height={360}
+        />
         <List title="Top findings" items={data.short} />
-        <List title="Priorities for the 2027 people plan" items={data.recommendations_short} />
       </div>
       <details className="rounded-xl border border-line bg-surface p-4">
         <summary className="cursor-pointer text-sm font-medium text-body">Findings and recommendations in full</summary>
@@ -90,8 +109,8 @@ export function ResetTab({ data }: { data: DashboardData }) {
       <ChartCard
         title={`Turnover fell in ${f.storesFell} of ${f.storeCount} stores`}
         why={`The biggest falls were in stores that had the highest turnover before; the ${words(f.storesRose)} that rose are mostly small stores, where one or two leavers move the rate a lot.`}
-        how="Post-Reset minus Pre-Reset, in points. Dashed line: the change at the comparison sites."
-        view={v.storeChanges(data)} height={880} className="xl:row-span-2"
+        how="Post-Reset minus Pre-Reset, in points. Red: rose. Dashed line: the change at the comparison sites."
+        view={v.storeChanges(data)} height={1270} className="xl:row-span-3"
       />
       <ChartCard
         title="Stores stopped losing people over pay and hours; career progression is now the top reason"
@@ -99,15 +118,15 @@ export function ResetTab({ data }: { data: DashboardData }) {
         how="Store voluntary leavers by recorded reason, per 100 colleagues a year (leavers ÷ month-end headcount rows × 12 × 100). The table adds the comparison sites."
         view={v.storeReasons(data)}
       />
+      <ChartCard
+        title="The stores with the highest turnover before fell most"
+        why={`Turnover before and the change after correlate at ${f.preChangeCorr.toFixed(2)}. Part of that is regression to the mean; the stores that rose (red) are mostly small, where one or two leavers move the rate a lot.`}
+        how="Each dot is a store, sized by its average headcount. Horizontal: Pre-Reset voluntary turnover. Vertical: Post-Reset minus Pre-Reset, in points; dashed line at no change."
+        view={v.storePreVsChange(data)} height={340}
+      />
     </div>
-    <MoreDetail count={4}>
+    <MoreDetail count={3}>
       <div className="grid gap-4 xl:grid-cols-2">
-        <ChartCard
-          title="The stores with the highest turnover before fell most"
-          why={`Turnover before and the change after correlate at ${f.preChangeCorr.toFixed(2)}. Part of that is regression to the mean; the stores that rose (red) are mostly small, where one or two leavers move the rate a lot.`}
-          how="Each dot is a store, sized by its average headcount. Horizontal: Pre-Reset voluntary turnover. Vertical: Post-Reset minus Pre-Reset, in points; dashed line at no change."
-          view={v.storePreVsChange(data)} height={340}
-        />
         <ChartCard
           title="Store eNPS turned positive after the reset; the contact centre stays lowest"
           why={`Store eNPS went from ${signed(f.enpsBefore)} to ${signed(f.enpsAfter)}, driven by the rota and pay statements.`}
@@ -144,7 +163,7 @@ export function LosingTab({ data }: { data: DashboardData }) {
       <ChartCard
         title={`${fmtPct(t.first_year_share_pct)} of resignations come in the first year`}
         why={`${fmtPct(t.first_year_share_pct)} of the ${t.voluntary_leavers.toLocaleString('en-GB')} voluntary leavers left within a year, ${f.underThreeMonths.toLocaleString('en-GB')} of them within three months.`}
-        how="Days from hire_date to termination_date, voluntary leavers who left between January 2024 and September 2026. Red: the first year."
+        how="Days from hire_date to termination_date, voluntary leavers who left between January 2024 and September 2026. Blue: the first year."
         view={v.tenureAtExit(data)}
       />
       <ChartCard

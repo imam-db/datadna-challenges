@@ -184,6 +184,66 @@ test('October: a store in a chart is marked in the others and opens its page', a
   await expect(page.getByRole('combobox', { name: 'Store' })).toBeInViewport();
 });
 
+test('November: a country in a chart is marked in the others and opens its page', async ({ page }, info) => {
+  await openDashboard(page, `${NOV}#electives`);
+  await chartsDrawn(page);
+  const card = page.getByTestId('chart-card').nth(0);
+  const name = card.locator('svg text', { hasText: /^Ireland$/ });
+  await name.scrollIntoViewIfNeeded();
+  if (info.project.name === 'phone') {
+    await name.tap();
+    await card.getByRole('link', { name: 'Open Ireland →' }).click();
+  } else {
+    // The other bars of the linked chart step back.
+    const other = page.getByTestId('chart-card').filter({ hasText: 'Tax-funded systems ended 2024' });
+    const dimmed = () => other.locator('svg path[fill-opacity^="0.3"]').count();
+    expect(await dimmed()).toBe(0);
+    await name.hover();
+    await expect.poll(dimmed).toBe(11);
+    await name.click();
+  }
+  await expect(page).toHaveURL(/#countries\/Ireland$/);
+  await expect(page.getByRole('combobox', { name: 'Country' })).toHaveValue('Ireland');
+  await expect(page.getByRole('combobox', { name: 'Country' })).toBeInViewport();
+});
+
+test('December: pointing at a store marks it in the other chart', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'needs a pointer');
+  await openDashboard(page, `${DEC}#reset`);
+  await chartsDrawn(page);
+  const card = (title: string) => page.getByTestId('chart-card').filter({ hasText: title });
+  const label = card('The stores with the highest turnover before').locator('svg text', { hasText: /^Hammersmith$/ });
+  await expect(label).toHaveCount(0);
+  await card('Turnover fell in 50 of 60 stores').locator('svg text', { hasText: /^Hammersmith$/ }).hover();
+  await expect(label).toHaveCount(1);
+});
+
+test('May: pointing at an artist marks their track in the other chart', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'needs a pointer');
+  await openDashboard(page, `${DASHBOARD}#fraud`);
+  await chartsDrawn(page);
+  const outlined = page.getByRole('region', { name: 'The biggest hits are played almost only by flagged accounts' }).locator('svg path[stroke="#e8e8e8"]');
+  await expect(outlined).toHaveCount(0);
+  await page.getByRole('region', { name: "Flagged accounts bring most of the top artists' revenue" }).locator('svg text', { hasText: /^Cat Stevens$/ }).hover();
+  await expect(outlined).toHaveCount(2);
+});
+
+for (const [name, url, decision] of [
+  ['May', DASHBOARD, 'Report every number with and without fraud-flagged users'],
+  ['November', NOV, "Find the UK's own cause for slow waits before funding any one"],
+  ['December', DEC, 'Keep the reset and test the rota in the contact centre next'],
+] as const) {
+  test(`${name}: opens with the decision, and its links lead to a tab`, async ({ page }) => {
+    await openDashboard(page, url);
+    const box = page.getByRole('region', { name: decision });
+    await expect(box).toBeVisible();
+    const link = box.getByRole('link').first();
+    const href = await link.getAttribute('href');
+    await link.click();
+    await expect(page.getByRole('tabpanel')).toHaveId(`tab-${href!.slice(1)}`);
+  });
+}
+
 test('October: the new-site calculator follows its presets', async ({ page }) => {
   await openDashboard(page, `${OCT}#sites`);
   const profit = page.getByText('Net profit a month', { exact: true }).locator('xpath=..').locator('dd');

@@ -17,15 +17,17 @@ function show(hash: string) {
 }
 
 describe('App', () => {
-  it('opens on the summary with six KPIs, the trend, findings and recommendations', () => {
+  it('opens on the summary with the decision, four KPIs, the trend and the findings', () => {
     render(<App data={data} />);
     expect(screen.getByRole('heading', { level: 2, name: 'Summary' })).toBeInTheDocument();
-    expect(screen.getAllByTestId('kpi-tile')).toHaveLength(6);
-    expect(screen.getByText('81.8%')).toBeInTheDocument();
-    expect(screen.getByText('1.35×')).toBeInTheDocument();
+    expect(screen.getAllByTestId('kpi-tile')).toHaveLength(4);
+    const decision = screen.getByRole('region', { name: "Find the UK's own cause for slow waits before funding any one" });
+    expect(within(decision).getByText('1.99×')).toBeInTheDocument();
+    expect(within(decision).getByText(/1\.35× as long \(95% CI 1\.\d\d–1\.\d\d\)/)).toBeInTheDocument();
+    expect(within(decision).getByText('10.8 points')).toBeInTheDocument();
+    expect(within(decision).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['#electives', '#workforce', '#shock', '#electives']);
     expect(screen.getByRole('img', { name: /Intensive care emptied again after the pandemic/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Top findings' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Recommendations for the board' })).toBeInTheDocument();
   });
 
   it.each(TABS.map((t) => [t.id, t.label]))('tab %s renders its charts and the footer', (id, label) => {
@@ -80,7 +82,9 @@ describe('App', () => {
     });
     expect(screen.getByRole('combobox', { name: 'Country' })).toHaveValue('New Zealand');
     expect(screen.getByRole('heading', { name: /^New Zealand: waits .+× their 2019 level in 2024$/ })).toBeInTheDocument();
-    expect(screen.getByRole('table', { name: 'Key measures for every country' })).toBeInTheDocument();
+    const table = screen.getByRole('table', { name: 'Key measures for every country' });
+    expect(within(table).getAllByRole('link')).toHaveLength(32); // every country, not "All regions"
+    expect(within(table).getByRole('link', { name: 'New Zealand' })).toHaveAttribute('href', '#countries/New%20Zealand');
   });
 
   it('the electives tab says vacancies and spending do not explain recovery, and method has the weighting check', () => {
@@ -98,7 +102,7 @@ describe('App', () => {
   it('the summary shows one line per finding and priority, with the full lists folded away', () => {
     render(<App data={data} />);
     expect(screen.getByText(data.short[0].title)).toBeInTheDocument();
-    expect(screen.getByText(data.recommendations_short[0].title)).toBeInTheDocument();
+    for (const x of data.recommendations_short) expect(screen.getByTestId('decision')).toHaveTextContent(x.title.replace(/\.$/, ''));
     expect(screen.getByText('Findings and recommendations in full')).toBeInTheDocument();
     expect(data.short).toHaveLength(data.findings.length);
     expect(data.recommendations_short).toHaveLength(data.recommendations.length);
@@ -115,8 +119,8 @@ describe('App', () => {
   it('summary KPIs carry a sparkline that says where the trend went', () => {
     render(<App data={data} />);
     const sparks = screen.getAllByTestId('sparkline');
-    expect(sparks).toHaveLength(6);
-    expect(sparks[0].getAttribute('aria-label')).toMatch(/^Trend: .+% in 2018 Q1 to .+% in 2024 Q4$/);
+    expect(sparks).toHaveLength(4);
+    expect(sparks[1].getAttribute('aria-label')).toMatch(/^Trend: .+% in 2018 Q1 to .+% in 2024 Q4$/);
   });
 
   it('an unknown hash falls back to the summary', () => {
@@ -148,15 +152,15 @@ describe('small text is readable (spec 2026-12-headlines-summary-contrast)', () 
 import { cleanup } from '@testing-library/react';
 
 describe('folded detail (spec 2026-12-fold-and-filtered-titles)', () => {
-  it('keeps three cards open on the long tabs and folds the rest, closed', () => {
-    for (const [hash, inside] of [['shock', 'Readmissions and length of stay did not move in any phase'], ['electives', 'The health system model does not explain who recovered']] as const) {
+  it('keeps the cards the findings rest on open and folds the rest, closed', () => {
+    for (const [hash, inside, open, folded] of [['shock', 'Readmissions and length of stay did not move in any phase', 3, 5], ['electives', 'The health system model does not explain who recovered', 4, 4]] as const) {
       cleanup();
       show(hash);
       const fold = screen.getByTestId('more-detail');
-      expect(fold).toHaveTextContent('More detail · 5 more');
+      expect(fold).toHaveTextContent(`More detail · ${folded} more`);
       expect(fold).not.toHaveAttribute('open');
       expect(within(fold).getByRole('heading', { name: inside })).toBeInTheDocument();
-      expect(screen.getAllByTestId('chart-card').filter((c) => !fold.contains(c))).toHaveLength(3);
+      expect(screen.getAllByTestId('chart-card').filter((c) => !fold.contains(c))).toHaveLength(open);
     }
   });
 

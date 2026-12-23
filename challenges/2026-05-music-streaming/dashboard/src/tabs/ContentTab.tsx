@@ -7,7 +7,7 @@ import { selectionFrom } from '../lib/cubes';
 import { genreRows } from '../lib/views';
 import { aggregatePlaylists, overindexRows, topN } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
-import { GRID, fmtCompact, tipRows } from '../charts/common';
+import { CONTEXT, GRID, SUBJECT, fmtCompact, tipRows } from '../charts/common';
 import { twoPanels } from '../lib/panels';
 import { formatCurrency, formatPercent } from '../lib/formatters';
 
@@ -93,7 +93,7 @@ export function ContentTab() {
             },
             xAxis: { type: 'value', axisLabel: { formatter: fmtCompact } },
             yAxis: { type: 'category', data: genres.map((g) => String(g.genre)) },
-            series: [{ type: 'bar', barWidth: 14, data: genres.map((g) => n(g.plays)), itemStyle: { color: COLORS.accent } }],
+            series: [{ type: 'bar', barWidth: 14, data: genres.map((g) => n(g.plays)), itemStyle: { color: SUBJECT } }],
           })}
         />
         <ChartCard
@@ -109,7 +109,7 @@ export function ContentTab() {
             yAxis: { type: 'value', axisLabel: { formatter: '{value}%' } },
             series: algo.map((r, i) => ({
               name: String(r.label), type: 'bar', data: [n(r.skip_rate) * 100, n(r.discovery_rate) * 100],
-              itemStyle: { color: i === 0 ? COLORS.slate : COLORS.accent }, label: { show: true, position: 'top', color: COLORS.body, formatter: (p: { value: number }) => `${p.value.toFixed(1)}%` },
+              itemStyle: { color: i === 0 ? CONTEXT : SUBJECT }, label: { show: true, position: 'top', color: COLORS.body, formatter: (p: { value: number }) => `${p.value.toFixed(1)}%` },
             })),
           })}
           note={algo.map((r) => `${r.label}: ${n(r.plays_per_track).toFixed(0)} plays per track`).join(' · ')}
@@ -134,8 +134,8 @@ export function ContentTab() {
             xAxis: { type: 'category', data: playlists.map((g) => g.group) },
             yAxis: { type: 'value' },
             series: [
-              { name: 'Avg plays', type: 'bar', data: playlists.map((g) => Math.round(g.avg_plays)), itemStyle: { color: COLORS.accent } },
-              { name: 'Avg listeners', type: 'bar', data: playlists.map((g) => Math.round(g.avg_listeners)), itemStyle: { color: COLORS.blue } },
+              { name: 'Avg plays', type: 'bar', data: playlists.map((g) => Math.round(g.avg_plays)), itemStyle: { color: SUBJECT } },
+              { name: 'Avg listeners', type: 'bar', data: playlists.map((g) => Math.round(g.avg_listeners)), itemStyle: { color: CONTEXT } },
             ],
           })}
         />
@@ -167,7 +167,7 @@ export function ContentTab() {
             visualMap: {
               min: 0, max: 2, calculable: false, orient: 'horizontal', left: 'center', bottom: 0, itemWidth: 10, itemHeight: 140,
               text: ['2×+', '0×'], textStyle: { color: COLORS.muted },
-              inRange: { color: ['#3b6ea5', '#16231c', COLORS.accent] },
+              inRange: { color: ['#56646b', '#16231c', '#17699a'] },
             },
             series: [{
               type: 'heatmap',
@@ -185,8 +185,8 @@ export function ContentTab() {
           build={() => ({
             tooltip: { trigger: 'axis' },
             ...twoPanels(years.map((y) => String(y.release_year)),
-              { name: 'Average plays per track', yAxis: { axisLabel: { formatter: fmtCompact } }, series: [{ name: 'Avg plays per track', type: 'line', data: years.map((y) => Math.round(n(y.avg_plays))), lineStyle: { color: COLORS.accent, width: 2 }, itemStyle: { color: COLORS.accent } }] },
-              { name: 'Average skip rate', yAxis: { axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` }, scale: true }, series: [{ name: 'Avg skip rate', type: 'line', data: years.map((y) => n(y.avg_skip_rate)), lineStyle: { color: COLORS.blue, width: 2 }, itemStyle: { color: COLORS.blue } }] }),
+              { name: 'Average plays per track', yAxis: { axisLabel: { formatter: fmtCompact } }, series: [{ name: 'Avg plays per track', type: 'line', data: years.map((y) => Math.round(n(y.avg_plays))), lineStyle: { color: SUBJECT, width: 2 }, itemStyle: { color: SUBJECT } }] },
+              { name: 'Average skip rate', yAxis: { axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` }, scale: true }, series: [{ name: 'Avg skip rate', type: 'line', data: years.map((y) => n(y.avg_skip_rate)), lineStyle: { color: SUBJECT, width: 2 }, itemStyle: { color: SUBJECT } }] }),
           })}
         />
       </div>

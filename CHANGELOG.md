@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-23 | May, November and December: decision first, linked charts, one meaning per colour | The October change applied to the other three: the first tab opens with the first recommendation and a number for each next one; countries (November), stores (December) and artists (May) are marked in the other charts, and a country opens its page; blue is the subject, grey the comparison | [Spec](docs/specs/2026-12-decision-first-linked-colours.md), [ADR 0010](docs/adr/0010-one-meaning-per-chart-colour.md) |
 | 2026-12-23 | October 2026: decision first, linked charts, one meaning per colour | The Summary opens with the decision and three actions with their value a year; pointing at a store marks it in the other charts and selecting it opens its page; blue is the subject, grey the comparison, red and green a judgement | [Spec](docs/specs/2026-10-sunrise-coffee.md#2026-12-23-the-decision-first-linked-charts-one-meaning-per-colour), [ADR 0010](docs/adr/0010-one-meaning-per-chart-colour.md) |
 | 2026-12-22 | October 2026: one store, a range, what 80% means | A "One store" tab with a picker shows what sales, rent and staffing add to a store's profit; the new-site calculator gives a 95% range and the months with a loss; the 80% is explained as partly arithmetic, with the exact split (staffing 63.5%, rent 22.7%, sales 13.9%) | [Spec](docs/specs/2026-10-sunrise-coffee.md#later-on-2026-12-22-one-store-a-range-and-what-80-means) |
 | 2026-12-22 | Chart labels no longer cut off | All dashboards wait up to 1.5 seconds for their font before drawing; on phones, horizontal charts set the room for names from the longest one (up to 19 px was missing in December) | — |
@@ -54,6 +55,27 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-23: May, November and December, decision first, linked charts, one meaning per colour
+
+### Added
+
+- The first tab of each dashboard opens with the decision and the next actions, each with its number, interval or condition and a link to the evidence. December: about 287 fewer store resignations a year (95% CI 192 to 383). November: the UK's wait at 1.99 times its 2019 level. May: $4,032 of MRR a month from flagged users, about $39 a month from a retention offer (95% CI $19 to $60), at most about $526 from upgrades.
+- Linked charts: pointing at a country (November), a store (December) or an artist (May) marks it in the other charts of the tab. In November selecting a country opens its page, and tables link every country.
+- Unit tests for the links and for ADR 0010; smoke tests for the links and the decision in each dashboard.
+
+### Changed
+
+- Four KPIs instead of six on the first tab, and the findings next to the chart. May's health scorecard sits in one row under them.
+- Charts recoloured under ADR 0010: no green or amber; red only for stores that rose and the contact centre (December) and flagged accounts (May). Lines of six WHO regions use four colours, then the same dashed.
+- November and December: the short recommendations no longer repeat the number that now stands above them.
+- December's turnover before against change, and November's tax-funded systems, moved out of "More detail" to sit next to the chart they are linked with.
+- November Countries: the first chart's title is about emergency departments, the line drawn in blue.
+- Gallery images, their descriptions and the link previews of the three entries.
+
+### Fixed
+
+- November: the axis name under "No region is rising much faster than the others" was cut off.
 
 ## 2026-12-23: October 2026, decision first, linked charts, one meaning per colour
 

@@ -11,9 +11,12 @@ import { fraudShareInHours, indexAgainst } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
 import { GRID, dimStyle, pctValue, tipRows } from '../charts/common';
 import { formatCurrency, formatPercent } from '../lib/formatters';
+import type { Mark } from '../lib/linked';
 import { artistLeakSummary, artistLeakage, flaggedShareOf, trackLeakage } from '../lib/leakage';
 
 const n = (v: unknown) => (typeof v === 'number' ? v : 0);
+/** An artist pointed at in the other card: both parts of the bar get an outline, so flagged stays red. */
+const LINKED = { itemStyle: { borderColor: COLORS.body, borderWidth: 1.5 } };
 const wideScreen = () => typeof window === 'undefined' || typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 768px)').matches;
 
 // Thresholds as set in analysis/scripts/05_fraud_risk.py.
@@ -51,6 +54,10 @@ export function FraudTab() {
   const artistLeaks = artistLeakage(data.artist_performance, data.non_fraud?.artist_performance);
   const artistSummary = artistLeakSummary(artistLeaks, 20);
   const artistsShown = artistLeaks.slice(0, 15).reverse();
+  // The two cards show the same artists: pointing at a track marks its artist, and the other way round.
+  const bothParts = (name: string, axis: string, dataIndex: number): Mark[] => [0, 1].map((seriesIndex) => ({ name, axis, seriesIndex, dataIndex }));
+  const trackMarks = leaksShown.flatMap((l, i) => bothParts(l.artist, l.title, i));
+  const artistMarks = artistsShown.flatMap((l, i) => bothParts(l.artist, l.artist, i));
   const allSessions = data.headline_numbers?.total_sessions;
   const otherSessions = data.non_fraud?.headline_numbers?.total_sessions;
   const overallShare = allSessions && otherSessions != null ? (1 - otherSessions / allSessions) * 100 : null;
@@ -140,12 +147,13 @@ export function FraudTab() {
           why="Royalties are paid per play. For the 15 most-played tracks, plays from fraud-flagged accounts against plays from other users. Most of the biggest hits' royalties go to flagged listening."
           raw={data.non_fraud?.track_performance}
           rows={leaks}
+          marks={trackMarks}
           supports={[]}
           height={400}
           note={
             top20Share != null && overallShare != null ? (
               <>
-                Flagged accounts make up <span className="text-bad">{formatPercent(top20Share, { inputRange: '0-100', precision: 1 })}</span> of the plays of the top 20 tracks, against {formatPercent(overallShare, { inputRange: '0-100', precision: 1 })} of all plays.
+                Flagged accounts make up <span className="text-bad">{formatPercent(top20Share, { inputRange: '0-100', precision: 1 })}</span> of the plays of the top 20 tracks, against {formatPercent(overallShare, { inputRange: '0-100', precision: 1 })} of all plays. Point at a track to find its artist in the other chart.
               </>
             ) : undefined
           }
@@ -165,11 +173,11 @@ export function FraudTab() {
               },
             },
             xAxis: { type: 'value', axisLabel: { formatter: (v: number) => v.toLocaleString('en-US') } },
-            yAxis: { type: 'category', data: leaksShown.map((l) => l.title), axisLabel: { width: 180, overflow: 'truncate' } },
+            yAxis: { type: 'category', data: leaksShown.map((l) => l.title), triggerEvent: true, axisLabel: { width: 180, overflow: 'truncate' } },
             series: [
-              { name: 'From flagged accounts', type: 'bar', stack: 'plays', barWidth: 14, data: leaksShown.map((l) => l.flaggedPlays), itemStyle: { color: COLORS.bad } },
+              { name: 'From flagged accounts', type: 'bar', stack: 'plays', emphasis: LINKED, barWidth: 14, data: leaksShown.map((l) => l.flaggedPlays), itemStyle: { color: COLORS.bad } },
               {
-                name: 'From other users', type: 'bar', stack: 'plays', data: leaksShown.map((l) => l.otherPlays), itemStyle: { color: COLORS.slate },
+                name: 'From other users', type: 'bar', stack: 'plays', emphasis: LINKED, data: leaksShown.map((l) => l.otherPlays), itemStyle: { color: COLORS.slate },
                 label: { show: true, position: 'right', color: COLORS.muted, fontSize: 10, formatter: (p: { dataIndex: number }) => `${Math.round(leaksShown[p.dataIndex].flaggedPct)}%` },
               },
             ],
@@ -180,12 +188,13 @@ export function FraudTab() {
           why="The 15 highest-earning artists, their session revenue split into revenue from fraud-flagged accounts and from other users. Royalties are paid out of this revenue; the data has no royalty rate, so the card shows revenue, not payouts. The note counts every artist, not only these 15."
           raw={data.non_fraud?.artist_performance}
           rows={artistsShown}
+          marks={artistMarks}
           supports={[]}
           height={400}
           note={
             artistSummary.topShare != null && artistSummary.allShare != null ? (
               <>
-                Flagged accounts bring <span className="text-bad">{formatPercent(artistSummary.topShare, { inputRange: '0-100', precision: 1 })}</span> of the revenue of the {artistSummary.top} highest-earning artists, against {formatPercent(artistSummary.allShare, { inputRange: '0-100', precision: 1 })} of all revenue. {artistSummary.overHalf} of {artistSummary.artists} artists get more than half their revenue from flagged accounts, {artistSummary.overNinety} more than 90%.
+                Flagged accounts bring <span className="text-bad">{formatPercent(artistSummary.topShare, { inputRange: '0-100', precision: 1 })}</span> of the revenue of the {artistSummary.top} highest-earning artists, against {formatPercent(artistSummary.allShare, { inputRange: '0-100', precision: 1 })} of all revenue. {artistSummary.overHalf} of {artistSummary.artists} artists get more than half their revenue from flagged accounts, {artistSummary.overNinety} more than 90%. Point at an artist to find their tracks in the other chart.
               </>
             ) : undefined
           }
@@ -205,11 +214,11 @@ export function FraudTab() {
               },
             },
             xAxis: { type: 'value', axisLabel: { formatter: (v: number) => formatCurrency(v, { precision: 0 }) } },
-            yAxis: { type: 'category', data: artistsShown.map((l) => l.artist), axisLabel: { width: 150, overflow: 'truncate' } },
+            yAxis: { type: 'category', data: artistsShown.map((l) => l.artist), triggerEvent: true, axisLabel: { width: 150, overflow: 'truncate' } },
             series: [
-              { name: 'From flagged accounts', type: 'bar', stack: 'revenue', barWidth: 14, data: artistsShown.map((l) => Number(l.flaggedRevenue.toFixed(2))), itemStyle: { color: COLORS.bad } },
+              { name: 'From flagged accounts', type: 'bar', stack: 'revenue', emphasis: LINKED, barWidth: 14, data: artistsShown.map((l) => Number(l.flaggedRevenue.toFixed(2))), itemStyle: { color: COLORS.bad } },
               {
-                name: 'From other users', type: 'bar', stack: 'revenue', data: artistsShown.map((l) => Number(l.otherRevenue.toFixed(2))), itemStyle: { color: COLORS.slate },
+                name: 'From other users', type: 'bar', stack: 'revenue', emphasis: LINKED, data: artistsShown.map((l) => Number(l.otherRevenue.toFixed(2))), itemStyle: { color: COLORS.slate },
                 label: { show: true, position: 'right', color: COLORS.muted, fontSize: 10, formatter: (p: { dataIndex: number }) => `${Math.round(artistsShown[p.dataIndex].flaggedPct)}%` },
               },
             ],
@@ -237,7 +246,7 @@ export function FraudTab() {
               },
               xAxis: { type: 'category', data: hourly.map((r) => String(r.hour)), splitArea: { show: false } },
               yAxis: { type: 'category', data: ['Fraud share'], show: false },
-              visualMap: { min: 0, max: 100, orient: 'horizontal', left: 'center', bottom: 0, itemWidth: 10, itemHeight: 140, text: ['100%', '0%'], textStyle: { color: COLORS.muted }, inRange: { color: ['#12261c', '#7a5b2a', COLORS.bad] } },
+              visualMap: { min: 0, max: 100, orient: 'horizontal', left: 'center', bottom: 0, itemWidth: 10, itemHeight: 140, text: ['100%', '0%'], textStyle: { color: COLORS.muted }, inRange: { color: ['#1c2326', '#7a3d3d', COLORS.bad] } },
               series: [{
                 type: 'heatmap', data: hourly.map((r, i) => [i, 0, r.fraud_pct]), tooltip: { valueFormatter: pctValue },
                 // 24 cells do not leave room for labels on a phone; the colour scale and tooltip still carry the value.

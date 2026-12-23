@@ -1,4 +1,5 @@
 import { ChartCard, DataTable, Kpi } from '../components/Card';
+import { Decision } from '../components/Decision';
 import { MoreDetail } from '../components/MoreDetail';
 import { facts, listOf } from '../lib/facts';
 import type { DashboardData, Item } from '../lib/types';
@@ -28,34 +29,55 @@ function List({ title, items }: { title: string; items: Item[] }) {
   );
 }
 
+/** The first recommendation with the size of the problem, then the next three; the data has no costs to value them with. */
+function Plan({ data }: { data: DashboardData }) {
+  const [waits, burnout, flow, fast, ...rest] = data.recommendations_short;
+  const f = facts(data);
+  const { corr } = data.workforce;
+  const gap = data.shock.intervals.ed_gap_post_pre;
+  const recovered = [...new Set(data.electives.nordic_de_h2_2022.map((x) => x.country))];
+  return (
+    <Decision
+      first={{
+        ...waits, value: times(f.uk2024.uk_vs_2019), unit: `the UK's elective wait in 2024 against its own 2019 wait; the EU's is ${times(f.uk2024.eu_vs_2019)}, so the UK waits ${times(f.uk2024.uk_to_eu)} as long (${ci(data.electives.uk_to_eu_2024_ci)})`,
+        href: '#electives', link: 'See the evidence',
+      }}
+      heading="Next for the board"
+      next={[
+        { ...burnout, value: `r = ${corr.within_countries.toFixed(2)}`, unit: `between burnout and vacancies within countries (${ci(corr.within_countries_ci)})`, href: '#workforce', link: 'See the link' },
+        { ...flow, value: `${Math.abs(gap.value).toFixed(1)} points`, unit: `fewer emergency patients seen within 4 hours than before the pandemic (95% CI ${Math.abs(gap.ci[1]).toFixed(1)}–${Math.abs(gap.ci[0]).toFixed(1)})`, href: '#shock', link: 'See the shock' },
+        { ...fast, value: `${Math.round((f.h2Min - 1) * 100)}% to ${Math.round((f.h2Max - 1) * 100)}%`, unit: `above their 2019 waits by late 2022: ${listOf(recovered)}`, href: '#electives', link: 'See who recovered' },
+      ]}
+    >
+      Also for the board: {rest.map((x, i) => <span key={x.title}>{i > 0 && ' '}<strong className="font-medium text-body">{x.title}</strong> {x.text}</span>)}
+    </Decision>
+  );
+}
+
 export function SummaryTab({ data }: { data: DashboardData }) {
   const k = data.kpis;
   const q = data.shock.quarters;
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Kpi label="ICU occupancy, acute phase" value={fmtPct(k.icu_acute)} caption={`from ${fmtPct(k.icu_pre)} before the pandemic`} tone="bad"
-          spark={{ values: q.map((x) => x.icu), labels: q.map((x) => x.quarter), unit: '%' }} />
-        <Kpi label="ED seen within 4 hours" value={fmtPct(k.ed_recovery)} caption={`in Recovery, from ${fmtPct(k.ed_pre)}; ${fmtPct(k.ed_post)} after`} tone="warn"
-          spark={{ values: q.map((x) => x.ed), labels: q.map((x) => x.quarter), unit: '%' }} />
+      <Plan data={data} />
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Kpi label="Elective wait, 2021 ÷ 2019" value={times(k.elective_ratio)} caption="all regions, calendar-year averages" tone="bad"
           spark={{ values: data.electives.by_year.map((x) => x.wait), labels: yearsOf(data.electives.by_year), unit: ' weeks' }} />
-        <Kpi label="UK elective wait, 2024" value={times(k.uk_to_eu_2024)} caption={`the EU's (${ci(data.electives.uk_to_eu_2024_ci)}); ${times(k.uk_vs_2019_2024)} its own 2019 level`} tone="bad"
-          spark={{ values: data.electives.uk_eu_by_year.map((x) => x.uk_to_eu), labels: yearsOf(data.electives.uk_eu_by_year), unit: '×', digits: 2 }} />
+        <Kpi label="ED seen within 4 hours" value={fmtPct(k.ed_post)} caption={`after the pandemic, from ${fmtPct(k.ed_pre)} before; lowest in Recovery, ${fmtPct(k.ed_recovery)}`} tone="bad"
+          spark={{ values: q.map((x) => x.ed), labels: q.map((x) => x.quarter), unit: '%' }} />
         <Kpi label="UK spending per person" value={times(k.spend_ratio)} caption={`the EU's, 2018–2024 (${ci(data.spending.uk_to_eu_ci)})`} tone="warn"
           spark={{ values: data.spending.by_year.map((x) => x.uk_to_eu), labels: yearsOf(data.spending.by_year), unit: '×', digits: 2 }} />
         <Kpi label="UK staff vacancy rate" value={times(k.vacancy_ratio)} caption={`the EU's, all survey years (${ci(data.workforce.uk_eu_vacancy.ratio_ci)})`} tone="bad"
           spark={{ values: data.workforce.uk_eu_vacancy.by_year.map((x) => x.uk_to_eu), labels: yearsOf(data.workforce.uk_eu_vacancy.by_year), unit: '×', digits: 2 }} />
       </div>
-      <ChartCard
-        title="Intensive care emptied again after the pandemic; emergency departments have not recovered"
-        why="Intensive care filled up in the acute phase and emptied again; emergency departments fell furthest later, in Recovery, and are still below where they were."
-        how="Mean of all region-quarters. Shaded: Acute Pandemic (2020 Q2–2021 Q3) and Recovery (2021 Q4–2022 Q4)."
-        view={v.shockTrend(data)} height={300}
-      />
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <ChartCard
+          title="Intensive care emptied again after the pandemic; emergency departments have not recovered"
+          why="Intensive care filled up in the acute phase and emptied again; emergency departments fell furthest later, in Recovery, and are still below where they were."
+          how="Mean of all region-quarters. Shaded: Acute Pandemic (2020 Q2–2021 Q3) and Recovery (2021 Q4–2022 Q4)."
+          view={v.shockTrend(data)} height={360}
+        />
         <List title="Top findings" items={data.short} />
-        <List title="Recommendations for the board" items={data.recommendations_short} />
       </div>
       <details className="rounded-xl border border-line bg-surface p-4">
         <summary className="cursor-pointer text-sm font-medium text-body">Findings and recommendations in full</summary>
@@ -89,7 +111,7 @@ export function ShockTab({ data }: { data: DashboardData }) {
         <ChartCard
           title={`Excess deaths peaked in ${data.shock.excess_peak.quarter} and are still above zero`}
           why={`Excess deaths peaked at ${data.shock.excess_peak.excess.toFixed(1)} per 100,000 in ${data.shock.excess_peak.quarter} and stayed high through Recovery. After the pandemic they average ${f.post.excess_mortality_per_100k.toFixed(1)}, falling to ${f.excessLast.excess.toFixed(1)} by ${f.excessLast.quarter}, but not yet back to zero: the shock lasted longer here than in intensive care.`}
-          how="Deaths in the quarter above the 2015–2019 expected level, per 100,000; can be negative. Mean of all region-quarters. Amber: Post-Pandemic."
+          how="Deaths in the quarter above the 2015–2019 expected level, per 100,000; can be negative. Mean of all region-quarters. Blue: Post-Pandemic."
           view={v.excessTrend(data)}
         />
       </div>
@@ -97,8 +119,8 @@ export function ShockTab({ data }: { data: DashboardData }) {
         <div className="grid gap-4 xl:grid-cols-2">
           <ChartCard
             title="ICU occupancy rose in every country; some peaked later, in Recovery"
-            why={`From ${f.icuSmallest.change.toFixed(1)} points (${f.icuSmallest.country}) to ${f.icuLargest.change.toFixed(1)} (${f.icuLargest.country}). In amber: ${listOf(f.recoveryPeak)} peaked later, in Recovery, a later wave rather than a smaller one.`}
-            how="Acute Pandemic minus Pre-Pandemic ICU occupancy, mean of the country's region-quarters, in points. Amber: highest phase is Recovery."
+            why={`From ${f.icuSmallest.change.toFixed(1)} points (${f.icuSmallest.country}) to ${f.icuLargest.change.toFixed(1)} (${f.icuLargest.country}). In blue: ${listOf(f.recoveryPeak)} peaked later, in Recovery, a later wave rather than a smaller one.`}
+            how="Acute Pandemic minus Pre-Pandemic ICU occupancy, mean of the country's region-quarters, in points. Blue: highest phase is Recovery."
             view={v.icuByCountry(data)} height={720} className="xl:row-span-2"
           />
           <ChartCard
@@ -150,8 +172,8 @@ export function ElectivesTab({ data }: { data: DashboardData }) {
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
           title={`Waits rose at least 1.5 times in ${e.at_least_1_5} of ${e.countries} countries`}
-          why={`Only the five Western Pacific countries (green, ${times(e.western_pacific_range[0])}–${times(e.western_pacific_range[1])}) rose less; ${f.highest.country} most (${times(f.highest.ratio)}).`}
-          how={`Country's 2021 mean ÷ its 2019 mean. Red: more than ${e.similar_band} above the overall ${times(e.ratio_2021_2019)}.`}
+          why={`Only the five Western Pacific countries (grey, ${times(e.western_pacific_range[0])}–${times(e.western_pacific_range[1])}) rose less; ${f.highest.country} most (${times(f.highest.ratio)}).`}
+          how={`Country's 2021 mean ÷ its 2019 mean. Blue: at least 1.5 times. Dashed: all regions, ${times(e.ratio_2021_2019)}.`}
           view={v.electiveRatios(data)} height={720} className="xl:row-span-2"
         />
         <ChartCard
@@ -161,13 +183,19 @@ export function ElectivesTab({ data }: { data: DashboardData }) {
           view={v.waitsByYear(data)}
         />
         <ChartCard
+          title={`Tax-funded systems ended 2024 anywhere from ${times(f.beveridgeFastest.vs_2019)} to ${times(f.beveridgeUk)} their 2019 wait`}
+          why={`${f.beveridgeFastest.country} is the lowest of the twelve, the United Kingdom the highest. Whatever slowed the United Kingdom, it was not the model it shares with the Nordic countries.`}
+          how="2024 mean wait ÷ the country's 2019 mean, Beveridge countries only."
+          view={v.beveridgeRecovery(data)}
+        />
+        <ChartCard
           title="UK waits kept rising after the EU's fell"
           why={`The United Kingdom waited less than the EU in 2019 (${times(f.uk2019.uk_to_eu)}) and in 2021 (${times(f.uk2021.uk_to_eu)}). Its waits kept rising after the EU's fell: ${times(f.uk2023.uk_vs_2019)} its 2019 level in 2023, ${times(f.uk2024.uk_to_eu)} the EU's in 2024.`}
           how="United Kingdom region-quarters against the 10 EU members' region-quarters (is_eu_member TRUE), never against non-members."
           view={v.ukEuWaits(data)} className="xl:col-span-2"
         />
       </div>
-      <MoreDetail count={5}>
+      <MoreDetail count={4}>
         <div className="grid gap-4 xl:grid-cols-2">
           <ChartCard
             title="The Nordic countries and Germany were back near their 2019 waits by late 2022"
@@ -180,12 +208,6 @@ export function ElectivesTab({ data }: { data: DashboardData }) {
             why="No pattern by model: the range inside each model is wider than the gap between them, and by 2024 the medians are within 0.1 of each other. National health insurance looks lowest only because three of its six countries are in the Western Pacific."
             how="Median of the country ratios in each dim_country healthcare_model (number of countries in brackets); the table has the lowest and highest 2021 rise. Too few countries per model to test the model as a cause."
             view={v.electivesByModel(data)}
-          />
-          <ChartCard
-            title={`Tax-funded systems ended 2024 anywhere from ${times(f.beveridgeFastest.vs_2019)} to ${times(f.beveridgeUk)} their 2019 wait`}
-            why={`${f.beveridgeFastest.country} is the lowest of the twelve, the United Kingdom the highest. Whatever slowed the United Kingdom, it was not the model it shares with the Nordic countries.`}
-            how="2024 mean wait ÷ the country's 2019 mean, Beveridge countries only."
-            view={v.beveridgeRecovery(data)}
           />
           <ChartCard
             title="Vacancies and spending do not explain who recovered"
@@ -326,7 +348,7 @@ export function MethodTab({ data }: { data: DashboardData }) {
       <ChartCard
         title="Countries with more regions weigh more in every average"
         why={`Every number is a mean of regions, not people. ${listOf(f.regionsMaxCountries)} have ${f.regionsMax} regions each, so they weigh three times as much as a four-region country in a pooled average, as in the brief's AVERAGE measures.`}
-        how={`${data.meta.regions} regions in ${data.meta.countries} countries; each region has one row a quarter (28 quarters) and one survey row a year (7 years). Red: United Kingdom; blue: EU members.`}
+        how={`${data.meta.regions} regions in ${data.meta.countries} countries; each region has one row a quarter (28 quarters) and one survey row a year (7 years). Blue: ${f.regionsMax} regions.`}
         view={v.regionsPerCountry(data)} height={640}
       />
       <section className="rounded-xl border border-line bg-surface p-4" aria-labelledby="weighting">
@@ -392,8 +414,8 @@ export function CountriesTab({ data, country }: { data: DashboardData; country: 
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
-          title={`${c.country}: ICU up ${s.icu_change.toFixed(1)} points in the acute phase`}
-          why={`All regions rose ${all.icu_change.toFixed(1)}. After the pandemic, ED 4-hour performance is ${diff(s.ed_post_gap, 0)} points against its own Pre-Pandemic level (all regions ${diff(all.ed_post_gap, 0)}).`}
+          title={`${c.country}: ED 4-hour performance ${diff(s.ed_post_gap, 0)} points after the pandemic`}
+          why={`Against its own Pre-Pandemic level; all regions ${diff(all.ed_post_gap, 0)}. ICU occupancy rose ${s.icu_change.toFixed(1)} points in the acute phase (all regions ${all.icu_change.toFixed(1)}).`}
           how="Mean of the country's region-quarters in each phase. Dashed: all regions."
           view={v.countryPhases(data, c)}
         />
@@ -425,9 +447,9 @@ export function CountriesTab({ data, country }: { data: DashboardData; country: 
       </div>
       <section className="rounded-xl border border-line bg-surface p-4" aria-labelledby="all-countries">
         <h3 id="all-countries" className="mb-1 text-sm font-medium text-body">All countries</h3>
-        <p className="mb-3 text-xs text-muted">The same numbers for every country, to see how widely they vary. Choose a row's country above to see its charts.</p>
+        <p className="mb-3 text-xs text-muted">The same numbers for every country, to see how widely they vary. Select a country to see its charts.</p>
         <DataTable
-          caption="Key measures for every country"
+          caption="Key measures for every country" names={list.map((x) => x.country)}
           columns={['Country', 'Model', 'ICU rise (pts)', 'ED in Recovery %', 'Excess deaths after', 'Wait 2021 ÷ 2019', 'Wait 2024 ÷ 2019', 'Spend per person ($)', 'Vacancy %', 'Burnout 2024']}
           rows={[
             ...rows.map((x) => [x.country, x.model, x.summary.icu_change, x.summary.ed_recovery, x.summary.excess_post, x.summary.wait_2021_2019, x.summary.wait_2024_2019, x.summary.spend, x.summary.vacancy, x.summary.burnout_2024]),

@@ -24,6 +24,7 @@ export function facts(d: DashboardData) {
   const dc = d.pay.by_site_type_shift.filter((x) => x.site_type === 'Distribution Centre');
   const service = (g: string, s: string) => find(d.turnover.by_service_period, (x) => x.group === g && x.service === s);
   const agePeriod = (g: string, band: string) => find(d.turnover.by_age_period, (x) => x.group === g && x.age_band === band);
+  const source = (s: string) => find(d.turnover.first_year_by_source, (x) => x.source === s);
   const storeReq = find(d.reset.requisitions_per_month, (x) => x.site_type === 'Store');
   const fam = d.recruitment.time_to_fill_by_family;
   const q = (w: string) => find(d.reset.questions, (x) => x.group === 'Store' && x.wave === w);
@@ -48,6 +49,8 @@ export function facts(d: DashboardData) {
     underThreeMonths: d.turnover.tenure_at_exit[0].leavers,
     age1824: age('18-24'),
     age2534: age('25-34'),
+    referral: source('Employee Referral'),
+    jobBoard: source('Job Board'),
     referralAcceptance: referral.acceptance_pct,
     otherAcceptanceMin: Math.min(...others.map((x) => x.acceptance_pct)),
     otherAcceptanceMax: Math.max(...others.map((x) => x.acceptance_pct)),

@@ -35,7 +35,7 @@ export function retentionHeatmap(rows: CohortRow[], dataEnd?: string): EChartsCo
     visualMap: {
       min: 30, max: 100, calculable: false, orient: 'horizontal', left: 'center', bottom: 0, itemWidth: 10, itemHeight: 120,
       text: ['100%', '30%'], textStyle: { color: COLORS.muted },
-      inRange: { color: ['#12261c', '#1f6b45', COLORS.accent] },
+      inRange: { color: ['#2f7090', COLORS.blue, '#c9ecfd'] },
     },
     series: [{
       type: 'heatmap', data: cells, name: 'Retained', tooltip: { valueFormatter: pctValue },

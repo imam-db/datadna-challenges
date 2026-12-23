@@ -1,3 +1,4 @@
+import { COLORS } from '../charts/echarts';
 import raw from '../generated/data.json';
 import type { DashboardData } from './types';
 import * as v from './views';
@@ -55,8 +56,8 @@ describe('views', () => {
     const view = v.icuByCountry(data);
     const bars = (view.option as Obj).series[0].data as Obj[];
     expect(bars).toHaveLength(32);
-    const amber = bars.filter((b) => b.itemStyle.color === '#ffb74d').length;
-    expect(amber).toBe(data.shock.icu_by_country.filter((c) => c.peak_phase === 'Recovery').length);
+    const blue = bars.filter((b) => b.itemStyle.color === COLORS.blue).length;
+    expect(blue).toBe(data.shock.icu_by_country.filter((c) => c.peak_phase === 'Recovery').length);
     expect(view.table.rows[0][0]).toBe([...data.shock.icu_by_country].sort((a, b) => b.change - a.change)[0].country);
   });
 
@@ -144,17 +145,17 @@ describe('views', () => {
   });
 });
 
-describe('two panels, not two axes; 95% intervals (spec 2026-12-sparklines-panels-intervals)', () => {
-  const views = Object.entries(v).flatMap(([name, f]) => {
-    if (typeof f !== 'function' || f.length !== 1) return [];
-    try {
-      const out = (f as (d: DashboardData) => Obj)(data);
-      return out && out.option ? [[name, out.option as Obj] as const] : [];
-    } catch {
-      return [];
-    }
-  });
+const views = Object.entries(v).flatMap(([name, f]) => {
+  if (typeof f !== 'function' || f.length !== 1) return [];
+  try {
+    const out = (f as (d: DashboardData) => Obj)(data);
+    return out && out.option ? [[name, out.option as Obj] as const] : [];
+  } catch {
+    return [];
+  }
+});
 
+describe('two panels, not two axes; 95% intervals (spec 2026-12-sparklines-panels-intervals)', () => {
   it('finds the chart views', () => {
     expect(views.length).toBeGreaterThan(20);
   });
@@ -217,5 +218,41 @@ describe('annotations and country intervals (docs/specs/2026-12-annotations-and-
         expect(value, `${c.country} ${k}`).toBeLessThanOrEqual(hi);
       }
     }
+  });
+});
+
+describe('charts of countries are linked (spec 2026-12-decision-first-linked-colours)', () => {
+  const linkedViews = [v.excessByCountry, v.icuByCountry, v.electiveRatios, v.beveridgeRecovery, v.vacancyRecovery, v.spendEuCountries, v.regionsPerCountry];
+  const countries = new Set(data.by_country.countries.map((c) => c.country));
+
+  it.each(linkedViews.map((f) => [f.name, f] as const))('%s: every mark is a country with a page, drawn where the mark says', (_, f) => {
+    const view = f(data);
+    const o = view.option as Obj;
+    expect(view.marks!.length).toBeGreaterThan(5);
+    for (const m of view.marks!) {
+      expect(countries.has(m.name), m.name).toBe(true);
+      const point = o.series[m.seriesIndex].data[m.dataIndex];
+      expect(point).toBeDefined();
+      if (Array.isArray(point)) expect(point).toContain(m.name);
+      if (o.yAxis.data) expect(o.yAxis.data[m.dataIndex]).toBe(m.name);
+    }
+  });
+});
+
+describe('one meaning per colour (ADR 0010)', () => {
+  const uk = data.by_country.countries.find((c) => c.country === 'United Kingdom')!;
+  const all: (readonly [string, Obj])[] = [...views, ...[v.countryPhases, v.countryExcess, v.countryWaits, v.countryVacancy, v.countryBurnout].map((f, i) => [`country chart ${i + 1}`, f(data, uk).option as Obj] as const)];
+  const categories = ['edByRegion', 'nordicRecovery', 'cvdTrend', 'diabetesTrend', 'diseaseSlopes'];
+
+  it.each(all)('%s: no green, amber or red; purple only for categories', (name, option) => {
+    // Interval whiskers keep their colour in itemStyle too, so the JSON shows every colour used.
+    const text = JSON.stringify(option);
+    for (const c of [COLORS.accent, COLORS.warn, COLORS.bad, COLORS.yellow]) expect(text).not.toContain(c);
+    expect(text.includes(COLORS.purple)).toBe(categories.includes(name));
+  });
+
+  it('six regions stay apart: no two lines share both colour and dash', () => {
+    const s = (v.cvdTrend(data).option as Obj).series as Obj[];
+    expect(new Set(s.map((x) => `${x.lineStyle.color} ${x.lineStyle.type}`)).size).toBe(s.length);
   });
 });

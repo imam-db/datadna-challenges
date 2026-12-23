@@ -10,7 +10,7 @@ import { endMrr, fraudLever, marketLever, retentionLever, upgradeLever } from '.
 import { monthLabel } from '../lib/periods';
 import { formatCurrency } from '../lib/formatters';
 import { COLORS } from '../charts/echarts';
-import { GRID, tipRows } from '../charts/common';
+import { GRID, SUBJECT, tipRows } from '../charts/common';
 
 const usd = (v: number) => formatCurrency(v, { precision: 0 });
 const pct = (v: number | null) => (v == null || !Number.isFinite(v) ? '—' : `${(v * 100).toFixed(1)}%`);
@@ -94,10 +94,10 @@ export function OpportunitiesTab() {
   // Without the free_conv cube (older data) the upgrade lever cannot narrow to a market or tier:
   // with those filters on it is labelled and left out of the total, which would otherwise mix two sets of users.
   const narrowed = (state.countries.length > 0 || state.tiers.length > 0) && !!u && !u.followsFilters;
-  const bars: [string, number, string][] = [
-    [narrowed ? 'Upgrade (all markets)' : 'Upgrade light Free', u?.gain ?? 0, COLORS.accent],
-    ['Keep cancellers', r.kept, COLORS.blue],
-    ['Raise paid share', m.gain, COLORS.purple],
+  const bars: [string, number][] = [
+    [narrowed ? 'Upgrade (all markets)' : 'Upgrade light Free', u?.gain ?? 0],
+    ['Keep cancellers', r.kept],
+    ['Raise paid share', m.gain],
   ];
   const gains = bars.slice(narrowed ? 1 : 0).reduce((a, b) => a + b[1], 0);
 
@@ -130,7 +130,7 @@ export function OpportunitiesTab() {
             yAxis: { type: 'category', data: rows.map((b) => b[0]), axisLabel: { width: 130, overflow: 'truncate' } },
             series: [{
               type: 'bar', barWidth: 16, name: 'MRR / month', tooltip: { valueFormatter: (v: unknown) => (typeof v === 'number' ? `+${usd(v)}` : String(v)) },
-              data: rows.map(([, v, color]) => ({ value: Math.round(v), itemStyle: { color } })),
+              data: rows.map(([, v]) => Math.round(v)), itemStyle: { color: SUBJECT },
               label: { show: true, position: 'right', color: COLORS.body, formatter: (p: { value: number }) => `+${usd(p.value)}` },
             }],
           };

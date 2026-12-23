@@ -41,10 +41,10 @@ One line per top finding, for the dashboard's summary; the full findings, with e
 One line per priority, for the dashboard's summary; the full priorities follow.
 
 1. **Keep the reset and test the rota in the contact centre next.** It has the highest voluntary turnover outside stores (33.6% a year) and the lowest eNPS (−39.4).
-2. **Give store colleagues a visible next step.** Career progression is now the top reason to resign; only 117 of 2,796 filled requisitions were internal.
-3. **Move hiring spend towards employee referrals.** They resign in their first year at less than half the job-board rate (20.7% against 53.7%; 95% CIs 16.3–25.9% and 49.9–57.3%) and accept 91.9% of offers.
-4. **Take first-year support for under-25s beyond stores.** 18–24-year-olds leave the comparison sites at 52.4% a year, against 39.2% in stores.
-5. **Treat night shift absence at the distribution centres as health and safety.** Start with manual handling, rest breaks and shift patterns, and plan cover for the first quarter.
+2. **Give store colleagues a visible next step.** It is now their top reason to resign, and only 117 of 2,796 filled requisitions were internal. Set a target for internal fills of team leader posts.
+3. **Move hiring spend towards employee referrals.** They also accept 91.9% of offers, against 78.6% from the job board, which still fills a third of posts.
+4. **Take first-year support for under-25s beyond stores.** In stores their turnover fell from 72.3%; at the other sites it did not move. Start with a structured first 90 days.
+5. **Treat night shift absence at the distribution centres as health and safety.** They lose 5.80% of days, against 2.71% for the company; start with manual handling, rest breaks and shift patterns, and plan cover for the first quarter.
 6. **Report the pay gap as structure and act on representation.** Publish the within-grade comparison; grades G5 and above are 39% women.
 
 ## Recommendations for the 2027 people plan

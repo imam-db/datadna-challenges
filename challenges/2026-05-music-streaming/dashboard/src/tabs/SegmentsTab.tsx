@@ -8,11 +8,10 @@ import { selectionFrom } from '../lib/cubes';
 import { churnByEngagement, freeConversion, freeMonths, ltvRows as ltvView, migrationMatrix, tierMix } from '../lib/views';
 import { TIERS, migrationSankey, visibleTiers } from '../lib/shape';
 import { COLORS } from '../charts/echarts';
-import { GRID, fmtCurrency0, tipRows } from '../charts/common';
+import { CONTEXT, CONTEXT_DARK, GRID, SUBJECT, TIER_COLOR, fmtCurrency0, tipRows } from '../charts/common';
 import { formatCurrency, formatPercent } from '../lib/formatters';
 
 const n = (v: unknown) => (typeof v === 'number' ? v : 0);
-const TIER_COLOR: Record<string, string> = { Free: COLORS.slate, Premium: COLORS.accent, Family: COLORS.blue };
 
 type Segment = 'tier' | 'country' | 'age';
 
@@ -53,11 +52,11 @@ export function SegmentsTab() {
   const pct = (v: unknown) => `${(n(v) * 100).toFixed(0)}%`;
   const churnSeries = detailed
     ? [
-        { name: 'Any churn event', key: 'churn_rate', color: COLORS.slate },
-        { name: 'Paid cancellation', key: 'paid_cancel_rate', color: COLORS.warn },
-        { name: 'Paying now', key: 'paying_now_rate', color: COLORS.accent },
+        { name: 'Any churn event', key: 'churn_rate', color: CONTEXT },
+        { name: 'Paid cancellation', key: 'paid_cancel_rate', color: CONTEXT_DARK },
+        { name: 'Paying now', key: 'paying_now_rate', color: SUBJECT },
       ]
-    : [{ name: 'Churn rate', key: 'churn_rate', color: COLORS.warn }];
+    : [{ name: 'Churn rate', key: 'churn_rate', color: SUBJECT }];
   const fc = fcV ?? data.free_conversion;
 
   const stackOption = (rows: Row[], key: string) => ({
@@ -90,7 +89,7 @@ export function SegmentsTab() {
             },
             xAxis: { type: 'category', data: ltvRows.map((r) => String(r[ltv.key])), axisLabel: { interval: 0, rotate: ltvRows.length > 6 ? 30 : 0 } },
             yAxis: { type: 'value', axisLabel: { formatter: fmtCurrency0 } },
-            series: [{ type: 'bar', barWidth: 22, data: ltvRows.map((r) => n(r.avg_ltv ?? r.avg_total_ltv)), itemStyle: { color: COLORS.accent } }],
+            series: [{ type: 'bar', barWidth: 22, data: ltvRows.map((r) => n(r.avg_ltv ?? r.avg_total_ltv)), itemStyle: { color: SUBJECT } }],
           })}
           note={
             <div role="radiogroup" aria-label="Segment" className="flex gap-1.5">
@@ -135,14 +134,14 @@ export function SegmentsTab() {
             xAxis: { type: 'category', name: 'Sessions on Free, previous 30 days', nameLocation: 'middle', nameGap: 26, data: fm.map((r) => r.bucket), axisLabel: { interval: 0 } },
             yAxis: { type: 'value', axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` } },
             series: [
-              { name: 'User-driven', type: 'bar', stack: 'up', barMaxWidth: 32, data: fm.map((r) => r.user_rate), itemStyle: { color: COLORS.accent } },
-              { name: 'Reconciliation', type: 'bar', stack: 'up', barMaxWidth: 32, data: fm.map((r) => r.recon_rate), itemStyle: { color: COLORS.slate } },
+              { name: 'User-driven', type: 'bar', stack: 'up', barMaxWidth: 32, data: fm.map((r) => r.user_rate), itemStyle: { color: SUBJECT } },
+              { name: 'Reconciliation', type: 'bar', stack: 'up', barMaxWidth: 32, data: fm.map((r) => r.recon_rate), itemStyle: { color: CONTEXT } },
             ],
           })}
           note={
             fm.length > 1 && fmFirst && fmLast ? (
               <>
-                After 30 days with {fmLast.bucket} sessions on Free, <span className="text-accent">{formatPercent(fmLast.rate)}</span> upgraded in the next 30 days, against {formatPercent(fmFirst.rate)} after {fmFirst.bucket === '0' ? 'none' : `${fmFirst.bucket} sessions`}. How they listen (skips, session length, discovery) makes little difference.
+                After 30 days with {fmLast.bucket} sessions on Free, <span className="text-body">{formatPercent(fmLast.rate)}</span> upgraded in the next 30 days, against {formatPercent(fmFirst.rate)} after {fmFirst.bucket === '0' ? 'none' : `${fmFirst.bucket} sessions`}. How they listen (skips, session length, discovery) makes little difference.
               </>
             ) : (
               'No Free listeners in this selection.'
@@ -203,7 +202,7 @@ export function SegmentsTab() {
           note={
             detailed && top ? (
               <>
-                The heaviest early listeners have the most churn events ({pct(top.churn_rate)}), but they do not leave: <span className="text-accent">{pct(top.paying_now_rate)} pay now</span>, {top.came_back_count} of {top.paid_cancel_count} who cancelled a paid plan upgraded again, and {n(top.stopped_count) === 0 ? 'none' : String(top.stopped_count)} stopped listening.
+                The heaviest early listeners have the most churn events ({pct(top.churn_rate)}), but they do not leave: <span className="text-body">{pct(top.paying_now_rate)} pay now</span>, {top.came_back_count} of {top.paid_cancel_count} who cancelled a paid plan upgraded again, and {n(top.stopped_count) === 0 ? 'none' : String(top.stopped_count)} stopped listening.
               </>
             ) : (
               'The pattern holds without fraud-flagged users: switch them to Exclude to see it.'
@@ -246,7 +245,7 @@ export function SegmentsTab() {
               tooltip: { trigger: 'item' },
               series: [{
                 type: 'sankey', left: 8, right: 90, top: 8, bottom: 8, nodeWidth: 14, nodeGap: 12, emphasis: { focus: 'adjacency' },
-                data: sankey.nodes.map((nd) => ({ ...nd, itemStyle: { color: TIER_COLOR[nd.name.split(' (')[0]] ?? COLORS.slate } })),
+                data: sankey.nodes.map((nd) => ({ ...nd, itemStyle: { color: TIER_COLOR[nd.name.split(' (')[0]] ?? CONTEXT } })),
                 links: sankey.links,
                 lineStyle: { color: 'gradient', opacity: 0.35, curveness: 0.5 },
                 label: { color: COLORS.body, formatter: (p: { name: string }) => p.name },

@@ -70,14 +70,14 @@ describe('Executive tab', () => {
   it('KPI tiles show the headline_numbers and fraud_impact values', () => {
     render(<App data={FIXTURE} />);
     const tiles = screen.getAllByTestId('kpi-tile');
-    expect(tiles).toHaveLength(6);
+    expect(tiles).toHaveLength(4);
     const text = tiles.map((t) => t.textContent).join('|');
     expect(text).toContain('$8,139'); // current MRR, whole dollars
     expect(text).toContain('$0.89'); // revenue per user
     expect(text).toContain('1,235'); // listening hours, rounded
-    expect(text).toContain('12.9%'); // skip rate
     expect(text).toContain('50.2%'); // fraud share
-    expect(text).toContain('$4,032'); // MRR from flagged users
+    expect(screen.getByRole('region', { name: 'Health scorecard' })).toHaveTextContent('12.9%'); // skip rate
+    expect(screen.getByTestId('decision')).toHaveTextContent('$4,032'); // MRR from flagged users
   });
 
   it('renders the health scorecard with five entries and a red fraud status', () => {
@@ -93,10 +93,34 @@ describe('Executive tab', () => {
     render(<App data={FIXTURE} />);
     // The short line, and the full text in the fold.
     expect(screen.getAllByText('Finding one.')).toHaveLength(2);
-    expect(screen.getAllByText('Do one thing.')).toHaveLength(2);
+    expect(screen.getByRole('region', { name: 'Do one thing' })).toBeInTheDocument();
+    expect(screen.getByText('Do one thing.')).toBeInTheDocument();
     expect(screen.getByText('Half the platform is bots.')).toBeInTheDocument();
-    expect(screen.getByText('In short')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Top findings' })).toBeInTheDocument();
     expect(screen.getByText('Findings and recommendations in full')).toBeInTheDocument();
+  });
+
+  it('opens with the decision and the size of the next two, for all users whatever the filters say', async () => {
+    const { default: data } = await import('./generated/data.json');
+    const real = data as unknown as typeof FIXTURE;
+    const text = () => screen.getByRole('region', { name: 'Report every number with and without fraud-flagged users' }).textContent;
+    const a = render(<App data={real} />);
+    expect(text()).toContain('$4,032');
+    expect(text()).toContain('49.5% of the total');
+    expect(text()).toMatch(/About \$39of MRR a month after a year.+95% CI \$19 to \$60/);
+    expect(text()).toContain('About $526');
+    expect(text()).not.toContain('This part covers all users');
+    a.unmount();
+    window.history.replaceState(null, '', '/?country=FR#executive');
+    const b = render(<App data={real} />);
+    expect(text()).toContain('$4,032');
+    expect(text()).toContain('This part covers all users and all months');
+    b.unmount();
+    window.history.replaceState(null, '', '/?users=genuine#executive');
+    render(<App data={real} />);
+    expect(text()).toContain('About $526');
+    expect(text()).not.toContain('95% CI');
+    window.history.replaceState(null, '', '/');
   });
 
   it('the published short lines are one per top item and short', async () => {
@@ -509,5 +533,17 @@ describe('folded detail and filtered titles (spec 2026-12-fold-and-filtered-titl
     window.history.replaceState(null, '', '/#executive');
     render(<App data={await real()} />);
     expect(screen.queryByTestId('sparkline')).toBeNull();
+  });
+});
+
+describe('one meaning per colour (ADR 0010)', () => {
+  const sources = import.meta.glob(['./tabs/*.tsx', './charts/options.ts'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+
+  it('charts use no green or amber, and red only for flagged accounts', () => {
+    expect(Object.keys(sources)).toHaveLength(8);
+    for (const [name, src] of Object.entries(sources)) {
+      expect([name, src.match(/COLORS\.(accent|warn|yellow|purple)|PALETTE|rgba\(57,255,143/g)]).toEqual([name, null]);
+      if (!name.includes('FraudTab')) expect([name, src.match(/COLORS\.bad/g)]).toEqual([name, null]);
+    }
   });
 });

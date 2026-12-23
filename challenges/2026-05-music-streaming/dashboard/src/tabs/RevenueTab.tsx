@@ -7,8 +7,8 @@ import { selectionFrom } from '../lib/cubes';
 import { cancellationSummary, cancellations, cohortRows, countryMoney, mrrRows, revenueByTier, upgradeBatch, upgradesByKind } from '../lib/views';
 import { monthLabel } from '../lib/periods';
 import { mergeCountryRevenue, lastN } from '../lib/shape';
-import { COLORS, PALETTE } from '../charts/echarts';
-import { pctValue, GRID, dimStyle, fmtCurrency0, tipRows, yearTick } from '../charts/common';
+import { COLORS } from '../charts/echarts';
+import { pctValue, CONTEXT, CONTEXT_DARK, GRID, SUBJECT, TIER_COLOR, dimStyle, fmtCurrency0, tipRows, yearTick } from '../charts/common';
 import { retentionHeatmap } from '../charts/options';
 import { callout, twoPanels } from '../lib/panels';
 import { formatCurrency, formatPercent } from '../lib/formatters';
@@ -38,7 +38,7 @@ export function RevenueTab() {
           className="xl:col-span-2"
           title="MRR decomposition"
           why={cubes
-            ? "Each month's change in MRR: new subscribers and upgrades add, downgrades and cancellations subtract. The lower panel is MRR at the end of each month. Over all users the changes add up to $5 more than current subscriptions: a small gap in the source data."
+            ? "Each month's change in MRR: new subscribers and upgrades add (blue), downgrades and cancellations subtract (grey). The lower panel is MRR at the end of each month. Over all users the changes add up to $5 more than current subscriptions: a small gap in the source data."
             : "Each month's change in MRR: new subscribers and upgrades add, downgrades and cancellations subtract. The lower panel is MRR, the running total of those changes. It ends at $8,143.50, $5 above the $8,138.50 that current subscriptions add up to: a small gap in the source data."}
           raw={data.mrr_decomposition}
           rows={mrr}
@@ -51,10 +51,10 @@ export function RevenueTab() {
               {
                 name: 'Change in MRR', yAxis: { axisLabel: { formatter: fmtCurrency0 } },
                 series: [
-                  { name: 'New', type: 'bar', stack: 'delta', data: mrr.map((r) => r.net_new), itemStyle: { color: COLORS.accent } },
-                  { name: 'Expansion', type: 'bar', stack: 'delta', data: mrr.map((r) => r.expansion), itemStyle: { color: COLORS.blue } },
-                  { name: 'Contraction', type: 'bar', stack: 'delta', data: mrr.map((r) => r.contraction), itemStyle: { color: COLORS.warn } },
-                  { name: 'Churned', type: 'bar', stack: 'delta', data: mrr.map((r) => r.churned), itemStyle: { color: COLORS.bad } },
+                  { name: 'New', type: 'bar', stack: 'delta', data: mrr.map((r) => r.net_new), itemStyle: { color: SUBJECT } },
+                  { name: 'Expansion', type: 'bar', stack: 'delta', data: mrr.map((r) => r.expansion), itemStyle: { color: '#2a6680' } },
+                  { name: 'Contraction', type: 'bar', stack: 'delta', data: mrr.map((r) => r.contraction), itemStyle: { color: CONTEXT_DARK } },
+                  { name: 'Churned', type: 'bar', stack: 'delta', data: mrr.map((r) => r.churned), itemStyle: { color: CONTEXT } },
                 ],
               },
               { name: 'MRR, end of month', yAxis: { axisLabel: { formatter: fmtCurrency0 } }, series: [{ name: 'MRR', type: 'line', showSymbol: false, data: mrr.map((r) => r.cumulative_mrr), lineStyle: { color: COLORS.body, width: 2 }, itemStyle: { color: COLORS.body } }] },
@@ -85,7 +85,7 @@ export function RevenueTab() {
               type: 'pie', name: 'Revenue share', tooltip: { valueFormatter: pctValue }, radius: ['48%', '72%'], center: ['50%', '45%'], avoidLabelOverlap: true,
               label: { color: COLORS.body, formatter: '{b}\n{d}%' },
               itemStyle: { borderColor: COLORS.surface, borderWidth: 2 },
-              data: tiers.map((t, i) => ({ name: t.subscription_tier, value: t.revenue_share_pct, itemStyle: dimStyle(state.tiers, t.subscription_tier, PALETTE[i]) })),
+              data: tiers.map((t) => ({ name: t.subscription_tier, value: t.revenue_share_pct, itemStyle: dimStyle(state.tiers, t.subscription_tier, TIER_COLOR[t.subscription_tier] ?? CONTEXT) })),
             }],
           })}
           note={
@@ -131,7 +131,7 @@ export function RevenueTab() {
               },
               xAxis: { type: 'value', axisLabel: { formatter: fmtCurrency0 } },
               yAxis: { type: 'category', data: sorted.map((c) => c.country_name) },
-              series: [{ type: 'bar', barWidth: 14, data: sorted.map((c) => ({ value: c.total_mrr, itemStyle: dimStyle(state.countries, c.country_code, COLORS.accent) })) }],
+              series: [{ type: 'bar', barWidth: 14, data: sorted.map((c) => ({ value: c.total_mrr, itemStyle: dimStyle(state.countries, c.country_code, SUBJECT) })) }],
             };
           }}
         />
@@ -157,7 +157,7 @@ export function RevenueTab() {
             <>
               {cancelSum && (
                 <p className="mb-2 text-xs text-muted">
-                  {cancelSum.paid} paid cancellations in {cancelSum.months} months, <span className="text-warn">{formatCurrency(cancelSum.mrrPerMonth)} of MRR a month</span>. {cancelSum.cameBack} of them upgraded again later; the rest are <span className="text-body">{formatCurrency(cancelSum.notBackPerMonth)} a month</span>.
+                  {cancelSum.paid} paid cancellations in {cancelSum.months} months, <span className="text-body">{formatCurrency(cancelSum.mrrPerMonth)} of MRR a month</span>. {cancelSum.cameBack} of them upgraded again later; the rest are <span className="text-body">{formatCurrency(cancelSum.notBackPerMonth)} a month</span>.
                 </p>
               )}
               <SortableTable
@@ -211,17 +211,17 @@ export function RevenueTab() {
               xAxis: { type: 'category', data: rows.map((r) => r.year_month), axisLabel: { formatter: yearTick, interval: 0 }, axisTick: { show: false } },
               yAxis: { type: 'value' },
               series: [
-                { name: 'User-driven', type: 'bar', stack: 'up', data: rows.map((r) => r.user), itemStyle: { color: COLORS.accent } },
-                { name: 'Reconciliation', type: 'bar', stack: 'up', data: rows.map((r) => r.recon), itemStyle: { color: COLORS.slate } },
-                { name: 'Last-day batch', type: 'bar', stack: 'up', data: rows.map((r) => r.batch), itemStyle: { color: COLORS.warn },
-                  ...(batch ? { markPoint: callout(rows.filter((r) => r.batch > 0).map((r) => ({ x: String(r.year_month), y: r.user + r.recon + r.batch, text: `${r.batch} in one batch`, position: 'left', distance: 14 })), { color: COLORS.warn, dot: false }) } : {}) },
+                { name: 'User-driven', type: 'bar', stack: 'up', data: rows.map((r) => r.user), itemStyle: { color: CONTEXT } },
+                { name: 'Reconciliation', type: 'bar', stack: 'up', data: rows.map((r) => r.recon), itemStyle: { color: CONTEXT_DARK } },
+                { name: 'Last-day batch', type: 'bar', stack: 'up', data: rows.map((r) => r.batch), itemStyle: { color: SUBJECT },
+                  ...(batch ? { markPoint: callout(rows.filter((r) => r.batch > 0).map((r) => ({ x: String(r.year_month), y: r.user + r.recon + r.batch, text: `${r.batch} in one batch`, position: 'left', distance: 14 })), { color: SUBJECT, dot: false }) } : {}) },
               ],
             };
           }}
           note={
             batch ? (
               <>
-                The {monthLabel(batch.month)} peak is mostly one batch: <span className="text-warn">{batch.batch} upgrades</span> stamped 00:00 on the last day of the data, all reconciliation, setting each user to the tier in the user table. Without it the month had {batch.withoutBatch} upgrades{batch.otherMonths !== null ? `, against ${batch.otherMonths.toFixed(1)} a month in the rest of ${batch.month.slice(0, 4)}` : ''}. Earlier Decembers show no campaign: user-driven upgrades stay close to other months.
+                The {monthLabel(batch.month)} peak is mostly one batch: <span className="text-body">{batch.batch} upgrades</span> stamped 00:00 on the last day of the data, all reconciliation, setting each user to the tier in the user table. Without it the month had {batch.withoutBatch} upgrades{batch.otherMonths !== null ? `, against ${batch.otherMonths.toFixed(1)} a month in the rest of ${batch.month.slice(0, 4)}` : ''}. Earlier Decembers show no campaign: user-driven upgrades stay close to other months.
               </>
             ) : (
               'The selected months do not include the last-day reconciliation batch.'

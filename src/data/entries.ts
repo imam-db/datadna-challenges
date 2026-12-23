@@ -18,9 +18,9 @@ export const entries: Entry[] = [
     kind: 'practice',
     image: {
       src: '/entries/2026-12-wealdmere.webp',
-      alt: 'Summary of a people analytics dashboard for Wealdmere Group on synthetic data: month-end headcount 2,801, store voluntary turnover down from 41.8% to 24.4% after the April 2025 reset, 15.9 points more than at the comparison sites, 52.4% of resignations in the first year, 2.71% absence, a 6.3% median gender pay gap, a turnover line for stores against the other sites, and the top findings and 2027 priorities.',
+      alt: 'Summary of a people analytics dashboard for Wealdmere Group on synthetic data: the decision to keep the store reset and test the rota in the contact centre, about 287 fewer resignations a year, three next actions with their numbers, store voluntary turnover down from 41.8% to 24.4%, 15.9 points more than at the comparison sites, a turnover line for stores against the other sites, and the top findings.',
       width: 1600,
-      height: 1360,
+      height: 1536,
     },
     links: {
       challenge: 'https://datadna.onyxdata.co.uk/challenges/december-2026-datadna-wealdmere-group-people-analytics-challenge/',
@@ -39,9 +39,9 @@ export const entries: Entry[] = [
     kind: 'practice',
     image: {
       src: '/entries/2026-11-health-systems.webp',
-      alt: 'Summary of a health system performance dashboard on synthetic data for 32 countries, 2018 to 2024: ICU occupancy 81.8% in the acute pandemic phase, 65.1% of emergency patients seen within four hours in Recovery, elective waits 1.88 times longer in 2021 than 2019, the United Kingdom at 1.35 times the EU wait in 2024, 0.86 times its spending and 1.66 times its vacancy rate, a quarterly ICU and emergency department line, and the top findings and recommendations.',
+      alt: 'Summary of a health system performance dashboard on synthetic data for 32 countries, 2018 to 2024: the decision to find the cause of slow waits in the United Kingdom first, 1.99 times their 2019 level and 1.35 times the EU level, three next actions with their numbers, elective waits 1.88 times longer in 2021 than 2019, United Kingdom spending at 0.86 times and vacancies at 1.66 times the EU level, a quarterly ICU and emergency department line, and the top findings.',
       width: 1600,
-      height: 1353,
+      height: 1522,
     },
     links: {
       challenge: 'https://datadna.onyxdata.co.uk/challenges/november-2026-datadna-health-system-performance-analytics-challenge/',
@@ -81,9 +81,9 @@ export const entries: Entry[] = [
     kind: 'practice',
     image: {
       src: '/entries/2026-05-music-streaming.webp',
-      alt: 'Executive overview of a music streaming dashboard on synthetic data, with country, tier and month filters, a switch to exclude fraud-flagged users and an Opportunities tab: current MRR $8,139, 50.2% of users flagged as fraud, monthly recurring revenue from 2021 to 2024, a health scorecard, and one line for each top finding and recommendation.',
+      alt: 'Executive overview of a music streaming dashboard on synthetic data, with country, tier and month filters and a switch to exclude fraud-flagged users: the decision to report every number with and without flagged users, who bring $4,032 of MRR a month, two next actions with a rough size, current MRR $8,139, 50.2% of users flagged as fraud, monthly recurring revenue from 2021 to 2024, the top findings and a health scorecard.',
       width: 1600,
-      height: 1134,
+      height: 1495,
     },
     links: {
       challenge:

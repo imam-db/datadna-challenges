@@ -6,8 +6,7 @@ import { activeDimensions, applyFilters, type FilterDimension, type Row } from '
 import { hasCubes, selectionFrom } from '../lib/cubes';
 import { engagementByTier, genreRows, hourlyRows, monthlyTrendRows, preChurn, weekdayRows } from '../lib/views';
 import { indexAgainst } from '../lib/shape';
-import { COLORS } from '../charts/echarts';
-import { GRID, fmtCompact, tipRows, yearTick } from '../charts/common';
+import { CONTEXT, GRID, SUBJECT, fmtCompact, tipRows, yearTick } from '../charts/common';
 import { twoPanels } from '../lib/panels';
 import { formatPercent } from '../lib/formatters';
 
@@ -32,7 +31,7 @@ export function ListeningTab() {
   // Computed for all users (or all without a fraud flag), so not shown under a filter.
   const ci = activeDimensions(state).length === 0 ? data.cancellation_intervals?.change_vs_before_90_180_pct : undefined;
 
-  const sessionBar = (rows: Row[], key: string, highlight?: (r: Row) => boolean) => ({
+  const sessionBar = (rows: Row[], key: string, highlight: (r: Row) => boolean) => ({
     tooltip: {
       trigger: 'axis',
       formatter: (ps: { dataIndex: number }[]) => {
@@ -45,8 +44,8 @@ export function ListeningTab() {
       },
     },
     ...twoPanels(rows.map((r) => (key === 'hour' ? String(r.hour) : String(r[key]).slice(0, 3))),
-      { name: 'Share of sessions', yAxis: { axisLabel: { formatter: (v: number) => `${v}%` } }, series: [{ name: 'Session share', type: 'bar', data: rows.map((r) => ({ value: n(r.session_share_pct), itemStyle: { color: highlight?.(r) ? COLORS.warn : COLORS.accent } })) }] },
-      { name: 'Skip rate', yAxis: { axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` } }, series: [{ name: 'Skip rate', type: 'line', showSymbol: false, data: rows.map((r) => n(r.skip_rate)), lineStyle: { color: COLORS.blue, width: 2 }, itemStyle: { color: COLORS.blue } }] }),
+      { name: 'Share of sessions', yAxis: { axisLabel: { formatter: (v: number) => `${v}%` } }, series: [{ name: 'Session share', type: 'bar', data: rows.map((r) => ({ value: n(r.session_share_pct), itemStyle: { color: highlight(r) ? SUBJECT : CONTEXT } })) }] },
+      { name: 'Skip rate', yAxis: { axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` } }, series: [{ name: 'Skip rate', type: 'line', showSymbol: false, data: rows.map((r) => n(r.skip_rate)), lineStyle: { color: CONTEXT, width: 2 }, itemStyle: { color: CONTEXT } }] }),
   });
 
   return (
@@ -69,7 +68,7 @@ export function ListeningTab() {
           rows={daily}
           supports={users}
           height={260}
-          build={() => sessionBar(daily, 'session_weekday')}
+          build={() => sessionBar(daily, 'session_weekday', (r) => /^(Fri|Sat|Sun)/.test(String(r.session_weekday)))}
         />
       </div>
 
@@ -85,8 +84,8 @@ export function ListeningTab() {
           build={() => ({
             tooltip: { trigger: 'axis' },
             ...twoPanels(trends.map((r) => String(r.year_month)),
-              { name: 'Sessions a month', yAxis: { axisLabel: { formatter: fmtCompact } }, series: [{ name: 'Sessions', type: 'line', showSymbol: false, data: trends.map((r) => n(r.sessions)), lineStyle: { color: COLORS.accent, width: 2 }, itemStyle: { color: COLORS.accent } }] },
-              { name: 'Average session (seconds)', yAxis: { axisLabel: { formatter: (v: number) => `${v}s` }, scale: true }, series: [{ name: 'Avg duration (s)', type: 'line', showSymbol: false, data: trends.map((r) => Math.round(n(r.avg_duration))), lineStyle: { color: COLORS.blue, width: 2 }, itemStyle: { color: COLORS.blue } }] },
+              { name: 'Sessions a month', yAxis: { axisLabel: { formatter: fmtCompact } }, series: [{ name: 'Sessions', type: 'line', showSymbol: false, data: trends.map((r) => n(r.sessions)), lineStyle: { color: SUBJECT, width: 2 }, itemStyle: { color: SUBJECT } }] },
+              { name: 'Average session (seconds)', yAxis: { axisLabel: { formatter: (v: number) => `${v}s` }, scale: true }, series: [{ name: 'Avg duration (s)', type: 'line', showSymbol: false, data: trends.map((r) => Math.round(n(r.avg_duration))), lineStyle: { color: CONTEXT, width: 2 }, itemStyle: { color: CONTEXT } }] },
               { xAxis: { axisLabel: { formatter: yearTick, interval: 0 } } }),
           })}
         />
@@ -102,7 +101,7 @@ export function ListeningTab() {
             tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (v: number) => formatPercent(v) },
             xAxis: { type: 'value', axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%` } },
             yAxis: { type: 'category', data: genres.map((g) => String(g.genre_name)) },
-            series: [{ type: 'bar', barWidth: 12, data: genres.map((g) => n(g.skip_rate)), itemStyle: { color: COLORS.accent } }],
+            series: [{ type: 'bar', barWidth: 12, data: genres.map((g) => n(g.skip_rate)), itemStyle: { color: SUBJECT } }],
           })}
         />
       </div>
@@ -117,7 +116,7 @@ export function ListeningTab() {
           build={() => {
             const base = pre!.non_churned_last_90_days;
             const metrics: [string, keyof typeof base][] = [['Avg duration', 'avg_duration_sec'], ['Skip rate', 'skip_rate_pct'], ['Sessions / user', 'sessions_per_user'], ['Revenue / user', 'avg_revenue_per_user']];
-            const groups: [string, string, string][] = [['0_90_days_before_churn', '0-90 days before cancelling', COLORS.bad], ['90_180_days_before_churn', '90-180 days before cancelling', COLORS.warn]];
+            const groups: [string, string, string][] = [['0_90_days_before_churn', '0-90 days before cancelling', SUBJECT], ['90_180_days_before_churn', '90-180 days before cancelling', CONTEXT]];
             return {
               grid: { ...GRID, top: 36 },
               legend: { top: 0, left: 0 },

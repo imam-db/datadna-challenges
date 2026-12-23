@@ -43,6 +43,11 @@ export function App({ data }: { data: DashboardData }) {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
+  // A country opened from a chart or table further down starts at the top of its page. Other tabs keep the browser's own
+  // position, so going back returns to that chart.
+  useEffect(() => {
+    if (tab === 'countries' && window.scrollY > 0) window.scrollTo({ top: 0 });
+  }, [tab, param]);
   const current = TABS.find((t) => t.id === tab)!;
   const bar = useTabBar(tab);
   const body = {

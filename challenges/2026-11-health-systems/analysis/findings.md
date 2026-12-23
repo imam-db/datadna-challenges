@@ -42,9 +42,9 @@ One line per top finding, for the dashboard's summary; the full findings, with e
 One line per recommendation, for the dashboard's summary; the full recommendations follow.
 
 1. **Find the UK's own cause for slow waits before funding any one.** Without the UK, vacancies (r = 0.16, 95% CI −0.21 to 0.48) and spending show no clear link with recovery; track waits against 2019 each quarter.
-2. **Use burnout as an early warning for vacancies.** Within countries they move together (r = 0.73, 95% CI 0.71 to 0.75); UK burnout is falling half as fast as in other high-income countries.
-3. **Focus urgent care on emergency department flow.** 4-hour performance is still 10.8 points (95% CI 10.0 to 11.8) below its pre-pandemic level, and excess deaths are above zero in 31 of 32 countries.
-4. **Study how the fast recoverers cleared their backlogs.** Sweden, Norway, Denmark, Finland and Germany were within 4% to 12% of their 2019 waits by late 2022.
+2. **Use burnout as an early warning for vacancies.** Put the annual burnout index next to vacancy plans, first in the UK, where burnout is falling half as fast as in other high-income countries.
+3. **Focus urgent care on emergency department flow.** Intensive care is back at its old level, so the pressure is here now; excess deaths are still above zero in 31 of 32 countries.
+4. **Study how the fast recoverers cleared their backlogs.** Four of the five share the UK's tax-funded model, so the model is not the lesson; the data shows that they recovered, not how.
 5. **Plan for rising chronic disease, and fund cancer registration.** Cardiovascular disease and age-adjusted diabetes rise everywhere; low-income cancer rates fall, likely a recording effect.
 
 ## Recommendations for the board

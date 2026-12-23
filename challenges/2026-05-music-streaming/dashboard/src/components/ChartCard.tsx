@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { EChart, type ChartClick } from './EChart';
 import type { EChartsCoreOption } from '../charts/echarts';
+import type { Mark } from '../lib/linked';
 import { useData, useFilters } from '../store';
 import { activeDimensions, type FilterDimension } from '../lib/filters';
 import { chartTable, type ChartTable } from '../lib/chartTable';
@@ -47,6 +48,8 @@ interface Props {
   height?: number;
   build: () => EChartsCoreOption;
   onClick?: (p: ChartClick) => void;
+  /** Where each artist is drawn; links this chart to the others that show them (lib/linked.ts). */
+  marks?: Mark[];
   note?: ReactNode;
   className?: string;
   /** The title states a finding about all users and all months. */
@@ -123,7 +126,7 @@ function DataTable({ table, title, height }: { table: ChartTable; title: string;
 }
 
 /** Chart frame: title, why-this-matters tooltip, filter-awareness note, table switch, and empty / missing / error states. */
-export function ChartCard({ title, why, raw, rows, supports = [], height = 260, build, onClick, note, className = '', headline = false }: Props) {
+export function ChartCard({ title, why, raw, rows, supports = [], height = 260, build, onClick, marks, note, className = '', headline = false }: Props) {
   const [asTable, setAsTable] = useState(false);
   let body: ReactNode;
   let table: ChartTable | null = null;
@@ -138,7 +141,7 @@ export function ChartCard({ title, why, raw, rows, supports = [], height = 260, 
       table = chartTable(option);
       body = asTable && table
         ? <DataTable table={table} title={title} height={height} />
-        : <EChart option={option} height={height} onClick={onClick} label={title} />;
+        : <EChart option={option} height={height} onClick={onClick} marks={marks} label={title} />;
     } catch (err) {
       console.error(`Chart "${title}" failed`, err);
       body = (

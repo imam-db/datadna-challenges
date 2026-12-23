@@ -25,6 +25,15 @@ export function tipRows(title: string, rows: [string, string][]): string {
 export const pctValue = (v: unknown) => (typeof v === 'number' ? `${v.toFixed(1)}%` : String(v));
 export const yearTick = (v: string) => (v.endsWith('-01') ? v.slice(0, 4) : '');
 
+// One meaning per colour (ADR 0010): blue is what the title is about, grey what it is compared with, red only the
+// accounts flagged as fraud and the money lost with them.
+export const SUBJECT = COLORS.blue;
+export const CONTEXT = COLORS.slate;
+/** A darker grey, for a second comparison next to the first in the same bars. */
+export const CONTEXT_DARK = '#56646b';
+/** The three tiers: categories without an order. */
+export const TIER_COLOR: Record<string, string> = { Free: COLORS.slate, Premium: COLORS.blue, Family: COLORS.purple };
+
 /** Dims a bar when a selection exists and this value is not selected. */
 export function dimStyle(selected: string[], value: string, color: string) {
   const dim = selected.length > 0 && !selected.includes(value);

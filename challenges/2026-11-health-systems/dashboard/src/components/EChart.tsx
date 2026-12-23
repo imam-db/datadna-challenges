@@ -2,18 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { echarts, type EChartsCoreOption } from '../charts/echarts';
 import { COMPACT_BELOW, compact, nameMargin } from '../lib/compact';
 import { directLabels } from '../lib/labels';
-
-export interface ChartClick {
-  name: string;
-  seriesName?: string;
-  data?: unknown;
-  value?: unknown;
-}
+import { link, type Mark } from '../lib/linked';
 
 interface Props {
   option: EChartsCoreOption;
   height?: number;
-  onClick?: (params: ChartClick) => void;
+  /** Where each thing is drawn; links this chart to the others that show it. */
+  marks?: Mark[];
+  onOpen?: (name: string) => void;
   /** Accessible description of the chart. */
   label?: string;
 }
@@ -22,13 +18,13 @@ interface Props {
  * Thin typed wrapper around an ECharts instance: init, setOption, resize observer, dispose.
  * Failures (no layout engine, bad option) fall back to a placeholder instead of crashing the tab.
  */
-export function EChart({ option, height = 260, onClick, label }: Props) {
+export function EChart({ option, height = 260, marks, onOpen, label }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const chart = useRef<ReturnType<typeof echarts.init> | null>(null);
-  const clickRef = useRef(onClick);
+  const links = useRef({ marks, onOpen });
   const [failed, setFailed] = useState<string | null>(null);
   const [width, setWidth] = useState(0);
-  clickRef.current = onClick;
+  links.current = { marks, onOpen };
   const narrow = width > 0 && width < COMPACT_BELOW;
   // Recompute only when crossing the threshold or, while narrow, when the width changes by a step.
   // Wider charts name their lines at the line ends instead of in a legend (lib/labels.ts).
@@ -42,7 +38,7 @@ export function EChart({ option, height = 260, onClick, label }: Props) {
       const instance = echarts.init(node, 'vvizh', { renderer: 'svg' });
       chart.current = instance;
       setWidth(node.clientWidth);
-      instance.on('click', (p: unknown) => clickRef.current?.(p as ChartClick));
+      const unlink = link(instance as unknown as Parameters<typeof link>[0], () => links.current);
       let observer: ResizeObserver | undefined;
       if (typeof ResizeObserver !== 'undefined') {
         observer = new ResizeObserver(() => {
@@ -52,6 +48,7 @@ export function EChart({ option, height = 260, onClick, label }: Props) {
         observer.observe(node);
       }
       return () => {
+        unlink();
         observer?.disconnect();
         instance.dispose();
         chart.current = null;
