@@ -57,6 +57,9 @@ echarts.registerTheme('vvizh', {
     backgroundColor: '#101c16',
     borderColor: COLORS.line,
     textStyle: { color: COLORS.body, fontSize: 12 },
+    // Stay inside the chart, and wrap long lines: on a phone the box used to run off the screen.
+    confine: true,
+    extraCssText: 'max-width: min(420px, 100%); white-space: normal;',
   },
 });
 

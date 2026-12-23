@@ -40,7 +40,7 @@ export function gapHistogram(d: DashboardData): View {
       yAxis: { type: 'value', axisLabel: { formatter: '{value}%' } },
       series: [{
         type: 'bar', barCategoryGap: '8%',
-        data: shown.map((g) => ({ value: g.pct, itemStyle: { color: real(g.from) ? SUBJECT : CONTEXT }, ...(real(g.from) ? { label: { show: true, position: 'top', color: SUBJECT, fontSize: 12, offset: [-46, 0], formatter: `Real data: ${gap.hours} h` } } : {}) })),
+        data: shown.map((g) => ({ value: g.pct, itemStyle: { color: real(g.from) ? SUBJECT : CONTEXT }, ...(real(g.from) ? { label: { show: true, position: 'top', color: SUBJECT, fontSize: 12, distance: 32, formatter: `Real data: ${gap.hours} h` } } : {}) })),
       }],
     },
     table: { columns: ['Hours apart', 'Shuffles (%)', 'Real data'], rows: gaps.map((g) => [`${g.from} to ${g.from + 5}`, g.pct, real(g.from) ? `${gap.hours} hours` : '']) },
@@ -74,7 +74,7 @@ export function terminalRange(d: DashboardData): View {
       series: [
         {
           ...dots(names), symbolSize: 9, itemStyle: { color: SUBJECT }, z: 3,
-          data: ts.map((t) => ({ value: [t.movements, t.hours], ...(outside.includes(t.terminal) ? { label: { show: true, position: t.movements < 283 ? 'left' : 'right', color: COLORS.body, fontSize: 11, formatter: t.terminal } } : {}) })),
+          data: ts.map((t) => ({ value: [t.movements, t.hours], ...(outside.includes(t.terminal) ? { label: { show: true, position: t.movements < 283 ? 'top' : 'right', offset: t.movements < 283 ? [-18, 0] : [0, 0], color: COLORS.body, fontSize: 11, formatter: t.terminal } } : {}) })),
           markLine: { silent: true, symbol: 'none', lineStyle: { color: CONTEXT, type: 'solid', opacity: 0.5 }, label: { show: false }, data: [{ yAxis: overall.mean }] },
         },
         { ...edge(1), endLabel: { show: false } },

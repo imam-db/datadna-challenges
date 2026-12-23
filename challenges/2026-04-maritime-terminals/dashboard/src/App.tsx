@@ -45,9 +45,9 @@ export function App({ data }: { data: DashboardData }) {
             <h1 className="font-heading text-3xl leading-tight text-body">Maritime terminals: bottleneck or chance?</h1>
             <p className="text-xs text-muted">{data.meta.period} · 50 terminals · 15,000 cargo movements</p>
             <p className="mt-1 flex gap-4 text-xs text-muted">
-              <a className="hover:text-accent" href="../">← Gallery entry</a>
-              <a className="hover:text-accent" href={`${GITHUB}/analysis/findings.md`}>Findings</a>
-              <a className="hover:text-accent" href={GITHUB}>Source</a>
+              <a className="-my-2 py-2 hover:text-accent" href="../">← Gallery entry</a>
+              <a className="-my-2 py-2 hover:text-accent" href={`${GITHUB}/analysis/findings.md`}>Findings</a>
+              <a className="-my-2 py-2 hover:text-accent" href={GITHUB}>Source</a>
             </p>
           </div>
           <div ref={bar.anchor} className="md:hidden" aria-hidden="true" />

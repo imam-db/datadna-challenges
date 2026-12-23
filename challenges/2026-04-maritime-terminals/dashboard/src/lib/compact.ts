@@ -65,8 +65,8 @@ export function compact(option: EChartsCoreOption, width: number): EChartsCoreOp
   const ys = arr(o.yAxis);
   if (ys.length) {
     o.yAxis = ys.map((y) => {
-      const label = { ...(y.axisLabel as Obj), ...small };
-      if (y.type === 'category') Object.assign(label, { width: Math.round(width * 0.32), overflow: 'truncate' });
+      const label: Obj = { ...(y.axisLabel as Obj), ...small };
+      if (y.type === 'category') Object.assign(label, { width: Math.round(width * 0.32), overflow: label.overflow ?? 'truncate' });
       return { ...y, axisLabel: label };
     });
   }

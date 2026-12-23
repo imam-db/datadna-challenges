@@ -22,7 +22,7 @@ describe('App', () => {
     render(<App data={data} />);
     expect(screen.getAllByTestId('kpi-tile')).toHaveLength(4);
     const decision = screen.getByRole('region', { name: 'Do not expand or shift work between terminals on this ranking' });
-    for (const value of ['78 in 100', '0 to 1,000 h', '+12.0 h', '+40%']) expect(within(decision).getByText(value)).toBeInTheDocument();
+    for (const value of ['78 in 100', '0 to 1,000 h', '12.0 h', '+40%']) expect(within(decision).getByText(value)).toBeInTheDocument();
     expect(within(decision).getByText(/95% CI −3.8 to 27.9/)).toBeInTheDocument();
     expect(within(decision).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['#terminals', '#causes', '#terminals', '#suez']);
     expect(screen.getByRole('img', { name: 'Luck alone puts terminals further apart than they are' })).toBeInTheDocument();

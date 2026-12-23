@@ -358,6 +358,35 @@ for (const [name, url] of [['October stores', `${OCT}#stores`], ['November elect
   });
 }
 
+// Tooltips stay on the screen: on a phone they used to run off its edge, taking the name and numbers with them.
+for (const [name, url] of [['April terminals', `${APR}#terminals`], ['April method', `${APR}#method`], ['May', DASHBOARD], ['October stores', `${OCT}#stores`], ['November', NOV], ['December', DEC]] as const) {
+  test(`${name}: tooltips stay on the screen, and header links are easy to tap`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'phone width only');
+    await openDashboard(page, url);
+    await chartsDrawn(page);
+    const link = await page.getByRole('link', { name: 'Findings', exact: true }).first().boundingBox();
+    expect(link!.height).toBeGreaterThanOrEqual(24);
+    const charts = page.locator('section [role="img"]:has(svg)');
+    let seen = 0;
+    for (let i = 0; i < Math.min(await charts.count(), 4); i++) {
+      const chart = charts.nth(i);
+      await chart.scrollIntoViewIfNeeded();
+      const box = (await chart.boundingBox())!;
+      for (const x of [0.3, 0.5, 0.7, 0.9]) {
+        await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.5);
+        await page.waitForTimeout(300);
+        const over = await chart.evaluate((el) => [...el.querySelectorAll('div')].filter((d) => {
+          const c = getComputedStyle(d);
+          return c.position === 'absolute' && c.visibility !== 'hidden' && Number(c.opacity) > 0.5 && d.innerText.trim() !== '';
+        }).map((d) => { const r = d.getBoundingClientRect(); return Math.round(Math.max(-r.left, r.right - window.innerWidth)); }));
+        seen += over.length;
+        for (const px of over) expect(px).toBeLessThanOrEqual(0);
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+}
+
 // Link previews (docs/specs/link-previews.md): crawlers read the HTML as served, without running JavaScript.
 const IDS = ['2026-12-wealdmere', '2026-11-health-systems', '2026-10-sunrise-coffee', '2026-05-music-streaming', '2026-04-maritime-terminals'];
 for (const path of ['/', ...IDS.flatMap((id) => [`/${id}/`, `/${id}/dashboard/`])]) {

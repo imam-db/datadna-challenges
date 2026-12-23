@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-23 | Tooltips stay on the screen, April labels | On phones a chart's tooltip ran up to 129 px off the screen in four dashboards; it now stays inside its chart. Header links are twice as tall to tap; April's cut and colliding labels and two unclear sentences are fixed | — |
 | 2026-12-23 | March–April 2026 analysis, dashboard and entry | Maritime terminals (practice): the durations are chance, so the dashboard shows why no terminal is a proven bottleneck; five tabs, with a "find the real ranking" test against shuffled data; live at `/2026-04-maritime-terminals/dashboard/`, the fifth gallery entry | [Spec](docs/specs/2026-04-maritime-terminals.md) |
 | 2026-12-23 | May, November and December: decision first, linked charts, one meaning per colour | The October change applied to the other three: the first tab opens with the first recommendation and a number for each next one; countries (November), stores (December) and artists (May) are marked in the other charts, and a country opens its page; blue is the subject, grey the comparison | [Spec](docs/specs/2026-12-decision-first-linked-colours.md), [ADR 0010](docs/adr/0010-one-meaning-per-chart-colour.md) |
 | 2026-12-23 | October 2026: decision first, linked charts, one meaning per colour | The Summary opens with the decision and three actions with their value a year; pointing at a store marks it in the other charts and selecting it opens its page; blue is the subject, grey the comparison, red and green a judgement | [Spec](docs/specs/2026-10-sunrise-coffee.md#2026-12-23-the-decision-first-linked-charts-one-meaning-per-colour), [ADR 0010](docs/adr/0010-one-meaning-per-chart-colour.md) |
@@ -56,6 +57,22 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-23: Tooltips stay on the screen, April labels
+
+### Fixed
+
+- All dashboards: a tooltip stays inside its chart and wraps long lines. On phones it ran off the screen in April (129 px), November (105 px), October (79 px) and December (13 px).
+- All dashboards: "Gallery entry", "Findings" and "Source" in the header have a 32 px tap area instead of 16 px, without moving the page.
+- April: group names on the Method tab wrap on phones instead of being cut; "John Park" no longer sits on the dashed line; "Real data" no longer touches the axis on phones.
+
+### Changed
+
+- April: the second action reads "12.0 h slower than the other 40 in 2023–24"; finding 5 says that the one month of 48 outside its range is about the number of movements (for durations it is two).
+
+### Added
+
+- Smoke tests on a phone: tooltips stay on the screen in all five dashboards, and header links are at least 24 px tall.
 
 ## 2026-12-23: March–April 2026, maritime terminals
 

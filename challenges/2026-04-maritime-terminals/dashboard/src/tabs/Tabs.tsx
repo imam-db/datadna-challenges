@@ -50,7 +50,7 @@ function Plan({ data }: Props) {
   };
   const next: Action[] = [
     { ...clock, value: '0 to 1,000 h', unit: `is how long a movement takes: ${Math.min(...bins)} to ${Math.max(...bins)} movements in every step of 50 hours`, href: '#causes', link: 'See the durations' },
-    { ...fastest, value: `${v.signed(replay.hours)} h`, unit: `is how the ten fastest of 2021–22 did in 2023–24 against the other 40 (95% CI ${ciRange(replay.ci, 1)}); before, they were ${Math.abs(replay.promised)} hours faster`, href: '#terminals', link: 'See both periods' },
+    { ...fastest, value: `${replay.hours.toFixed(1)} h`, unit: `slower than the other 40 in 2023–24 (95% CI ${ciRange(replay.ci, 1)}), for the ten that were ${Math.abs(replay.promised)} hours faster in 2021–22`, href: '#terminals', link: 'See both periods' },
     { ...growth, value: `+${Math.round(data.suez.growth.pct)}%`, unit: `movements a year from 2021 to 2024 (95% CI ${ciRange(data.suez.growth.ci, 0)}%)`, href: '#suez', link: 'See the volume' },
   ];
   return (

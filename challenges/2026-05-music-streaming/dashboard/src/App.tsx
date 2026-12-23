@@ -130,7 +130,7 @@ export function App({ data }: { data: DashboardData | null | undefined }) {
               {meta && <p className="mt-0.5 text-xs text-muted">{meta.period} · {meta.scope}</p>}
               <nav aria-label="About this dashboard" className="mt-1 flex flex-wrap gap-x-4 text-xs">
                 {LINKS.map(([label, href]) => (
-                  <a key={label} href={href} className="text-muted underline decoration-line underline-offset-2 hover:text-accent">
+                  <a key={label} href={href} className="-my-2 inline-block py-2 text-muted underline decoration-line underline-offset-2 hover:text-accent">
                     {label}
                   </a>
                 ))}
