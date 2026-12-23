@@ -35,20 +35,22 @@ One line per top finding, for the dashboard's summary; the full findings follow.
 
 ## Recommendations in short
 
-One line per recommendation, for the dashboard's summary; the full recommendations follow.
+For the regulator, as the brief asks. One line per recommendation, for the dashboard's summary; the full recommendations follow.
 
-1. **Check identity harder when an account is opened.** Stop the false account before it opens, starting with applications from the states that stand out.
-2. **Put an alarm on late answers.** A weekly check would have rung on 24 May 2021, four weeks before the peak.
-3. **Refund fees before the complaint.** If half of the fee complaints end with money back, look for the same case among customers who stayed silent.
-4. **Keep spare hands for outside events.** Benefit programmes and regulator news bring months of work in weeks.
+1. **Examine how false accounts get opened.** Trace a sample of cases back to the application and find the check that failed. Ask the bank to fix that check for every applicant, wherever they live.
+2. **Put an alarm on late answers.** The regulator marks every late answer itself. A weekly check would have rung on 24 May 2021, four weeks before the peak.
+3. **Ask for refunds beyond those who complain.** If half of the fee complaints end with money back, others who paid the same fee may be owed it too.
+4. **Expect a rush after big news.** A benefit programme or an order brings months of complaints in weeks. Plan for it before the announcement.
 5. **Do not rank companies with this file.** Its company, reputation and response-time columns are random.
 
 ## Recommendations
 
-1. **Check identity harder when an account is opened.** Compare applications that share an address, phone, device or employer, and hold them when a state suddenly sends many more than usual. Tell the person at the address on file before the account opens. Give the account cases the same quick correction as the card cases. The records do not say how the accounts were opened or by whom, so start with a sample of the Pennsylvania and Michigan cases.
-2. **Put an alarm on late answers.** The rule: more late answers in a week than the usual level allows by chance (three standard deviations, at least five late). It would have rung in the week of 24 May 2021 at 8.2%, before the 57.1% of 21 June, and in 97 of the 105 weeks from then on. It also rang in three weeks of autumn 2020, a first sign.
-3. **Refund fees before the complaint.** Take the fee cases that ended with money back, write down the rule that decided them, and apply it to every customer with the same pattern. Follow the share that ends with money back: it should fall because fewer wrong fees are charged, not because refusals rise.
-4. **Keep spare hands for outside events.** A new public programme or an order from the regulator is known days or weeks ahead. Benefit cards went from 2 to 124 complaints a month, and the order brought five times the usual number in a day.
+The brief puts the analyst at the regulator (CFPB), so these are things the regulator can do or ask of the bank.
+
+1. **Examine how false accounts get opened.** Draw a sample of the 2022 and 2023 cases, with enough from Pennsylvania and Michigan, where they stand out. Ask the bank for each application: how identity was checked, what the applications have in common, and which check failed. The states say where to look, not whom to distrust: a stricter check only for applicants from there would hit honest people, so any fix should hold for everyone. Ask also why the account cases are corrected less than half as often as the card cases.
+2. **Put an alarm on late answers.** The rule: more late answers in a week than the usual level allows by chance (three standard deviations, at least five late). It would have rung in the week of 24 May 2021 at 8.2%, before the 57.1% of 21 June, and in 97 of the 105 weeks from then on. It also rang in three weeks of autumn 2020, a first sign. Run it for every company with enough complaints, and call the company in the week it rings.
+3. **Ask for refunds beyond those who complain.** Ask the bank for the rule that decided the fee cases that ended with money back, and for a count of other customers with the same pattern. Follow the share that ends with money back: it should fall because fewer wrong fees are charged, not because refusals rise.
+4. **Expect a rush after big news.** Benefit cards went from 2 to 124 complaints a month, and the order brought five times the usual number in a day. The regulator knows the date of its own orders, so it can plan people for the days after and agree with the bank how answers stay on time.
 5. **Do not rank companies with this file.** The brief asks which companies have the most complaints for their market share, and whether size or reputation matters. This file cannot answer that. Take the company names from the CFPB's own database.
 
 ## Method notes

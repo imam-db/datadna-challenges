@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-23 | October 2025: advice for the regulator, clearer charts | The recommendations now address the regulator, as the brief asks, and no longer suggest stricter checks for applicants from some states; the late-answers chart marks the first alarm and the peak; the growth chart draws the growth itself | [Spec](docs/specs/2025-10-consumer-complaints.md) |
 | 2026-12-23 | October 2025 analysis, dashboard and entry | Complaints about one US bank (practice), on real data: accounts and cards opened in customers’ names went from 12 to 123 complaints a month, and late answers from 0.31% to 42.3% at the peak. The file’s 1,081 companies and response times turn out to be random and are not used; six tabs, live at `/2025-10-consumer-complaints/dashboard/`, the seventh gallery entry | [Spec](docs/specs/2025-10-consumer-complaints.md) |
 | 2026-12-23 | Charts drawn again when the font comes late | On a slow connection chart labels could lose their first letters (November on phones, 1 to 3 px). All six dashboards now draw their charts again when the font arrives after the 1.5-second wait | — |
 | 2026-12-23 | December 2025 analysis, dashboard and entry | Long Beach animal shelter (practice), the first entry on real data: young kittens leaving alive rose from 62.7% to 84.3%, late-season newborns are the gap; like-for-like rates show how much of a change comes from the animals that arrive; five tabs, live at `/2025-12-animal-shelter/dashboard/`. Entries now say whether their data is real or synthetic | [Spec](docs/specs/2025-12-animal-shelter.md), [ADR 0011](docs/adr/0011-real-data-is-labelled.md) |
@@ -62,6 +63,15 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-23: October 2025, advice for the regulator and clearer charts
+
+### Changed
+
+- The five recommendations address the regulator, where the brief puts the analyst, instead of the bank. The first is now to examine how false accounts get opened. It says that the states show where to look, not whom to distrust, and that a fix should hold for every applicant.
+- "Bank accounts and accounts opened in someone's name grew most" draws the difference between 2018 and 2022 instead of both totals. The table still has both.
+- The weekly chart of late answers marks the week in which the alarm rings and the peak four weeks later.
+- New entry image, because the summary's text changed.
 
 ## 2026-12-23: October 2025, consumer complaints about one US bank
 

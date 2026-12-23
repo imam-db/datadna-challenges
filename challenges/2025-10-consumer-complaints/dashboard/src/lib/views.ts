@@ -121,6 +121,15 @@ export function answers(d: DashboardData): View {
   };
 }
 
+/** Dots with a text at some points of a line. The label belongs to the point, so phones keep it (lib/compact.ts). */
+const marked = (s: ReturnType<typeof line>, points: { at: number; text: string; position: string }[]) => ({
+  ...s, showSymbol: true, showAllSymbol: true, symbol: 'circle', symbolSize: 0,
+  data: s.data.map((value, i) => {
+    const p = points.find((x) => x.at === i);
+    return p ? { value, symbolSize: 9, label: { show: true, position: p.position, distance: 8, color: COLORS.body, fontSize: 11, formatter: p.text } } : value;
+  }),
+});
+
 /** Late answers by week, with the level at which an alarm would ring. */
 export function lateByWeek(d: DashboardData): View {
   const rows = d.late.weekly;
@@ -129,7 +138,10 @@ export function lateByWeek(d: DashboardData): View {
       grid: { ...GRID, top: 40 }, legend: LEGEND,
       tooltip: axisTip((i) => `Week of ${dayName(rows[i].week)}<br/><b>${pc(rows[i].pct)}</b> late, ${rows[i].k} of ${rows[i].n}<br/>Alarm above ${pc(rows[i].limit)}${rows[i].alarm ? ': rings' : ''}`),
       xAxis: yearAxis(rows.map((w) => w.week)), yAxis: { type: 'value', max: 60, interval: 20, axisLabel: PERCENT },
-      series: [line('Late answers', SUBJECT, rows.map((w) => w.pct)), { ...line('Alarm level', CONTEXT, rows.map((w) => w.limit)), lineStyle: { width: 1.5, color: CONTEXT, type: 'dashed' } }],
+      series: [marked(line('Late answers', SUBJECT, rows.map((w) => w.pct)), [
+        { at: rows.findIndex((w) => w.week === d.late.first_alarm.week), text: `Alarm, ${dayName(d.late.first_alarm.week).slice(0, -5)}`, position: 'left' },
+        { at: rows.findIndex((w) => w.week === d.late.peak_week.week), text: `Peak, ${dayName(d.late.peak_week.week).slice(0, -5)}`, position: 'right' },
+      ]), { ...line('Alarm level', CONTEXT, rows.map((w) => w.limit)), lineStyle: { width: 1.5, color: CONTEXT, type: 'dashed' } }],
     },
     table: { columns: ['Week of', 'Answers', 'Late', 'Late (%)', 'Alarm level (%)', 'Alarm'], rows: rows.map((w) => [dayName(w.week), w.n, w.k, w.pct, w.limit, w.alarm ? 'Yes' : 'No']) },
   };
@@ -210,18 +222,24 @@ export function lowFunds(d: DashboardData): View {
   };
 }
 
-/** What grew between 2018 and 2022. */
+const signed = (x: number) => `${x < 0 ? '−' : '+'}${num(Math.abs(x))}`;
+
+/** How many more or fewer complaints each subject had in 2022 than in 2018: the two that grew most in blue. */
 export function growth(d: DashboardData): View {
-  const rows = d.volume.growth;
-  const n = { position: 'right', formatter: (p: { value: number }) => num(p.value) };
+  const rows = d.volume.growth.map((g) => ({ ...g, more: g.y2022 - g.y2018 }));
+  const [top, rest] = split(rows.map((g) => g.more), (i) => i < 2, ['Grew most', 'Other subjects']);
+  const text = (s: typeof top) => ({
+    ...s, data: s.data.map((value) => (value === null ? null : { value, label: { show: true, position: value < 0 ? 'left' : 'right', color: COLORS.body, fontSize: 11, formatter: signed(value) } })),
+  });
   return {
     option: {
-      grid: { ...GRID, top: 36, right: 44 }, legend: LEGEND,
-      tooltip: axisTip((i) => `${rows[i].group}<br/>2022: <b>${num(rows[i].y2022)}</b><br/>2018: ${num(rows[i].y2018)}<br/>Difference: ${rows[i].y2022 >= rows[i].y2018 ? '+' : '−'}${num(Math.abs(rows[i].y2022 - rows[i].y2018))}`, true),
-      xAxis: { type: 'value' }, yAxis: { type: 'category', inverse: true, data: rows.map((g) => g.group) },
-      series: [bar('2022', SUBJECT, rows.map((g) => g.y2022), n), bar('2018', CONTEXT, rows.map((g) => g.y2018), n)],
+      grid: { ...GRID, top: 36, right: 24 }, legend: LEGEND,
+      tooltip: axisTip((i) => `${rows[i].group}<br/><b>${signed(rows[i].more)}</b> complaints<br/>2018: ${num(rows[i].y2018)}<br/>2022: ${num(rows[i].y2022)}`, true),
+      xAxis: { type: 'value', min: -1000, max: 2000, interval: 1000, axisLabel: { formatter: (x: number) => (x === 0 ? '0' : signed(x)) } },
+      yAxis: { type: 'category', inverse: true, data: rows.map((g) => g.group), axisLine: { onZero: false } },
+      series: [text(top), text(rest)],
     },
-    table: { columns: ['Subject', '2018', '2022', 'Difference'], rows: rows.map((g) => [g.group, g.y2018, g.y2022, g.y2022 - g.y2018]) },
+    table: { columns: ['Subject', '2018', '2022', 'Difference'], rows: rows.map((g) => [g.group, g.y2018, g.y2022, g.more]) },
   };
 }
 

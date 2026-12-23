@@ -21,7 +21,7 @@ describe('App', () => {
   it('opens on the summary with the decision, four KPIs, the main chart and the findings', () => {
     render(<App data={data} />);
     expect(screen.getAllByTestId('kpi-tile')).toHaveLength(4);
-    const decision = screen.getByRole('region', { name: 'Check identity harder when an account is opened' });
+    const decision = screen.getByRole('region', { name: 'Examine how false accounts get opened' });
     for (const value of ['12 → 123 a month', '8.2% → 57.1%', '52.3%', '183 in a day']) expect(within(decision).getByText(value)).toBeInTheDocument();
     expect(within(decision).getByText(/95% CI 9.5 to 11.4/)).toBeInTheDocument();
     expect(within(decision).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['#opened', '#late', '#money', '#peaks']);

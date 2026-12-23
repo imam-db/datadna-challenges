@@ -41,18 +41,18 @@ function Notes({ title, items }: { title: string; items: Item[] }) {
 }
 
 function Plan({ data }: Props) {
-  const [identity, alarm, fees, hands, rank] = data.recommendations_short;
+  const [examine, alarm, fees, rush, rank] = data.recommendations_short;
   const { rise } = data.fraud;
   const { first_alarm: first, peak_week: peak } = data.late;
   const { order } = data.volume;
   const lead: Action = {
-    ...identity, value: `${Math.round(rise.all.before)} → ${Math.round(rise.all.now)} a month`,
+    ...examine, value: `${Math.round(rise.all.before)} → ${Math.round(rise.all.now)} a month`,
     unit: `complaints about accounts and cards opened in someone's name, 2018–21 against March 2022 to June 2023: ${rise.all.times} times as many (95% CI ${ciRange(rise.all.ci, 1)})`, href: '#opened', link: 'See where they come from',
   };
   const next: Action[] = [
     { ...alarm, value: `${first.pct}% → ${peak.pct}%`, unit: 'of answers were late in the week the alarm would have rung, and four weeks later', href: '#late', link: 'See the alarm' },
     { ...fees, value: `${issue(data, 'Fees or interest').pct}%`, unit: `of complaints about card fees or interest end with money back; ${data.volume.relief.all.pct}% of all complaints do`, href: '#money', link: 'See who gets money back' },
-    { ...hands, value: `${order.peak} in a day`, unit: `came the day after a regulator's order in July 2023; ${order.usual} is usual`, href: '#peaks', link: 'See both events' },
+    { ...rush, value: `${order.peak} in a day`, unit: `came the day after the regulator's order of July 2023; ${order.usual} is usual`, href: '#peaks', link: 'See both events' },
   ];
   return (
     <Decision first={lead} heading="What to do next" next={next}>
@@ -124,7 +124,7 @@ export function LateTab({ data }: Props) {
     <div className="grid gap-4 lg:grid-cols-2">
       <ChartCard
         className="lg:col-span-2" height={320} title="A weekly alarm would have rung four weeks before the peak" view={v.lateByWeek(data)}
-        why={`${first_alarm.pct}% of answers were late in the week of ${v.dayName(first_alarm.week)}, and ${peak_week.pct}% in the week of ${v.dayName(peak_week.week)}. From then to May 2023 the alarm would have rung in ${alarm_weeks} of ${weeks_since} weeks.`}
+        why={`${first_alarm.pct}% of answers were late in the week of ${v.dayName(first_alarm.week)}, and ${peak_week.pct}% in the week of ${v.dayName(peak_week.week)}. From the first alarm to May 2023 it would have rung in ${alarm_weeks} of ${weeks_since} weeks.`}
         how="Answers marked not timely by the regulator, by the week the bank received the complaint. Alarm: three standard deviations over the level before 2021, with at least five late."
       />
       <ChartCard
@@ -175,8 +175,8 @@ export function PeaksTab({ data }: Props) {
       />
       <ChartCard
         className="lg:col-span-2" height={380} title="Bank accounts and accounts opened in someone’s name grew most" view={v.growth(data)}
-        why={`Complaints went from ${num(total['2018'])} in 2018 to ${num(total['2022'])} in 2022. Mortgages went down.`}
-        how="Each complaint counts once. “In their name” is accounts and cards opened by someone else, taken out of bank accounts and cards; benefit cards are taken out of cards."
+        why={`All complaints together went from ${num(total['2018'])} in 2018 to ${num(total['2022'])} in 2022. Only mortgages went down.`}
+        how="Complaints in 2022 less complaints in 2018. Each counts once. “In their name” is accounts and cards opened by someone else, taken out of bank accounts and cards; benefit cards are taken out of cards."
       />
     </div>
   );

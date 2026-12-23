@@ -4,7 +4,7 @@ Status: done (2026-12-23). Practice entry: the challenge had ended when the work
 
 ## Goal
 
-The brief asks when and where complaints rise, what they are about, how companies answer, and which companies stand out. Answer with what the complaints warn about and what to do first, and say plainly which of the questions the file cannot answer.
+The brief asks when and where complaints rise, what they are about, how companies answer, and which companies stand out. The brief puts the analyst at the regulator. Answer with what the complaints warn about and what the regulator could do first, and say plainly which of the questions the file cannot answer.
 
 ## What the data allows
 
@@ -25,9 +25,9 @@ Checked before designing anything:
 | --- | --- |
 | Summary | The decision, three actions with a number each, four KPIs, accounts and cards opened in someone's name by quarter, findings in one line each |
 | Opened in their name | Bank accounts against cards by month, the states that stand out, how the bank closes these cases |
-| Late answers | Late answers by week with the alarm level, by month since 2017, by product in both waves |
+| Late answers | Late answers by week with the alarm level, the first alarm and the peak marked, by month since 2017, by product in both waves |
 | Money back | Complaints closed with money back by subject, and for low funds by year |
-| Peaks | Benefit cards in the pandemic, the days after the regulator's order, what grew from 2018 to 2022 |
+| Peaks | Benefit cards in the pandemic, the days after the regulator's order, the difference between 2018 and 2022 by subject |
 | Method | The invented columns against chance, how it was measured, what the data cannot show |
 
 - Only totals are published: no complaint numbers and none of the invented company names.

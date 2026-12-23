@@ -311,7 +311,7 @@ for (const [name, url, decision] of [
   ['November', NOV, "Find the UK's own cause for slow waits before funding any one"],
   ['April', APR, 'Do not expand or shift work between terminals on this ranking'],
   ['Shelter', SHELTER, 'Staff newborn-kitten care for July to November'],
-  ['Complaints', COMPLAINTS, 'Check identity harder when an account is opened'],
+  ['Complaints', COMPLAINTS, 'Examine how false accounts get opened'],
   ['December', DEC, 'Keep the reset and test the rota in the contact centre next'],
 ] as const) {
   test(`${name}: opens with the decision, and its links lead to a tab`, async ({ page }) => {

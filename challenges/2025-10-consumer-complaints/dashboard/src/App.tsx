@@ -4,7 +4,7 @@ import { useTabBar } from './lib/useTabBar';
 import { LateTab, MethodTab, MoneyTab, OpenedTab, PeaksTab, SummaryTab } from './tabs/Tabs';
 
 export const TABS = [
-  { id: 'summary', label: 'Summary', blurb: 'What the complaints about one US bank warn about, and what to do first.' },
+  { id: 'summary', label: 'Summary', blurb: 'What the complaints about one US bank warn about, and what the regulator could do first.' },
   { id: 'opened', label: 'Opened in their name', blurb: 'Bank accounts and cards that customers say someone else opened: when it began, where, and how the bank answers.' },
   { id: 'late', label: 'Late answers', blurb: 'Two waves of answers after the deadline, and the week in which an alarm would have caught the first.' },
   { id: 'money', label: 'Money back', blurb: 'Which complaints end with money returned to the customer.' },

@@ -190,9 +190,9 @@ export const entries: Entry[] = [
     source: 'CFPB Consumer Complaint Database',
     image: {
       src: '/entries/2025-10-consumer-complaints.webp',
-      alt: 'Summary of a dashboard on real complaints about one US bank, 2017 to 2023: the decision to check identity harder when an account is opened, 12 to 123 complaints a month, three next actions with a number each, four key figures, complaints about accounts opened in someone’s name by quarter, and the top findings.',
+      alt: 'Summary of a dashboard on real complaints about one US bank, 2017 to 2023: the decision to examine how false accounts get opened, 12 to 123 complaints a month, three next actions with a number each, four key figures, complaints about accounts opened in someone’s name by quarter, and the top findings.',
       width: 1600,
-      height: 1443,
+      height: 1435,
     },
     card: {
       src: '/entries/2025-10-consumer-complaints-card.webp',

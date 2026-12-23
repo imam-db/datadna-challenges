@@ -51,6 +51,19 @@ describe('views', () => {
     expect((v.moneyBack(data).option as Obj).series[0].data.filter((x: number | null) => x !== null)).toHaveLength(2);
   });
 
+  it('marks the first alarm and the peak, four weeks apart', () => {
+    const [late] = (v.lateByWeek(data).option as Obj).series;
+    const marks = late.data.flatMap((x: any, i: number) => (typeof x === 'object' ? [[i, x.label.formatter]] : []));
+    expect(marks.map((m: [number, string]) => m[1])).toEqual(['Alarm, 24 May', 'Peak, 21 Jun']);
+    expect(marks[1][0] - marks[0][0]).toBe(4);
+  });
+
+  it('sorts subjects by how much they grew, and adds up to the whole rise', () => {
+    const more = v.growth(data).table.rows.map((r) => Number(r[3]));
+    expect(more).toEqual([...more].sort((a, b) => b - a));
+    expect(more.reduce((a, b) => a + b, 0)).toBe(data.volume.total['2022'] - data.volume.total['2018']);
+  });
+
   it('draws whole quarters only', () => {
     const rows = v.openedInTheirName(data).table.rows;
     expect([rows[0][0], rows[rows.length - 1][0]]).toEqual(['2017 Q3', '2023 Q2']);
