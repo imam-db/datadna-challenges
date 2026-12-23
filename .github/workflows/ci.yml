@@ -29,6 +29,8 @@ jobs:
         working-directory: challenges/2026-04-maritime-terminals/dashboard
       - run: npm ci && npm test
         working-directory: challenges/2025-12-animal-shelter/dashboard
+      - run: npm ci && npm test
+        working-directory: challenges/2025-10-consumer-complaints/dashboard
       - run: npm run build
       # Smoke tests in a real browser against the built site (ADR 0007).
       - run: npx playwright install --with-deps chromium

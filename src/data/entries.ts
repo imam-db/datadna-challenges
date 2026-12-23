@@ -176,4 +176,33 @@ export const entries: Entry[] = [
       dashboard: '/2025-12-animal-shelter/dashboard/',
     },
   },
+  {
+    id: '2025-10-consumer-complaints',
+    program: 'datadna',
+    month: '2025-10',
+    company: 'One large US bank',
+    topic: 'Consumer complaints',
+    question: 'What do complaints to the regulator warn about, how well are they answered, and what should be fixed first?',
+    finding: 'Complaints about accounts opened in customers’ names rose from 12 to 123 a month; late answers peaked at 42.3%, up from 0.31%.',
+    tools: ['Python', 'pandas', 'React', 'ECharts'],
+    kind: 'practice',
+    data: 'real',
+    source: 'CFPB Consumer Complaint Database',
+    image: {
+      src: '/entries/2025-10-consumer-complaints.webp',
+      alt: 'Summary of a dashboard on real complaints about one US bank, 2017 to 2023: the decision to check identity harder when an account is opened, 12 to 123 complaints a month, three next actions with a number each, four key figures, complaints about accounts opened in someone’s name by quarter, and the top findings.',
+      width: 1600,
+      height: 1443,
+    },
+    card: {
+      src: '/entries/2025-10-consumer-complaints-card.webp',
+      alt: 'Bars of complaints about accounts and cards opened in someone’s name by quarter, real data: under 100 in every quarter to 2021, then up to almost 500 at the end of 2022.',
+      width: 1080,
+      height: 810,
+    },
+    links: {
+      challenge: 'https://datadna.onyxdata.co.uk/challenges/october-2025-datadna-consumer-financial-complaints-analytics-challenge/',
+      dashboard: '/2025-10-consumer-complaints/dashboard/',
+    },
+  },
 ];

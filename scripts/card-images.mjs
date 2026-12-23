@@ -19,6 +19,7 @@ const CARDS = {
   '2026-05-music-streaming': { tab: 'listening', chart: 'The 3–6 AM sessions come' },
   '2026-04-maritime-terminals': { tab: 'terminals', chart: 'Which of these six is the real ranking?' },
   '2025-12-animal-shelter': { tab: 'summary', chart: 'More young kittens leave alive' },
+  '2025-10-consumer-complaints': { tab: 'summary', chart: 'Accounts opened in someone’s name' },
 };
 const width = 360, height = 270, scale = 3;
 
