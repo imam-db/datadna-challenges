@@ -21,5 +21,6 @@ A folder may hold its own project (for example `dashboard/` with its own `packag
 | [`2026-04-maritime-terminals`](2026-04-maritime-terminals/BRIEF.md) | Practice (not submitted). Analysis and dashboard done; in the gallery |
 | [`2025-12-animal-shelter`](2025-12-animal-shelter/BRIEF.md) | Practice (not submitted). Real data. Analysis and dashboard done; in the gallery |
 | [`2025-10-consumer-complaints`](2025-10-consumer-complaints/BRIEF.md) | Practice (not submitted). Real complaints, invented company columns. Analysis and dashboard done; in the gallery |
+| [`2025-09-credit-risk`](2025-09-credit-risk/BRIEF.md) | Practice (not submitted). Synthetic loans. Analysis and dashboard done; in the gallery |
 
 The gallery itself reads only `src/data/entries.ts` and images in `public/entries/`.

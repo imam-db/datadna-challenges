@@ -21,6 +21,7 @@ The gallery cards showed each dashboard's whole Summary tab, 1600 px wide, in a 
 | April 2026 | Which of these six is the real ranking? | Six small panels |
 | December 2025 | More young kittens leave alive, fewer adult cats do | Two lines that cross |
 | October 2025 | Accounts opened in someone’s name took off in 2022 | Bars by quarter |
+| September 2025 | Six profiles avoid defaults without refusing good borrowers | Bars, two by two |
 
 - `Entry.card` holds the image, with its own `alt` (what the chart shows, and that the data is synthetic), `width` and `height`.
 - `scripts/card-images.mjs` draws them: `npm run build`, then `npm run cards` (one entry: `npm run cards -- <id>`). The table above lives in its `CARDS`. Run it after changing one of these charts, then `npm run og`, because the link previews show the same chart; nothing notices an outdated image by itself.

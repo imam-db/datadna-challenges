@@ -205,4 +205,32 @@ export const entries: Entry[] = [
       dashboard: '/2025-10-consumer-complaints/dashboard/',
     },
   },
+  {
+    id: '2025-09-credit-risk',
+    program: 'datadna',
+    month: '2025-09',
+    company: 'Nova Bank',
+    topic: 'Credit risk',
+    question: 'Which loans should a lender refuse so that lending gets safer and fairer at the same time?',
+    finding: 'Refusing six narrow loan profiles avoids 66.2% of defaults and turns away 0 good borrowers; the usual cut-offs avoid 70.6% but refuse 2,909.',
+    tools: ['Python', 'pandas', 'scikit-learn', 'React', 'ECharts'],
+    kind: 'practice',
+    data: 'synthetic',
+    image: {
+      src: '/entries/2025-09-credit-risk.webp',
+      alt: 'Summary of a credit risk dashboard on synthetic loans: the decision to refuse six loan profiles instead of every weak grade, 0 instead of 2,909 good borrowers refused, three next actions with a number each, four key figures, defaults avoided and good borrowers refused by both rules, and the top findings.',
+      width: 1600,
+      height: 1435,
+    },
+    card: {
+      src: '/entries/2025-09-credit-risk-card.webp',
+      alt: 'Bars comparing two ways to refuse loans, synthetic data: six profiles avoid 4,709 defaults and refuse 0 good borrowers, two cut-offs avoid 5,018 and refuse 2,909.',
+      width: 1080,
+      height: 810,
+    },
+    links: {
+      challenge: 'https://datadna.onyxdata.co.uk/challenges/september-2025-datadna-credit-risk-analytics-challenge/',
+      dashboard: '/2025-09-credit-risk/dashboard/',
+    },
+  },
 ];

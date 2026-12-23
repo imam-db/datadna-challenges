@@ -20,6 +20,7 @@ const CARDS = {
   '2026-04-maritime-terminals': { tab: 'terminals', chart: 'Which of these six is the real ranking?' },
   '2025-12-animal-shelter': { tab: 'summary', chart: 'More young kittens leave alive' },
   '2025-10-consumer-complaints': { tab: 'summary', chart: 'Accounts opened in someone’s name' },
+  '2025-09-credit-risk': { tab: 'summary', chart: 'Six profiles avoid defaults' },
 };
 const width = 360, height = 270, scale = 3;
 
