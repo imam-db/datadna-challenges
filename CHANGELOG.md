@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-23 | October 2026: decision first, linked charts, one meaning per colour | The Summary opens with the decision and three actions with their value a year; pointing at a store marks it in the other charts and selecting it opens its page; blue is the subject, grey the comparison, red and green a judgement | [Spec](docs/specs/2026-10-sunrise-coffee.md#2026-12-23-the-decision-first-linked-charts-one-meaning-per-colour), [ADR 0010](docs/adr/0010-one-meaning-per-chart-colour.md) |
 | 2026-12-22 | October 2026: one store, a range, what 80% means | A "One store" tab with a picker shows what sales, rent and staffing add to a store's profit; the new-site calculator gives a 95% range and the months with a loss; the 80% is explained as partly arithmetic, with the exact split (staffing 63.5%, rent 22.7%, sales 13.9%) | [Spec](docs/specs/2026-10-sunrise-coffee.md#later-on-2026-12-22-one-store-a-range-and-what-80-means) |
 | 2026-12-22 | Chart labels no longer cut off | All dashboards wait up to 1.5 seconds for their font before drawing; on phones, horizontal charts set the room for names from the longest one (up to 19 px was missing in December) | — |
 | 2026-12-22 | October 2026 analysis, dashboard and entry | Sunrise Coffee Chain (practice): four analysis scripts, findings, a seven-tab dashboard live at `/2026-10-sunrise-coffee/dashboard/` and a fourth gallery entry; stores sell the same, rent and staffing explain 80% of the differences in profit; a calculator for new sites | [Spec](docs/specs/2026-10-sunrise-coffee.md) |
@@ -53,6 +54,21 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-23: October 2026, decision first, linked charts, one meaning per colour
+
+### Added
+
+- Summary: the decision as the headline, and three actions with their value a year: £279,000 from the three stores to review (95% CI £259,000 to £299,000), £519,000 from the weekend trial (£483,000 to £549,000), £865,000 of loyalty rewards at stake. Computed in the scripts and checked against the findings.
+- Charts of stores are linked: pointing at a store marks it in the others, selecting it opens its page. Tables link every store.
+- ADR 0010: a colour in a chart has one meaning, with a unit test.
+
+### Changed
+
+- Summary: four KPIs instead of six; the findings sit next to the chart, and the short recommendations became the decision and its actions.
+- October charts recoloured: 57 of 60 stores are grey and the three to review red; London, weekends and bank holidays blue; amber only on numbers.
+- The new-site calculator keeps its values when you leave the tab and come back.
+- Gallery image, its description and the link preview.
 
 ## 2026-12-22: October 2026, one store, a range, what 80% means
 

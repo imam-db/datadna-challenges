@@ -1,5 +1,7 @@
 import raw from '../generated/data.json';
+import { COLORS } from '../charts/echarts';
 import { compact } from './compact';
+import { linked, storeAt } from './linked';
 import { normalBelow, siteRange, siteResult } from './site';
 import { mainPart, parts, rank, versus } from './store';
 import type { DashboardData } from './types';
@@ -33,6 +35,50 @@ describe('every chart view', () => {
   });
 });
 
+describe('charts of stores are linked', () => {
+  const stores = new Set(data.stores.stores.map((x) => x.store));
+  const withMarks = views.filter(([, view]) => view.marks) as [string, v.View & { marks: NonNullable<v.View['marks']> }][];
+  it('all eight of them', () => expect(withMarks.map(([n]) => n).sort()).toEqual(['adoptionSales', 'costProfit', 'memberShare', 'rentSales', 'salesRepeat', 'siteMap', 'storeProfits', 'yearChange'].sort()));
+  it.each(withMarks)('%s: every mark is a store, drawn where the mark says', (_, view) => {
+    const o = view.option as Obj;
+    for (const m of view.marks) {
+      expect(stores.has(m.store), m.store).toBe(true);
+      const names = arr(o.yAxis)[0].data as string[] | undefined;
+      if (names) expect(names[m.dataIndex]).toBe(m.store);
+      const point = arr(o.series)[m.seriesIndex].data[m.dataIndex];
+      expect(point).toBeDefined();
+      expect(point.label?.show, m.store).not.toBe(false); // it would hide the name when the store is pointed at
+      if (Array.isArray(point)) expect(point.every((x) => Number.isFinite(x)), m.store).toBe(true);
+    }
+    for (const row of view.table.rows) expect(stores.has(String(row[0]))).toBe(true);
+  });
+  it('finds the store under a mark or an axis name', () => {
+    const marks = [{ store: 'Belfast Yard', seriesIndex: 1, dataIndex: 4 }];
+    expect(storeAt(marks, { seriesIndex: 1, dataIndex: 4 })).toBe('Belfast Yard');
+    expect(storeAt(marks, { seriesIndex: 0, dataIndex: 4 })).toBeNull();
+    expect(storeAt(marks, { componentType: 'yAxis', value: 'Belfast Yard' })).toBe('Belfast Yard');
+  });
+  it('tells every listener until it leaves', () => {
+    const seen: (string | null)[] = [];
+    const off = linked.subscribe((x) => seen.push(x));
+    linked.show('Belfast Yard');
+    off();
+    linked.show(null);
+    expect(seen).toEqual(['Belfast Yard']);
+  });
+});
+
+describe('one meaning per colour (ADR 0010)', () => {
+  // Red and green are judgements: only where the finding makes one.
+  const judged = ['costGroups', 'storeProfits', 'costProfit', 'yearChange', 'statusMonths', 'storeParts', 'siteMap'];
+  it.each(views)('%s: no amber, and red or green only for a judgement', (name, view) => {
+    const text = JSON.stringify(view.option);
+    expect(text).not.toContain(COLORS.warn);
+    if (!judged.includes(name)) expect(text.includes(COLORS.bad) || text.includes(COLORS.accent)).toBe(false);
+    if (name !== 'mixQuarters') expect(text).not.toContain(COLORS.purple);
+  });
+});
+
 describe('intervals contain their estimates', () => {
   it('stores, regions, loyalty and calendar', () => {
     const pairs: [string, number, number[]][] = [
@@ -51,6 +97,15 @@ describe('intervals contain their estimates', () => {
 });
 
 describe('what the titles claim', () => {
+  it('summary: the money of each action follows from the averages', () => {
+    const { actions: a, site, london_rest: lr } = data.stores;
+    expect(Math.abs(a.london_fixed - lr.london.rent - lr.london.staffing)).toBeLessThan(2);
+    expect(a.site_year).toBe((a.limit_profit - a.london_profit) * 12);
+    expect(a.limit_profit / site.revenue).toBeCloseTo(0.2, 3);
+    const [lo, hi] = data.calendar.hours.saving_half_ci;
+    expect(data.calendar.hours.saving_half_year).toBeGreaterThan(lo);
+    expect(data.calendar.hours.saving_half_year).toBeLessThan(hi);
+  });
   const s = data.stores;
   it('stores: sales are noise, costs are not, three stores to review', () => {
     expect(s.spread.revenue.f).toBeLessThan(1.33);

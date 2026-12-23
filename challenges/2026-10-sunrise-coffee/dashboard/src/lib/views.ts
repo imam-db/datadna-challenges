@@ -5,6 +5,7 @@ import { COLORS } from '../charts/echarts';
 import { callout, intervalSeries, twoPanels, withCi } from './panels';
 import type { DashboardData, Store } from './types';
 import type { Site } from './site';
+import type { StoreMark } from './linked';
 import { parts } from './store';
 
 export type Cell = string | number | null;
@@ -15,7 +16,15 @@ export interface Table {
 export interface View {
   option: EChartsCoreOption;
   table: Table;
+  /** For charts of stores: where each one is drawn. The table's first column then names the store. */
+  marks?: StoreMark[];
 }
+
+// One meaning per colour (ADR 0010). Red and green are COLORS.bad and COLORS.accent, only where the finding judges.
+/** What the chart's title is about. */
+const SUBJECT = COLORS.blue;
+/** Everything it is compared with. */
+const CONTEXT = COLORS.slate;
 
 const GRID = { left: 8, right: 36, top: 36, bottom: 8, containLabel: true };
 /** "£1,784", "−£2,104" */
@@ -37,6 +46,33 @@ const refLine = (name: string, points: [number, number][], color: string = COLOR
   type: 'line', name, silent: true, showSymbol: false, data: points, lineStyle: { type: 'dashed', width: 1.5, color }, itemStyle: { color }, tooltip: { show: false },
 });
 
+/** Dots that stand for stores: the one pointed at, here or in another chart, keeps its colour and gets its name. */
+const storeDots = (names: string[]) => ({
+  type: 'scatter',
+  emphasis: { focus: 'self', scale: 1.6, label: { show: true, position: 'top', color: COLORS.body, fontSize: 11, textBorderColor: COLORS.surface, textBorderWidth: 3, formatter: (p: P) => names[p.dataIndex] } },
+  blur: { itemStyle: { opacity: 0.25 }, label: { opacity: 0.25 } },
+});
+const marksOf = (names: string[], seriesIndex: number | ((i: number) => number) = 0): StoreMark[] =>
+  names.map((store, dataIndex) => ({ store, dataIndex, seriesIndex: typeof seriesIndex === 'number' ? seriesIndex : seriesIndex(dataIndex) }));
+
+interface RowApi { value: (i: number) => number; coord: (p: number[]) => number[]; size: (p: number[]) => number[] }
+interface Drawn { type: string; children: Record<string, unknown>[] }
+/** Makes the whole row of a horizontal interval respond to the pointer, not only its thin line. */
+function wholeRow(series: Record<string, unknown>): Record<string, unknown> {
+  const draw = series.renderItem as (p: unknown, api: RowApi) => Drawn | null;
+  return {
+    ...series,
+    renderItem: (p: { coordSys: { x: number; width: number } }, api: RowApi) => {
+      const g = draw(p, api);
+      if (!g) return null;
+      const h = api.size([0, 1])[1];
+      const y = api.coord([0, api.value(0)])[1] - h / 2;
+      const row = { type: 'rect', shape: { x: p.coordSys.x, y, width: p.coordSys.width, height: h }, style: { fill: 'rgba(255,255,255,0)' }, emphasis: { style: { fill: 'rgba(255,255,255,0.1)' } } };
+      return { ...g, focus: 'self', children: [row, ...g.children] };
+    },
+  };
+}
+
 // ---- Stores ----
 
 const isLondon = (s: { region: string }) => s.region === 'London';
@@ -44,12 +80,12 @@ const isLondon = (s: { region: string }) => s.region === 'London';
 /** Four groups of 15 stores by rent plus staffing: sales on top, profit below. */
 export function costGroups(d: DashboardData): View {
   const q = d.stores.quarters;
-  const colors = [COLORS.accent, COLORS.slate, COLORS.slate, COLORS.bad];
+  const colors = [COLORS.accent, CONTEXT, CONTEXT, COLORS.bad];
   return {
     option: {
       tooltip: rowTip(q, (x) => `<b>${x.group}</b>, ${x.stores} stores<br/>Sales ${gbp(x.revenue)}<br/>Rent and staffing ${gbp(x.fixed)}<br/>Profit ${gbp(x.profit)}, margin ${pct(x.margin)}`),
       ...twoPanels(q.map((x) => x.group),
-        { name: 'Sales per store and month', yAxis: { min: 0, max: 80000, interval: 20000, axisLabel: { formatter: k } }, series: [{ name: 'Sales', type: 'bar', barWidth: '45%', itemStyle: { color: COLORS.blue }, data: q.map((x) => x.revenue), label: valueLabel((v) => gbp(v)) }] },
+        { name: 'Sales per store and month', yAxis: { min: 0, max: 80000, interval: 20000, axisLabel: { formatter: k } }, series: [{ name: 'Sales', type: 'bar', barWidth: '45%', itemStyle: { color: CONTEXT }, data: q.map((x) => x.revenue), label: valueLabel((v) => gbp(v)) }] },
         { name: 'Net profit per store and month', yAxis: { min: 0, max: 20000, axisLabel: { formatter: k } }, series: [{ name: 'Profit', type: 'bar', barWidth: '45%', data: q.map((x, i) => ({ value: x.profit, itemStyle: { color: colors[i] } })), label: valueLabel((v) => gbp(v)) }] }),
     },
     table: {
@@ -63,25 +99,26 @@ export function costGroups(d: DashboardData): View {
 export function storeProfits(d: DashboardData): View {
   const s = d.stores.stores; // lowest first: the category axis draws from the bottom
   const rows = [...s].reverse();
-  const color = (x: Store) => (d.stores.review.includes(x.store) ? COLORS.bad : isLondon(x) ? COLORS.warn : COLORS.accent);
+  const names = rows.map((x) => x.store);
+  const review = (x: Store) => d.stores.review.includes(x.store);
   const group = (name: string, keep: (x: Store) => boolean, c: string) => {
     const on = rows.map(keep);
-    return { ...intervalSeries(rows.map((x, i) => (on[i] ? x.ci : null)), { name, values: rows.map((x, i) => (on[i] ? x.profit : null)), horizontal: true, color: c }) };
+    return wholeRow(intervalSeries(rows.map((x, i) => (on[i] ? x.ci : null)), { name, values: rows.map((x, i) => (on[i] ? x.profit : null)), horizontal: true, color: c }));
   };
   return {
     option: {
       grid: { ...GRID, top: 32, bottom: 28 }, legend: { top: 0, left: 0 },
       tooltip: rowTip(rows, (x) => `<b>${x.store}</b>, ${label(x.region)}<br/>Profit ${gbp(x.profit)} a month (${gbp(x.ci[0])} to ${gbp(x.ci[1])})<br/>Rent ${gbp(x.rent)}, staffing ${gbp(x.staffing)}<br/>Months with a loss: ${x.loss_months} of 24`),
       xAxis: moneyAxis({ name: 'net profit a month', nameLocation: 'middle', nameGap: 24 }),
-      yAxis: { type: 'category', data: rows.map((x) => x.store), axisLabel: { fontSize: 10, interval: 0 } },
+      yAxis: { type: 'category', data: names, triggerEvent: true, axisLabel: { fontSize: 10, interval: 0 } },
       series: [
-        group('Interval includes zero', (x) => color(x) === COLORS.bad, COLORS.bad),
-        group('London', (x) => color(x) === COLORS.warn, COLORS.warn),
-        group('Other stores', (x) => color(x) === COLORS.accent, COLORS.accent),
+        group('Interval includes zero', review, COLORS.bad),
+        group('Other stores', (x) => !review(x), CONTEXT),
         // Carries the zero line.
         { type: 'bar', data: rows.map(() => 0), silent: true, markLine: { silent: true, symbol: 'none', label: { show: false }, lineStyle: { color: COLORS.muted, type: 'solid', width: 1 }, data: [{ xAxis: 0 }] } },
       ],
     },
+    marks: marksOf(names, (i) => (review(rows[i]) ? 0 : 1)),
     table: {
       columns: ['Store', 'Region', 'Format', 'State', 'Net profit a month (£, 95% CI)', 'Margin %', 'Sales (£)', 'Rent (£)', 'Staffing (£)', 'Months with a loss'],
       rows: s.map((x) => [x.store, label(x.region), label(x.format), label(x.state), withCi(x.profit, x.ci, 0), x.margin, x.revenue, x.rent, x.staffing, x.loss_months]),
@@ -105,15 +142,17 @@ export function costProfit(d: DashboardData): View {
       yAxis: moneyAxis({ name: 'net profit a month', nameTextStyle: { align: 'left' } }),
       series: [
         {
-          type: 'scatter', symbolSize: 9,
+          ...storeDots(s.map((x) => x.store)), symbolSize: 9,
           data: s.map((x) => ({
-            value: [x.rent + x.staffing, x.profit], itemStyle: { color: isLondon(x) ? COLORS.warn : COLORS.accent, opacity: 0.85 },
-            label: { show: marked.includes(x.store), formatter: x.store, position: x.store.startsWith('South') ? 'left' : 'right', color: COLORS.body, fontSize: 11 },
+            value: [x.rent + x.staffing, x.profit], itemStyle: { color: d.stores.review.includes(x.store) ? COLORS.bad : CONTEXT, opacity: 0.85 },
+            // Only on the marked ones: a label switched off here would also stay off when the store is pointed at.
+            ...(marked.includes(x.store) && { label: { show: true, formatter: x.store, position: x.store.startsWith('South') ? 'left' : 'right', color: COLORS.body, fontSize: 11 } }),
           })),
         },
         refLine('Trend', [at(lo), at(hi)]),
       ],
     },
+    marks: marksOf(s.map((x) => x.store)),
     table: { columns: ['Store', 'Region', 'Rent and staffing (£)', 'Net profit a month (£)', 'Sales (£)'], rows: s.map((x) => [x.store, label(x.region), x.rent + x.staffing, x.profit, x.revenue]) },
   };
 }
@@ -129,10 +168,11 @@ export function salesRepeat(d: DashboardData): View {
       xAxis: moneyAxis({ ...range, name: 'sales a month, 2023', nameLocation: 'middle', nameGap: 24 }),
       yAxis: moneyAxis({ ...range, name: 'sales a month, 2024', nameTextStyle: { align: 'left' } }),
       series: [
-        { type: 'scatter', symbolSize: 9, itemStyle: { color: COLORS.blue, opacity: 0.8 }, data: s.map((x) => [x.revenue_2023, x.revenue_2024]) },
+        { ...storeDots(s.map((x) => x.store)), symbolSize: 9, itemStyle: { color: SUBJECT, opacity: 0.8 }, data: s.map((x) => [x.revenue_2023, x.revenue_2024]) },
         refLine('Same in both years', [[range.min, range.min], [range.max, range.max]]),
       ],
     },
+    marks: marksOf(s.map((x) => x.store)),
     table: { columns: ['Store', 'Sales a month, 2023 (£)', 'Sales a month, 2024 (£)'], rows: s.map((x) => [x.store, x.revenue_2023, x.revenue_2024]) },
   };
 }
@@ -148,7 +188,7 @@ export function regionMargins(d: DashboardData): View {
       xAxis: pctAxis({ min: 0, name: 'net profit margin', nameLocation: 'middle', nameGap: 24 }),
       yAxis: { type: 'category', data: rows.map((x) => `${label(x.region)} (${x.stores})`), axisLabel: { interval: 0 } },
       series: [
-        { type: 'bar', barWidth: '60%', data: rows.map((x) => ({ value: x.margin, itemStyle: { color: isLondon(x) ? COLORS.warn : COLORS.slate } })) },
+        { type: 'bar', barWidth: '60%', data: rows.map((x) => ({ value: x.margin, itemStyle: { color: isLondon(x) ? SUBJECT : CONTEXT } })) },
         intervalSeries(rows.map((x) => x.ci), { horizontal: true, color: COLORS.body }),
       ],
     },
@@ -169,10 +209,11 @@ export function rentSales(d: DashboardData): View {
       xAxis: moneyAxis({ min: 0, max: 16000, interval: 4000, name: 'rent a month', nameLocation: 'middle', nameGap: 24 }),
       yAxis: moneyAxis({ min: 40000, max: 80000, name: 'sales a month', nameTextStyle: { align: 'left' } }),
       series: [
-        { type: 'scatter', symbolSize: 9, data: s.map((x) => ({ value: [x.rent, x.revenue], itemStyle: { color: isLondon(x) ? COLORS.warn : COLORS.accent, opacity: 0.85 } })) },
+        { ...storeDots(s.map((x) => x.store)), symbolSize: 9, data: s.map((x) => ({ value: [x.rent, x.revenue], itemStyle: { color: isLondon(x) ? SUBJECT : CONTEXT, opacity: 0.85 } })) },
         refLine('Estate average', [[0, d.stores.estate.revenue], [16000, d.stores.estate.revenue]]),
       ],
     },
+    marks: marksOf(s.map((x) => x.store)),
     table: { columns: ['Store', 'Region', 'Rent (£)', 'Sales (£)'], rows: [...s].sort((a, b) => b.rent - a.rent).map((x) => [x.store, label(x.region), x.rent, x.revenue]) },
   };
 }
@@ -187,12 +228,13 @@ export function yearChange(d: DashboardData): View {
       grid: { ...GRID, top: 8, bottom: 28 },
       tooltip: rowTip(rows, (x) => `<b>${x.store}</b><br/>${gbp(x.change)} a month (${gbp(x.change_ci[0])} to ${gbp(x.change_ci[1])})`),
       xAxis: moneyAxis({ name: 'change in net profit a month', nameLocation: 'middle', nameGap: 24 }),
-      yAxis: { type: 'category', data: rows.map((x) => x.store), axisLabel: { interval: 0 } },
+      yAxis: { type: 'category', data: rows.map((x) => x.store), triggerEvent: true, axisLabel: { interval: 0 } },
       series: [
-        { type: 'bar', barWidth: '55%', data: rows.map((x) => ({ value: x.change, itemStyle: { color: !clear(x) ? COLORS.slate : x.change < 0 ? COLORS.bad : COLORS.accent } })) },
+        { type: 'bar', barWidth: '55%', emphasis: { focus: 'self' }, data: rows.map((x) => ({ value: x.change, itemStyle: { color: !clear(x) ? CONTEXT : x.change < 0 ? COLORS.bad : COLORS.accent } })) },
         intervalSeries(rows.map((x) => x.change_ci), { horizontal: true, color: COLORS.body }),
       ],
     },
+    marks: marksOf(rows.map((x) => x.store)),
     table: { columns: ['Store', 'Region', 'Change in net profit a month (£, 95% CI)'], rows: [...all].reverse().map((x) => [x.store, label(x.region), withCi(x.change, x.change_ci, 0)]) },
   };
 }
@@ -201,7 +243,7 @@ export function yearChange(d: DashboardData): View {
 export function statusMonths(d: DashboardData): View {
   const s = d.stores.status_months;
   const total = d.stores.labels.rows;
-  const colors = [COLORS.accent, COLORS.accent, COLORS.slate, COLORS.warn, COLORS.bad];
+  const colors = [CONTEXT, CONTEXT, CONTEXT, COLORS.bad, COLORS.bad];
   return {
     option: {
       grid: GRID, tooltip: rowTip(s, (x) => `<b>${label(x.status)}</b><br/>${x.months} store-months, ${pct((x.months / total) * 100)}`),
@@ -231,7 +273,7 @@ export function storeParts(d: DashboardData, s: Store): View {
       yAxis: moneyAxis({ boundaryGap: ['12%', '12%'] }),
       series: [{
         type: 'bar', barWidth: '50%',
-        data: rows.map((x, i) => ({ value: x.effect, itemStyle: { color: i === 3 ? COLORS.blue : x.effect < 0 ? COLORS.bad : COLORS.accent }, label: { position: x.effect < 0 ? 'bottom' : 'top' } })),
+        data: rows.map((x, i) => ({ value: x.effect, itemStyle: { color: i === 3 ? SUBJECT : x.effect < 0 ? COLORS.bad : COLORS.accent }, label: { position: x.effect < 0 ? 'bottom' : 'top' } })),
         label: valueLabel(signed),
         markLine: { silent: true, symbol: 'none', label: { show: false }, lineStyle: { color: COLORS.muted, type: 'solid', width: 1 }, data: [{ yAxis: 0 }] },
       }],
@@ -252,8 +294,8 @@ export function storeQuarters(d: DashboardData, s: Store): View {
       xAxis: { type: 'category', data: q.map((x) => x.quarter), axisLine: { onZero: false }, axisLabel: { formatter: (v: string) => (v.endsWith('Q1') ? v.slice(0, 4) : v.slice(5)), interval: 0 } },
       yAxis: moneyAxis(),
       series: [
-        { name: 'This store', type: 'line', symbolSize: 6, lineStyle: { width: 2.5, color: COLORS.accent }, itemStyle: { color: COLORS.accent }, data: s.quarters },
-        { name: 'All stores', type: 'line', showSymbol: false, lineStyle: { width: 1.5, type: 'dashed', color: COLORS.slate }, itemStyle: { color: COLORS.slate }, data: q.map((x) => x.profit) },
+        { name: 'This store', type: 'line', symbolSize: 6, lineStyle: { width: 2.5, color: SUBJECT }, itemStyle: { color: SUBJECT }, data: s.quarters },
+        { name: 'All stores', type: 'line', showSymbol: false, lineStyle: { width: 1.5, type: 'dashed', color: CONTEXT }, itemStyle: { color: CONTEXT }, data: q.map((x) => x.profit) },
       ],
     },
     table: { columns: ['Quarter', `${s.store} (£ a month)`, 'All stores (£ a month)'], rows: q.map((x, i) => [x.quarter, s.quarters[i], x.profit]) },
@@ -274,10 +316,11 @@ export function adoptionSales(d: DashboardData): View {
       xAxis: pctAxis({ min: 0, max: 60, name: 'customers in the loyalty app', nameLocation: 'middle', nameGap: 24 }),
       yAxis: moneyAxis({ min: 40000, max: 80000, name: 'sales a month', nameTextStyle: { align: 'left' } }),
       series: [
-        { type: 'scatter', symbolSize: 9, itemStyle: { color: COLORS.purple, opacity: 0.85 }, data: p.map((x) => [x.adoption, x.revenue]) },
+        { ...storeDots(p.map((x) => x.store)), symbolSize: 9, itemStyle: { color: SUBJECT, opacity: 0.85 }, data: p.map((x) => [x.adoption, x.revenue]) },
         refLine('Trend', [at(5), at(59)], COLORS.body),
       ],
     },
+    marks: marksOf(p.map((x) => x.store)),
     table: { columns: ['Store', 'Adoption %', 'Sales a month (£)', 'Average basket (£)', 'Net profit a month (£)'], rows: p.map((x) => [x.store, x.adoption, x.revenue, x.basket, x.profit]) },
   };
 }
@@ -294,8 +337,8 @@ export function seenNeeded(d: DashboardData): View {
       xAxis: { type: 'category', data: cats },
       yAxis: { type: 'value', min: -800, max: 800, interval: 400, name: 'sales a month for 10 points more adoption', nameTextStyle: { align: 'left' }, axisLabel: { formatter: (v: number) => gbp(v) } },
       series: [
-        { type: 'bar', barWidth: '35%', data: [null, { value: need, itemStyle: { color: COLORS.warn } }], label: valueLabel((v) => gbp(v)) },
-        intervalSeries([l.ci, null], { values: [l.per_10pt, null], color: COLORS.purple }),
+        { type: 'bar', barWidth: '35%', data: [null, { value: need, itemStyle: { color: CONTEXT } }], label: valueLabel((v) => gbp(v)) },
+        intervalSeries([l.ci, null], { values: [l.per_10pt, null], color: SUBJECT }),
         { type: 'scatter', silent: true, symbolSize: 0, data: [[cats[0], l.per_10pt]], label: { show: true, position: 'right', distance: 14, formatter: `+${gbp(l.per_10pt)}`, color: COLORS.body, fontSize: 11 } },
       ],
     },
@@ -312,7 +355,7 @@ export function adoptionGroups(d: DashboardData): View {
       xAxis: { type: 'category', data: g.map((x) => `${x.group} ${x.adoption.toFixed(0)}%`) },
       yAxis: moneyAxis({ min: 0, max: 80000, name: 'sales a month', nameTextStyle: { align: 'left' } }),
       series: [
-        { type: 'bar', barWidth: '45%', itemStyle: { color: COLORS.purple }, data: g.map((x) => x.revenue), label: { ...valueLabel((v) => gbp(v), 'insideTop'), color: '#0b1511', distance: 18 } },
+        { type: 'bar', barWidth: '45%', itemStyle: { color: SUBJECT }, data: g.map((x) => x.revenue), label: { ...valueLabel((v) => gbp(v), 'insideTop'), color: '#0b1511', distance: 18 } },
         intervalSeries(g.map((x) => x.ci), { color: COLORS.body }),
       ],
     },
@@ -330,10 +373,11 @@ export function memberShare(d: DashboardData): View {
       xAxis: pctAxis({ min: 0, max: 60, name: 'customers in the loyalty app', nameLocation: 'middle', nameGap: 24 }),
       yAxis: pctAxis({ min: 0, max: 60, name: "members' share of sales", nameTextStyle: { align: 'left' } }),
       series: [
-        { type: 'scatter', symbolSize: 8, itemStyle: { color: COLORS.purple, opacity: 0.85 }, data: p.map((x) => [x.adoption, x.member_share]) },
+        { ...storeDots(p.map((x) => x.store)), symbolSize: 8, itemStyle: { color: SUBJECT, opacity: 0.85 }, data: p.map((x) => [x.adoption, x.member_share]) },
         refLine('Equal shares', [[0, 0], [60, 60]]),
       ],
     },
+    marks: marksOf(p.map((x) => x.store)),
     table: { columns: ['Store', 'Adoption %', "Members' share of sales %"], rows: p.map((x) => [x.store, x.adoption, x.member_share]) },
   };
 }
@@ -347,7 +391,7 @@ export function adoptionRegions(d: DashboardData): View {
       tooltip: rowTip(rows, (x) => `<b>${label(x.region)}</b>, ${x.stores} stores<br/>Average ${pct(x.adoption)}<br/>From ${pct(x.min)} to ${pct(x.max)}`),
       xAxis: pctAxis({ min: 0, name: 'average, and the lowest to highest store', nameLocation: 'middle', nameGap: 24 }),
       yAxis: { type: 'category', data: rows.map((x) => `${label(x.region)} (${x.stores})`), axisLabel: { interval: 0 } },
-      series: [intervalSeries(rows.map((x) => [x.min, x.max]), { values: rows.map((x) => x.adoption), horizontal: true, color: COLORS.purple, name: 'Lowest to highest store' }), { type: 'bar', silent: true, data: rows.map(() => 0) }],
+      series: [intervalSeries(rows.map((x) => [x.min, x.max]), { values: rows.map((x) => x.adoption), horizontal: true, color: SUBJECT, name: 'Lowest to highest store' }), { type: 'bar', silent: true, data: rows.map(() => 0) }],
     },
     table: { columns: ['Region', 'Stores', 'Average adoption %', 'Lowest store %', 'Highest store %'], rows: d.loyalty.by_region.map((x) => [label(x.region), x.stores, x.adoption, x.min, x.max]) },
   };
@@ -355,7 +399,8 @@ export function adoptionRegions(d: DashboardData): View {
 
 // ---- Revenue mix ----
 
-const STREAMS = [['espresso', 'Espresso drinks', COLORS.accent], ['food', 'Food', COLORS.warn], ['filter', 'Filter coffee', COLORS.blue], ['beans', 'Retail beans', COLORS.purple]] as const;
+/** Four kinds, none better or worse: the only chart whose colours are names. */
+const STREAMS = [['espresso', 'Espresso drinks', COLORS.blue], ['food', 'Food', COLORS.purple], ['filter', 'Filter coffee', COLORS.body], ['beans', 'Retail beans', COLORS.slate]] as const;
 
 export function mixQuarters(d: DashboardData): View {
   const q = d.mix.quarters;
@@ -394,12 +439,17 @@ const CATEGORY: Record<string, string> = { 'Espresso Drinks': 'Espresso', 'Filte
 /** Margin and pounds earned per item in each catalogue category. */
 export function categoryMargins(d: DashboardData): View {
   const c = d.mix.categories;
+  // The title names the best of each panel.
+  const bars = (key: 'margin' | 'profit_unit') => {
+    const top = Math.max(...c.map((x) => x[key]));
+    return c.map((x) => ({ value: x[key], itemStyle: { color: x[key] === top ? SUBJECT : CONTEXT } }));
+  };
   return {
     option: {
       tooltip: rowTip(c, (x) => `<b>${x.category}</b>, ${x.products} products<br/>Margin ${pct(x.margin)} (${pct(x.min)} to ${pct(x.max)})<br/>Average price ${gbp(x.price, 2)}, earns ${gbp(x.profit_unit, 2)}`),
       ...twoPanels(c.map((x) => CATEGORY[x.category] ?? x.category),
-        { name: 'Gross margin', yAxis: { min: 0, max: 100, interval: 25, axisLabel: { formatter: '{value}%' } }, series: [{ name: 'Gross margin', type: 'bar', barWidth: '50%', itemStyle: { color: COLORS.accent }, data: c.map((x) => x.margin), label: valueLabel((v) => pct(v)) }] },
-        { name: 'Earned per item sold', yAxis: { min: 0, max: 12, interval: 4, axisLabel: { formatter: '£{value}' } }, series: [{ name: 'Earned per item', type: 'bar', barWidth: '50%', itemStyle: { color: COLORS.blue }, data: c.map((x) => x.profit_unit), label: valueLabel((v) => gbp(v, 2)) }] }),
+        { name: 'Gross margin', yAxis: { min: 0, max: 100, interval: 25, axisLabel: { formatter: '{value}%' } }, series: [{ name: 'Gross margin', type: 'bar', barWidth: '50%', data: bars('margin'), label: valueLabel((v) => pct(v)) }] },
+        { name: 'Earned per item sold', yAxis: { min: 0, max: 12, interval: 4, axisLabel: { formatter: '£{value}' } }, series: [{ name: 'Earned per item', type: 'bar', barWidth: '50%', data: bars('profit_unit'), label: valueLabel((v) => gbp(v, 2)) }] }),
     },
     table: { columns: ['Category', 'Products', 'Average margin %', 'Lowest %', 'Highest %', 'Average price (£)', 'Earned per item (£)'], rows: c.map((x) => [x.category, x.products, x.margin, x.min, x.max, x.price, x.profit_unit]) },
   };
@@ -409,7 +459,7 @@ export function categoryMargins(d: DashboardData): View {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const weekendColor = (day: string) => (day.startsWith('S') ? COLORS.warn : COLORS.blue);
+const weekendColor = (day: string) => (day.startsWith('S') ? SUBJECT : CONTEXT);
 
 /** Sales per day and per staff hour, by day of the week. */
 export function weekdays(d: DashboardData): View {
@@ -438,7 +488,7 @@ export function bankHolidays(d: DashboardData): View {
       xAxis: { type: 'category', data: b.map(name), position: 'top' },
       yAxis: pctAxis({ min: -60, max: 0 }),
       series: [
-        { type: 'bar', barWidth: '35%', data: b.map((x, i) => ({ value: drop(x.ratio), itemStyle: { color: i === 0 ? COLORS.warn : COLORS.slate } })), label: { ...valueLabel((v) => pct(v, 0), 'insideTop'), color: '#0b1511', fontSize: 12 } },
+        { type: 'bar', barWidth: '35%', data: b.map((x, i) => ({ value: drop(x.ratio), itemStyle: { color: i === 0 ? SUBJECT : CONTEXT } })), label: { ...valueLabel((v) => pct(v, 0), 'insideTop'), color: '#0b1511', fontSize: 12 } },
         intervalSeries(b.map((x) => [drop(x.ci[0]), drop(x.ci[1])]), { color: COLORS.body }),
       ],
     },
@@ -461,7 +511,7 @@ export function monthlyProfit(d: DashboardData): View {
       xAxis: { type: 'category', data: m.map((x) => x.month), axisLabel: { formatter: (v: string) => (v.endsWith('01') ? v.slice(0, 4) : v.endsWith('07') ? 'Jul' : ''), interval: 0 } },
       yAxis: moneyAxis({ min: 400000, max: 1000000, name: 'net profit, all stores', nameTextStyle: { align: 'left' } }),
       series: [{
-        name: 'Net profit', type: 'line', symbolSize: 5, lineStyle: { width: 2.5, color: COLORS.accent }, itemStyle: { color: COLORS.accent }, data: m.map((x) => x.profit),
+        name: 'Net profit', type: 'line', symbolSize: 5, lineStyle: { width: 2.5, color: SUBJECT }, itemStyle: { color: SUBJECT }, data: m.map((x) => x.profit),
         markArea: { silent: true, itemStyle: { color: 'rgba(144,164,174,0.12)' }, label: { color: COLORS.muted, fontSize: 10, position: 'insideTopLeft' }, data: [[{ name: 'Expected from chance alone (95%)', yAxis: lo }, { yAxis: hi }]] },
         markPoint: callout([
           { x: s.worst, y: s.worst_profit, text: `Worst: ${monthShort(s.worst)}`, position: 'bottom' },
@@ -483,7 +533,7 @@ export function yearsByMonth(d: DashboardData): View {
       grid: GRID, legend: { top: 0, left: 0 }, tooltip: { trigger: 'axis', valueFormatter: (v: unknown) => (typeof v === 'number' ? gbp(v) : String(v)) },
       xAxis: { type: 'category', data: MONTHS },
       yAxis: moneyAxis({ min: 400000, max: 1000000 }),
-      series: [line('2023', a, COLORS.slate), line('2024', b, COLORS.accent)],
+      series: [line('2023', a, CONTEXT), line('2024', b, SUBJECT)],
     },
     table: { columns: ['Month', 'Net profit 2023 (£)', 'Net profit 2024 (£)'], rows: MONTHS.map((x, i) => [x, a[i].profit, b[i].profit]) },
   };
@@ -498,7 +548,7 @@ export function dayTypes(d: DashboardData): View {
       xAxis: { type: 'category', data: t.map((x) => x.type), axisLabel: { interval: 0, width: 110, overflow: 'break' } },
       yAxis: { type: 'value', min: 0, max: 2500, name: 'sales a day', nameTextStyle: { align: 'left' }, axisLabel: { formatter: '£{value}' } },
       series: [
-        { type: 'bar', barWidth: '45%', data: t.map((x) => ({ value: x.revenue, itemStyle: { color: x.type.startsWith('Bank') ? COLORS.warn : COLORS.blue } })) },
+        { type: 'bar', barWidth: '45%', data: t.map((x) => ({ value: x.revenue, itemStyle: { color: x.type.startsWith('Bank') ? SUBJECT : CONTEXT } })) },
         intervalSeries(t.map((x) => x.ci), { color: COLORS.body }),
       ],
     },
@@ -525,7 +575,7 @@ export function siteMap(d: DashboardData, site: Site): View {
       xAxis: moneyAxis({ min: 0, max: X, interval: 4000, name: 'rent a month', nameLocation: 'middle', nameGap: 24 }),
       yAxis: moneyAxis({ min: 0, max: 40000, name: 'staffing a month', nameTextStyle: { align: 'left' } }),
       series: [
-        { type: 'scatter', symbolSize: 8, data: s.map((x) => ({ value: [x.rent, x.staffing], itemStyle: { color: isLondon(x) ? COLORS.warn : COLORS.slate, opacity: 0.8 } })) },
+        { ...storeDots(s.map((x) => x.store)), symbolSize: 8, data: s.map((x) => ({ value: [x.rent, x.staffing], itemStyle: { color: isLondon(x) ? SUBJECT : CONTEXT, opacity: 0.8 } })) },
         { type: 'scatter', symbol: 'diamond', symbolSize: 18, z: 6, itemStyle: { color: COLORS.body, borderColor: '#0b1511', borderWidth: 1 }, data: [[site.rent, site.staffing]], label: { show: true, position: 'top', formatter: 'Your site', color: COLORS.body, fontSize: 11, textBorderColor: COLORS.surface, textBorderWidth: 3 } },
         line('20% margin', twenty, COLORS.accent),
         line('Break-even', zero, COLORS.bad),
@@ -533,6 +583,7 @@ export function siteMap(d: DashboardData, site: Site): View {
         end('Break-even', COLORS.bad, zero),
       ],
     },
+    marks: marksOf(s.map((x) => x.store)),
     table: { columns: ['Store', 'Region', 'Rent (£)', 'Staffing (£)', 'Together (£)', 'Margin %'], rows: [...s].sort((a, b) => a.rent + a.staffing - b.rent - b.staffing).map((x) => [x.store, label(x.region), x.rent, x.staffing, x.rent + x.staffing, x.margin]) },
   };
 }
@@ -548,8 +599,8 @@ export function spreadNoise(d: DashboardData): View {
       xAxis: { type: 'category', data: rows.map(([n]) => n) },
       yAxis: { type: 'value', axisLabel: { formatter: (v: number) => gbp(v) } },
       series: [
-        { name: 'Seen between stores', type: 'bar', barWidth: '30%', itemStyle: { color: COLORS.blue }, data: rows.map(([, x]) => x.sd), label: valueLabel(short) },
-        { name: 'Expected from noise alone', type: 'bar', barWidth: '30%', itemStyle: { color: COLORS.slate }, data: rows.map(([, x]) => x.noise_sd), label: valueLabel(short) },
+        { name: 'Seen between stores', type: 'bar', barWidth: '30%', itemStyle: { color: SUBJECT }, data: rows.map(([, x]) => x.sd), label: valueLabel(short) },
+        { name: 'Expected from noise alone', type: 'bar', barWidth: '30%', itemStyle: { color: CONTEXT }, data: rows.map(([, x]) => x.noise_sd), label: valueLabel(short) },
       ],
     },
     table: { columns: ['Measure', 'Spread seen (SD, £)', 'Expected from noise (£)', 'F', 'Correlation 2023 to 2024'], rows: rows.map(([n, x]) => [n, x.sd, x.noise_sd, x.f, x.repeat_r]) },

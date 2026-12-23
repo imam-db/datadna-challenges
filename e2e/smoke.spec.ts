@@ -163,6 +163,27 @@ test('October: a link opens one store and the picker changes it', async ({ page 
   await expect(page).toHaveURL(/#store\/Belfast%20Yard$/);
 });
 
+test('October: a store in a chart is marked in the others and opens its page', async ({ page }, info) => {
+  await openDashboard(page, `${OCT}#stores`);
+  await chartsDrawn(page);
+  const cards = page.getByTestId('chart-card');
+  const name = cards.nth(0).locator('svg text', { hasText: /^Nottingham/ });
+  await name.scrollIntoViewIfNeeded();
+  if (info.project.name === 'phone') {
+    // The first tap must not leave the page: it offers the link.
+    await name.tap();
+    await cards.nth(0).getByRole('link', { name: 'Open Nottingham Quarter →' }).click();
+  } else {
+    await expect(cards.nth(1).locator('svg text', { hasText: 'Nottingham Quarter' })).toHaveCount(0);
+    await name.hover();
+    await expect(cards.nth(1).locator('svg text', { hasText: 'Nottingham Quarter' })).toHaveCount(1);
+    await name.click();
+  }
+  await expect(page).toHaveURL(/#store\/Nottingham%20Quarter$/);
+  await expect(page.getByRole('combobox', { name: 'Store' })).toHaveValue('Nottingham Quarter');
+  await expect(page.getByRole('combobox', { name: 'Store' })).toBeInViewport();
+});
+
 test('October: the new-site calculator follows its presets', async ({ page }) => {
   await openDashboard(page, `${OCT}#sites`);
   const profit = page.getByText('Net profit a month', { exact: true }).locator('xpath=..').locator('dd');

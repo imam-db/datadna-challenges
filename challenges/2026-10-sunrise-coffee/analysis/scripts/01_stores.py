@@ -125,13 +125,23 @@ status_months = [{"status": s, "months": int(m["status"].eq(s).sum())} for s in 
 labels = {"differ": int((m["status"] != m["profitability_status"]).sum()), "rows": len(m)}
 review = [s for s in stores if s["ci"][0] <= 0]
 
+# What the decision and the store reviews are worth. A site at London's average costs against one at the 20% limit, both at
+# average sales; and the three stores to review, if their rent and staffing came down to the estate's average.
+worst = m[m["store_name"].str.replace("Sunrise Coffee ", "").isin([s["store"] for s in review])]
+extra = worst.assign(extra=worst["rent"] + worst["staffing"] - m["rent"].mean() - m["staffing"].mean()).groupby("month_id")["extra"].sum() * 12
+london_fixed = (london["rent"] + london["staffing"]).mean()
+actions = {"london_fixed": r(london_fixed, 0), "london_profit": r(site["contribution"] - london_fixed, 0), "limit_profit": r(site["contribution"] - site["ceiling_20"], 0),
+           "review_year": r(extra.mean(), 0), "review_ci": ci_round(mean_ci(extra), 0)}
+actions["site_year"] = r((actions["limit_profit"] - actions["london_profit"]) * 12, 0)
+assert actions["review_ci"][0] < actions["review_year"] < actions["review_ci"][1]
+
 write("stores.json", {
     "estate": estate, "by_year": by_year, "by_format": by_format, "regions": regions, "london_rest": london_rest, "stores": stores, "spread": spread,
     "drivers": drivers, "split": split, "quarter_average": quarter_average, "quarters": quarters, "site": site, "staffing_gap": staffing_gap, "year_change": year_change,
-    "status_months": status_months, "labels": labels, "review": [s["store"] for s in review],
+    "status_months": status_months, "labels": labels, "review": [s["store"] for s in review], "actions": actions,
 })
 if __name__ == "__main__":
-    for k, v in (("estate", estate), ("years", by_year), ("formats", by_format), ("london", london_rest), ("spread", spread), ("drivers", drivers), ("split", split), ("quarters", quarters),
+    for k, v in (("estate", estate), ("years", by_year), ("formats", by_format), ("london", london_rest), ("spread", spread), ("drivers", drivers), ("split", split), ("actions", actions), ("quarters", quarters),
                  ("site", site), ("staffing", staffing_gap), ("clear", clear), ("best", [(s["store"], s["change"], s["change_ci"]) for s in year_change["best"]]),
                  ("worst", [(s["store"], s["change"], s["change_ci"]) for s in year_change["worst"]]), ("status", status_months), ("labels", labels),
                  ("review", [(s["store"], s["region"], s["margin"], s["profit"], s["ci"], s["loss_months"], s["rent"], s["staffing"], s["state"]) for s in review])):

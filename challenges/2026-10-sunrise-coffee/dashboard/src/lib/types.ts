@@ -55,6 +55,8 @@ export interface DashboardData {
     status_months: { status: string; months: number }[];
     labels: { differ: number; rows: number };
     review: string[];
+    /** What the decision and the store reviews are worth, in pounds; `_year` a year, the rest a month. */
+    actions: { london_fixed: number; london_profit: number; limit_profit: number; site_year: number; review_year: number; review_ci: CI };
   };
   loyalty: {
     links: Record<'member_share' | 'revenue' | 'profit' | 'basket' | 'redemption', Link>;
@@ -85,7 +87,7 @@ export interface DashboardData {
       repeat_r_profit: number; repeat_r_revenue: number; sd_profit: number; noise_profit: number; mean_profit: number;
       best: string; worst: string; best_profit: number; worst_profit: number; band: CI; outside: number;
     };
-    hours: { weekday_per_hour: number; weekend_per_hour: number; weekend_hours_at_weekday_rate: number; weekend_hours: number; cut_pct: number; r_day: number; saving_half_year: number };
+    hours: { weekday_per_hour: number; weekend_per_hour: number; weekend_hours_at_weekday_rate: number; weekend_hours: number; cut_pct: number; r_day: number; saving_half_year: number; saving_half_ci: CI };
     sample: { rows: number; store_days: number; repeats: number; possible: number };
   };
 }

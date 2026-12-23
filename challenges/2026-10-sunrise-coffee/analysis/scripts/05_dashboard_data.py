@@ -56,6 +56,11 @@ quoted = [
 ]
 sp = stores["split"]
 quoted += [f"staffing accounts for {sp['staffing']}%", f"rent for {sp['rent']}%", f"rewards for {sp['left']}%", gbp(site["profit_sd"]), f"predicts a loss in {site['loss_months_predicted']}% of months"]
+act = stores["actions"]
+near = lambda x: gbp(round(x, -3))  # noqa: E731
+quoted += [gbp(act["limit_profit"]), gbp(act["london_profit"]), gbp(act["london_fixed"]), f"about {near(act['site_year'])} more a year",
+           f"about {near(act['review_year'])} a year (95% CI {near(act['review_ci'][0])} to {near(act['review_ci'][1])})",
+           f"about {near(cal['hours']['saving_half_year'])} a year (95% CI {near(cal['hours']['saving_half_ci'][0])} to {near(cal['hours']['saving_half_ci'][1])})"]
 missing = [q for q in quoted if q not in TEXT]
 assert not missing, f"findings.md does not quote the computed numbers: {missing}"
 assert stores["review"] == ["South London Corner", "Canary Wharf Express", "Manchester Collective"], stores["review"]

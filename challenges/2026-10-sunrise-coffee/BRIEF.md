@@ -17,7 +17,7 @@ The dataset is a star schema: stores, products and dates, with a monthly profit 
 | `analysis/findings.md` | The findings report: headline numbers, top findings, recommendations, method notes and what the data cannot show |
 | `analysis/scripts/` | Python (pandas): `common.py` (loading, checks, intervals), then `01_stores.py` to `04_calendar.py`, one per analysis area |
 | `analysis/scripts/05_dashboard_data.py` | Collects the outputs and the findings' lists into `analysis/outputs/dashboard.json` |
-| `dashboard/` | Seven-tab dashboard (summary, stores, loyalty, revenue mix, calendar, new sites, method). Vite + React + TypeScript + Tailwind 4 + ECharts ([spec](../../docs/specs/2026-10-sunrise-coffee.md)) |
+| `dashboard/` | Eight-tab dashboard (summary, stores, one store, loyalty, revenue mix, calendar, new sites, method). Vite + React + TypeScript + Tailwind 4 + ECharts ([spec](../../docs/specs/2026-10-sunrise-coffee.md)) |
 
 ## Reproduce
 

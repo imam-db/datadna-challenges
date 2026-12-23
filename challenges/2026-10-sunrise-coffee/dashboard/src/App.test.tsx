@@ -16,10 +16,14 @@ function show(hash: string) {
 }
 
 describe('App', () => {
-  it('opens on the summary with six KPIs, one line per finding and the full lists folded away', () => {
+  it('opens on the summary with the decision, four KPIs, one line per finding and the full lists folded away', () => {
     show('');
     expect(screen.getByRole('heading', { level: 2, name: 'Summary' })).toBeInTheDocument();
-    expect(screen.getAllByTestId('kpi-tile')).toHaveLength(6);
+    expect(screen.getAllByTestId('kpi-tile')).toHaveLength(4);
+    const [decision, ...rest] = data.recommendations_short.map((x) => x.title);
+    expect(screen.getAllByRole('heading', { level: 3 })[0]).toHaveTextContent(decision.replace(/\.$/, ''));
+    for (const x of rest) expect(screen.getAllByText(x.replace(/\.$/, ''), { exact: false }).length).toBeGreaterThan(0);
+    for (const x of ['£91,000', '£279,000', '£519,000', '£865,000']) expect(screen.getByText(x)).toBeInTheDocument();
     expect(screen.getByText('18.8%')).toBeInTheDocument();
     expect(screen.getByText('−25.4%')).toBeInTheDocument();
     for (const x of data.short) expect(screen.getAllByText(x.title).length).toBeGreaterThan(0);
@@ -68,6 +72,26 @@ describe('App', () => {
     expect(screen.getByRole('combobox', { name: 'Store' })).toHaveValue('Coventry Roastery');
     expect(screen.getByRole('heading', { name: 'No clear change at Coventry Roastery between 2023 and 2024' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /^Coventry Roastery earns £.+ a month more/ })).toBeInTheDocument();
+  });
+
+  it('links every store in a table to its page', () => {
+    show('stores');
+    const card = screen.getAllByTestId('chart-card')[0];
+    fireEvent.click(within(card).getByRole('button', { name: 'Table' }));
+    expect(within(within(card).getByRole('table')).getAllByRole('link')).toHaveLength(60);
+    expect(within(card).getByRole('link', { name: 'Belfast Yard' })).toHaveAttribute('href', '#store/Belfast%20Yard');
+  });
+
+  it('keeps the calculator as it was after a look at another tab', () => {
+    show('sites');
+    fireEvent.change(screen.getByLabelText(/Rent a month/), { target: { value: '12000' } });
+    for (const hash of ['#store/Belfast%20Yard', '#sites']) {
+      act(() => {
+        window.location.hash = hash;
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
+    }
+    expect(screen.getByLabelText(/Rent a month/)).toHaveValue('12000');
   });
 
   it('links the stores to review to their own page', () => {

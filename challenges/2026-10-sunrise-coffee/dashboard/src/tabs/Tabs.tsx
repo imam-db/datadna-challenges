@@ -1,5 +1,5 @@
-import { useId, useState } from 'react';
-import { ChartCard, DataTable, Kpi, TONE_CLASS, type Tone } from '../components/Card';
+import { useId } from 'react';
+import { ChartCard, DataTable, Kpi, StoreLink, TONE_CLASS, type Tone } from '../components/Card';
 import { MoreDetail } from '../components/MoreDetail';
 import { ciRange } from '../lib/panels';
 import { siteRange, siteResult, type Site } from '../lib/site';
@@ -30,32 +30,72 @@ function List({ title, items }: { title: string; items: Item[] }) {
   );
 }
 
+/** The recommendation the summary leads with, then the three that carry money, each with what it is worth and where it comes from. */
+function Decision({ data }: Props) {
+  const [decision, review, loyalty, weekend, plan] = data.recommendations_short;
+  const { actions } = data.stores;
+  const { hours } = data.calendar;
+  const k = (x: number) => gbp(nearest(x, 1000));
+  const range = (ci: [number, number]) => `95% CI ${k(ci[0])} to ${k(ci[1])}`;
+  const rows = [
+    { item: review, value: k(actions.review_year), unit: `a year, if their rent and staffing came down to the average store's (${range(actions.review_ci)})`, href: '#stores', link: 'See the stores' },
+    { item: weekend, value: k(hours.saving_half_year), unit: `a year, if wages follow hours (${range(hours.saving_half_ci)})`, href: '#calendar', link: 'See the days' },
+    { item: loyalty, value: k(data.loyalty.programme.cost / 2), unit: 'a year in rewards, at stake until a test settles it; not a saving', href: '#loyalty', link: 'See the evidence' },
+  ];
+  const linkClass = 'text-sm text-accent underline decoration-line underline-offset-4 hover:decoration-accent';
+  return (
+    <section className="rounded-xl border border-line bg-surface" aria-labelledby="decision">
+      <div className="grid gap-x-10 gap-y-5 p-5 md:p-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-end">
+        <div>
+          <h3 id="decision" className="max-w-3xl font-heading text-2xl leading-tight text-body md:text-4xl">{decision.title.replace(/\.$/, '')}</h3>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted">{decision.text}</p>
+        </div>
+        <div>
+          <p className="font-heading text-3xl leading-tight text-body">{k(actions.site_year)}</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted">more a year from one site at that limit than from one with London's typical costs, at average sales</p>
+          <a className={`mt-2 inline-block py-1 ${linkClass}`} href="#sites">Try a site</a>
+        </div>
+      </div>
+      <h3 className="border-t border-line px-5 pt-5 text-sm font-medium text-body md:px-6">In the stores open today</h3>
+      <ul className="grid gap-x-8 gap-y-6 px-5 pb-5 pt-3 md:grid-cols-3 md:px-6">
+        {rows.map(({ item, value, unit, href, link }) => (
+          <li key={item.title} className="flex flex-col">
+            <h4 className="text-sm font-medium text-body">{item.title.replace(/\.$/, '')}</h4>
+            <p className="mt-1 font-heading text-3xl leading-tight text-body">{value}</p>
+            <p className="text-xs leading-relaxed text-muted">{unit}</p>
+            <p className="mt-2 text-[13px] leading-relaxed text-muted">{item.text}</p>
+            <a className={`mt-auto self-start pb-1 pt-2 ${linkClass}`} href={href}>{link}</a>
+          </li>
+        ))}
+      </ul>
+      <p className="border-t border-line px-5 py-3 text-xs leading-relaxed text-muted md:px-6">The first two overlap, so do not add them. <strong className="font-medium text-body">{plan.title}</strong> {plan.text}</p>
+    </section>
+  );
+}
+
 export function SummaryTab({ data }: Props) {
   const { estate, london_rest: lr, drivers } = data.stores;
-  const p = data.loyalty.programme;
   const we = data.calendar.weekend;
   const months = data.calendar.months;
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <Decision data={data} />
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Kpi label="Net profit margin" value={fmtPct(estate.margin)} caption={`95% CI ${ciRange(estate.ci, 1)}%; ${million(estate.profit_total)} on ${million(estate.revenue_total)} of sales`}
           spark={{ values: months.map((m) => (m.profit / m.revenue) * 100), labels: months.map((m) => m.month), unit: '%' }} />
         <Kpi label="Margin, London" value={fmtPct(lr.london.margin)} caption={`${fmtPct(lr.rest.margin)} in the other ${lr.rest.stores} stores, on the same sales`} tone="bad" />
         <Kpi label="Rent and staffing" value={`${drivers.fixed_r2}%`} caption="of the differences in profit between stores: costlier ones do not sell more" />
-        <Kpi label="Loyalty rewards" value={million(p.cost, 2)} caption={`${fmtPct(p.break_even_member_pct)} of members' spending must be extra to pay for them`} tone="warn" />
-        <Kpi label="Weekend sales" value={`−${drop(we.ratio)}`} caption={`against weekdays (95% CI ${drop(we.ratio_ci[1])} to ${drop(we.ratio_ci[0])} less)`} tone="warn"
+        <Kpi label="Weekend sales" value={`−${drop(we.ratio)}`} caption={`against weekdays (95% CI ${drop(we.ratio_ci[1])} to ${drop(we.ratio_ci[0])} less), with the same staff hours`} tone="warn"
           spark={{ values: data.calendar.week.map((d) => d.revenue), labels: data.calendar.week.map((d) => d.day), unit: ' GBP', digits: 0 }} />
-        <Kpi label="Weekend staff hours" value={we.weekend.hours.toFixed(1)} caption={`a day, against ${we.weekday.hours.toFixed(1)} on weekdays`} tone="warn" />
       </div>
-      <ChartCard
-        title="Stores sell the same; rent and staffing decide what is left"
-        why={`Stores in four groups of 15, from the lowest to the highest rent plus staffing. The margin falls from ${fmtPct(data.stores.quarters[0].margin)} to ${fmtPct(data.stores.quarters[3].margin)}.`}
-        how="Average per store and month, 2023 to 2024. Net profit is sales less cost of goods, rent, staffing and loyalty rewards."
-        view={v.costGroups(data)} height={320}
-      />
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <ChartCard
+          title="Stores sell the same; rent and staffing decide what is left"
+          why={`Stores in four groups of 15, from the lowest to the highest rent plus staffing. The margin falls from ${fmtPct(data.stores.quarters[0].margin)} to ${fmtPct(data.stores.quarters[3].margin)}.`}
+          how="Average per store and month, 2023 to 2024. Net profit is sales less cost of goods, rent, staffing and loyalty rewards."
+          view={v.costGroups(data)} height={360}
+        />
         <List title="Top findings" items={data.short} />
-        <List title="Recommendations" items={data.recommendations_short} />
       </div>
       <details className="rounded-xl border border-line bg-surface p-4">
         <summary className="cursor-pointer text-sm font-medium text-body">Findings and recommendations in full</summary>
@@ -79,13 +119,13 @@ export function StoresTab({ data }: Props) {
       <div className="grid gap-4 xl:grid-cols-2">
         <ChartCard
           title={`Three stores cannot be told apart from making nothing: ${s.review.slice(0, -1).join(', ')} and ${s.review[s.review.length - 1]}`}
-          why={<>Their 95% intervals include zero. See why: {s.review.map((name, i) => <span key={name}>{i > 0 && ', '}<a className="text-body underline decoration-line underline-offset-2 hover:text-accent" href={`#store/${encodeURIComponent(name)}`}>{name}</a></span>)}. {s.review[2]} is marked temporarily closed, although it records sales in every month.</>}
+          why={<>Their 95% intervals include zero. See why: {s.review.map((name, i) => <span key={name}>{i > 0 && ', '}<StoreLink store={name} /></span>)}. {s.review[2]} is marked temporarily closed, although it records sales in every month.</>}
           how="Average net profit a month over 24 months, with its 95% interval."
           view={v.storeProfits(data)} height={1090} className="xl:row-span-3"
         />
         <ChartCard
           title={`Rent and staffing explain ${s.drivers.fixed_r2}% of the differences in profit`}
-          why={`Each extra £1 a month goes with £${Math.abs(s.drivers.fixed_slope).toFixed(2)} less profit (95% CI £${Math.abs(s.drivers.fixed_slope_ci[1]).toFixed(2)} to £${Math.abs(s.drivers.fixed_slope_ci[0]).toFixed(2)}). Costs are part of profit, so some link is certain; the finding is that costlier stores do not sell more to make up for it. Amber: London.`}
+          why={`Each extra £1 a month goes with £${Math.abs(s.drivers.fixed_slope).toFixed(2)} less profit (95% CI £${Math.abs(s.drivers.fixed_slope_ci[1]).toFixed(2)} to £${Math.abs(s.drivers.fixed_slope_ci[0]).toFixed(2)}). Costs are part of profit, so some link is certain; the finding is that costlier stores do not sell more to make up for it. Red: the three stores to review.`}
           how="One dot a store; averages over 24 months."
           view={v.costProfit(data)}
         />
@@ -118,7 +158,7 @@ export function StoresTab({ data }: Props) {
           <ChartCard
             title="Higher rent does not buy more sales"
             why={`Rent and sales are barely related (r = ${s.drivers.rent_revenue_r.toFixed(2)}, 95% CI ${ciRange(s.drivers.rent_revenue_r_ci)}).`}
-            how="One dot a store. Amber: London. The sales axis starts at £40,000."
+            how="One dot a store. Blue: London. The sales axis starts at £40,000."
             view={v.rentSales(data)}
           />
           <ChartCard
@@ -355,11 +395,12 @@ function Slider({ label, value, min, max, step, onChange }: { label: string; val
 
 const nearest = (x: number, step: number) => Math.round(x / step) * step;
 
-export function SitesTab({ data }: Props) {
+/** `chosen` lives in the app, so it is still there after a look at a store on the map. */
+export function SitesTab({ data, chosen, onChoose }: Props & { chosen: Site | null; onChoose: (site: Site) => void }) {
   const { site: base, estate, london_rest: lr } = data.stores;
   const start: Site = { revenue: nearest(base.revenue, 500), rent: nearest(estate.rent, 100), staffing: nearest(estate.staffing, 100) };
-  const [site, setSite] = useState<Site>(start);
-  const set = (key: keyof Site) => (x: number) => setSite((s) => ({ ...s, [key]: x }));
+  const site = chosen ?? start;
+  const set = (key: keyof Site) => (x: number) => onChoose({ ...site, [key]: x });
   const r = siteResult(site, base.left_pct);
   const range = siteRange(r.profit, base.profit_sd);
   const tone: Tone = r.margin >= 20 ? 'good' : r.margin >= 0 ? 'neutral' : 'bad';
@@ -377,7 +418,7 @@ export function SitesTab({ data }: Props) {
         </div>
         <div className="flex flex-wrap gap-2">
           {presets.map(([name, s]) => (
-            <button key={name} type="button" onClick={() => setSite(s)} className="rounded border border-line px-2 py-1 text-xs text-muted hover:border-accent hover:text-accent">{name}</button>
+            <button key={name} type="button" onClick={() => onChoose(s)} className="rounded border border-line px-2 py-1 text-xs text-muted hover:border-accent hover:text-accent">{name}</button>
           ))}
         </div>
         <Slider label="Rent a month" value={site.rent} min={2000} max={16000} step={100} onChange={set('rent')} />
@@ -402,7 +443,7 @@ export function SitesTab({ data }: Props) {
       </section>
       <ChartCard
         title={`${base.over_20} of 60 stores are above the ${gbp(nearest(base.ceiling_20, 1000))} line for a 20% margin`}
-        why={`At average sales, rent and staffing together can take up to ${gbp(nearest(base.ceiling_20, 1000))} a month. A higher rent needs a smaller team, and the other way round. Amber: London.`}
+        why={`At average sales, rent and staffing together can take up to ${gbp(nearest(base.ceiling_20, 1000))} a month. A higher rent needs a smaller team, and the other way round. Blue: London.`}
         how="One dot a store; averages over 24 months. Green line: 20% margin. Red line: break-even. The lines move with the sales chosen in the calculator; the count is at average sales."
         view={v.siteMap(data, site)} height={420}
       />

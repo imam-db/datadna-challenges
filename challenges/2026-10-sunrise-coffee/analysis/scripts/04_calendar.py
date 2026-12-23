@@ -70,8 +70,12 @@ hours = {"weekday_per_hour": wd["per_hour"], "weekend_per_hour": we["per_hour"],
          "cut_pct": r((1 - we["revenue"] / wd["per_hour"] / we["hours"]) * 100, 0), "r_day": r(np.corrcoef(d["revenue"], d["hours"])[0, 1], 2)}
 staffing_year = m["staffing"].sum() / 2
 share = (2 * we["hours"]) / (5 * wd["hours"] + 2 * we["hours"])
+x = plain.assign(a=plain["revenue"].where(plain["is_weekend"], 0), an=plain["hours"].where(plain["is_weekend"], 0), b=plain["revenue"].where(~plain["is_weekend"], 0), bn=plain["hours"].where(~plain["is_weekend"], 0))
+cut_ci = boot_ci(x, "store_id", ["a", "an", "b", "bn"], lambda s: 1 - (s["a"] / s["an"]) / (s["b"] / s["bn"]))
+hours["saving_half_ci"] = ci_round([staffing_year * share * c / 2 for c in cut_ci], 0)
 hours["weekend_wages_year"] = r(staffing_year * share, 0)
 hours["saving_half_year"] = r(staffing_year * share * hours["cut_pct"] / 100 / 2, 0)
+assert hours["saving_half_ci"][0] < hours["saving_half_year"] < hours["saving_half_ci"][1], hours
 
 out = {"week": week, "weekend": weekend, "once_ratio": once_ratio, "weekend_format": weekend_format, "bank": bank, "types": types, "months": months, "quarters": quarter, "season": season, "hours": hours,
        "sample": {"rows": len(d), "store_days": int(d.groupby(["store_id", "date_id"]).ngroups), "repeats": int(d.duplicated(["store_id", "date_id"]).sum()), "possible": 60 * 730}}

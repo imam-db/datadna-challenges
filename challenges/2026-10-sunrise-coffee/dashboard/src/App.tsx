@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { Site } from './lib/site';
 import type { DashboardData } from './lib/types';
 import { useTabBar } from './lib/useTabBar';
 import { CalendarTab, LoyaltyTab, MethodTab, MixTab, SitesTab, StoresTab, StoreTab, SummaryTab } from './tabs/Tabs';
@@ -34,6 +35,7 @@ function paramFromHash(): string {
 export function App({ data }: { data: DashboardData }) {
   const [tab, setTab] = useState<TabId>(tabFromHash);
   const [param, setParam] = useState(paramFromHash);
+  const [site, setSite] = useState<Site | null>(null);
   useEffect(() => {
     const on = () => {
       setTab(tabFromHash());
@@ -42,6 +44,11 @@ export function App({ data }: { data: DashboardData }) {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
+  // A store opened from a chart further down the page starts at its top. Other tabs keep the browser's own position,
+  // so going back returns to that chart.
+  useEffect(() => {
+    if (tab === 'store' && window.scrollY > 0) window.scrollTo({ top: 0 });
+  }, [tab, param]);
   const current = TABS.find((t) => t.id === tab)!;
   const bar = useTabBar(tab);
   const body = {
@@ -51,7 +58,7 @@ export function App({ data }: { data: DashboardData }) {
     loyalty: <LoyaltyTab data={data} />,
     mix: <MixTab data={data} />,
     calendar: <CalendarTab data={data} />,
-    sites: <SitesTab data={data} />,
+    sites: <SitesTab data={data} chosen={site} onChoose={setSite} />,
     method: <MethodTab data={data} />,
   }[tab];
 
