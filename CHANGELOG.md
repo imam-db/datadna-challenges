@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-23 | March–April 2026 analysis, dashboard and entry | Maritime terminals (practice): the durations are chance, so the dashboard shows why no terminal is a proven bottleneck; five tabs, with a "find the real ranking" test against shuffled data; live at `/2026-04-maritime-terminals/dashboard/`, the fifth gallery entry | [Spec](docs/specs/2026-04-maritime-terminals.md) |
 | 2026-12-23 | May, November and December: decision first, linked charts, one meaning per colour | The October change applied to the other three: the first tab opens with the first recommendation and a number for each next one; countries (November), stores (December) and artists (May) are marked in the other charts, and a country opens its page; blue is the subject, grey the comparison | [Spec](docs/specs/2026-12-decision-first-linked-colours.md), [ADR 0010](docs/adr/0010-one-meaning-per-chart-colour.md) |
 | 2026-12-23 | October 2026: decision first, linked charts, one meaning per colour | The Summary opens with the decision and three actions with their value a year; pointing at a store marks it in the other charts and selecting it opens its page; blue is the subject, grey the comparison, red and green a judgement | [Spec](docs/specs/2026-10-sunrise-coffee.md#2026-12-23-the-decision-first-linked-charts-one-meaning-per-colour), [ADR 0010](docs/adr/0010-one-meaning-per-chart-colour.md) |
 | 2026-12-22 | October 2026: one store, a range, what 80% means | A "One store" tab with a picker shows what sales, rent and staffing add to a store's profit; the new-site calculator gives a 95% range and the months with a loss; the 80% is explained as partly arithmetic, with the exact split (staffing 63.5%, rent 22.7%, sales 13.9%) | [Spec](docs/specs/2026-10-sunrise-coffee.md#later-on-2026-12-22-one-store-a-range-and-what-80-means) |
@@ -55,6 +56,15 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-23: March–April 2026, maritime terminals
+
+### Added
+
+- Analysis in `challenges/2026-04-maritime-terminals/`: terminals, causes, Suez and volume, and data checks. Findings: the 66.9 hours between the slowest and fastest terminal are less than random shuffles give (74.6); the ten fastest terminals of 2021–22 were 12.0 hours slower than the rest in 2023–24; no factor explains a duration; the Suez blockage left no trace; movements rose 40%.
+- Dashboard with five tabs. The Terminals tab asks the reader to find the real ranking among five shuffled ones; pointing at a terminal marks it in the other chart.
+- Fifth gallery entry (`practice`), dated April 2026, with its image and link preview.
+- Unit tests, also on CI, and smoke tests for the new dashboard.
 
 ## 2026-12-23: May, November and December, decision first, linked charts, one meaning per colour
 

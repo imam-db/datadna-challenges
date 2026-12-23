@@ -25,6 +25,8 @@ jobs:
         working-directory: challenges/2026-11-health-systems/dashboard
       - run: npm ci && npm test
         working-directory: challenges/2026-10-sunrise-coffee/dashboard
+      - run: npm ci && npm test
+        working-directory: challenges/2026-04-maritime-terminals/dashboard
       - run: npm run build
       # Smoke tests in a real browser against the built site (ADR 0007).
       - run: npx playwright install --with-deps chromium

@@ -184,6 +184,38 @@ test('October: a store in a chart is marked in the others and opens its page', a
   await expect(page.getByRole('combobox', { name: 'Store' })).toBeInViewport();
 });
 
+// March–April 2026 (maritime terminals).
+const APR = '/2026-04-maritime-terminals/dashboard/';
+
+test('the gallery lists the April 2026 entry and links to its dashboard', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('/2026-04-maritime-terminals/');
+  await expect(page.getByRole('link', { name: /Open the dashboard/ })).toHaveAttribute('href', APR);
+  expect(problems).toEqual([]);
+});
+
+for (const tab of ['summary', 'terminals', 'causes', 'suez', 'method']) {
+  test(`April dashboard tab ${tab}: every chart draws, no errors, no wider than the screen`, async ({ page }) => {
+    const problems = watch(page);
+    await openDashboard(page, `${APR}#${tab}`);
+    expect(await chartsDrawn(page)).toBeGreaterThan(0);
+    await expect(page.getByText('Chart could not be drawn')).toHaveCount(0);
+    const { width, inner } = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, inner: window.innerWidth }));
+    expect(width).toBeLessThanOrEqual(inner);
+    expect(problems).toEqual([]);
+  });
+}
+
+test('April: the real ranking is named only after a choice', async ({ page }) => {
+  await openDashboard(page, `${APR}#terminals`);
+  const box = page.getByRole('region', { name: 'Which of these six is the real ranking?' });
+  await expect(box.getByRole('button', { name: /real data/ })).toHaveCount(0);
+  await box.getByRole('button', { name: 'Panel A' }).click();
+  await expect(box.getByRole('button', { name: 'Panel E, the real data' })).toBeVisible();
+  await box.getByRole('button', { name: 'Try with new shuffles' }).click();
+  await expect(box.getByText('Pick a panel.')).toBeVisible();
+});
+
 test('November: a country in a chart is marked in the others and opens its page', async ({ page }, info) => {
   await openDashboard(page, `${NOV}#electives`);
   await chartsDrawn(page);
@@ -231,6 +263,7 @@ test('May: pointing at an artist marks their track in the other chart', async ({
 for (const [name, url, decision] of [
   ['May', DASHBOARD, 'Report every number with and without fraud-flagged users'],
   ['November', NOV, "Find the UK's own cause for slow waits before funding any one"],
+  ['April', APR, 'Do not expand or shift work between terminals on this ranking'],
   ['December', DEC, 'Keep the reset and test the rota in the contact centre next'],
 ] as const) {
   test(`${name}: opens with the decision, and its links lead to a tab`, async ({ page }) => {
@@ -290,7 +323,7 @@ test('a country in the URL filters the numbers', async ({ page }) => {
 });
 
 // Phone tab bar (docs/specs/2026-12-dashboard-ux.md): one row, sticks to the top, and a tab change scrolls up to the new tab.
-for (const [name, url, next] of [['May', DASHBOARD, 'Fraud & Risk'], ['December', DEC, 'Method'], ['November', NOV, 'Method'], ['October', OCT, 'Method']] as const) {
+for (const [name, url, next] of [['May', DASHBOARD, 'Fraud & Risk'], ['December', DEC, 'Method'], ['November', NOV, 'Method'], ['October', OCT, 'Method'], ['April', APR, 'Method']] as const) {
   test(`${name} dashboard: the tab bar is one sticky row on a phone`, async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'phone width only');
     await openDashboard(page, url);
@@ -309,7 +342,7 @@ for (const [name, url, next] of [['May', DASHBOARD, 'Fraud & Risk'], ['December'
 }
 
 // Long names at the left edge, with a font that arrives late: charts must wait for it and give the names enough room.
-for (const [name, url] of [['October stores', `${OCT}#stores`], ['November electives', `${NOV}#electives`], ['December reset', `${DEC}#reset`], ['December absence', `${DEC}#absence`]] as const) {
+for (const [name, url] of [['October stores', `${OCT}#stores`], ['November electives', `${NOV}#electives`], ['December reset', `${DEC}#reset`], ['December absence', `${DEC}#absence`], ['April causes', `${APR}#causes`], ['April Suez', `${APR}#suez`]] as const) {
   test(`${name}: no chart label is cut off at the edge`, async ({ page }) => {
     await page.route(/fonts\.gstatic\.com/, async (r) => {
       await new Promise((done) => setTimeout(done, 700));
@@ -326,7 +359,7 @@ for (const [name, url] of [['October stores', `${OCT}#stores`], ['November elect
 }
 
 // Link previews (docs/specs/link-previews.md): crawlers read the HTML as served, without running JavaScript.
-const IDS = ['2026-12-wealdmere', '2026-11-health-systems', '2026-10-sunrise-coffee', '2026-05-music-streaming'];
+const IDS = ['2026-12-wealdmere', '2026-11-health-systems', '2026-10-sunrise-coffee', '2026-05-music-streaming', '2026-04-maritime-terminals'];
 for (const path of ['/', ...IDS.flatMap((id) => [`/${id}/`, `/${id}/dashboard/`])]) {
   test(`${path} has its own link preview`, async ({ request }, info) => {
     test.skip(info.project.name === 'phone', 'the HTML is the same on every screen');

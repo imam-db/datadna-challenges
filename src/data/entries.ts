@@ -70,6 +70,27 @@ export const entries: Entry[] = [
     },
   },
   {
+    id: '2026-04-maritime-terminals',
+    program: 'datadna',
+    month: '2026-04',
+    company: 'Global Maritime Solutions',
+    topic: 'Terminal efficiency',
+    question: 'Which of 50 terminals are bottlenecks, what did the Suez blockage do, and how can movement times fall by 15%?',
+    finding: 'No terminal is a proven bottleneck: the slowest and fastest are 66.9 hours apart, and random shuffles put them 74.6 hours apart.',
+    tools: ['Python', 'pandas', 'React', 'ECharts'],
+    kind: 'practice',
+    image: {
+      src: '/entries/2026-04-maritime-terminals.webp',
+      alt: 'Summary of a dashboard on 50 maritime terminals with synthetic data: the decision not to expand or shift work on the ranking of terminals, because 78 in 100 random shuffles put the slowest and fastest at least as far apart as the real 66.9 hours; three next actions with their numbers, an average movement of 501 hours, 40% more movements since 2021, a histogram of the gap in 5,000 shuffles with the real one marked, and the top findings.',
+      width: 1600,
+      height: 1446,
+    },
+    links: {
+      challenge: 'https://datadna.onyxdata.co.uk/challenges/march-april-2026-datadna-international-maritime-logistics-terminal-efficiency-analytics-challenge/',
+      dashboard: '/2026-04-maritime-terminals/dashboard/',
+    },
+  },
+  {
     id: '2026-05-music-streaming',
     program: 'datadna',
     month: '2026-05',
