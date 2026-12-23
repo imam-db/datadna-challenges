@@ -16,8 +16,13 @@ describe('entries.ts', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it.each(entries.map((e) => [e.id, e.image.src] as const))('%s image exists in public/', (_id, src) => {
-    expect(existsSync(resolve(root, 'public', `.${src}`))).toBe(true);
+  it.each(entries.map((e) => [e.id, e] as const))('%s images exist in public/, the card at its stated size', (_id, e) => {
+    expect(existsSync(resolve(root, 'public', `.${e.image.src}`))).toBe(true);
+    const card = readFileSync(resolve(root, 'public', `.${e.card.src}`));
+    // Lossy WebP: 14-bit width and height, 26 bytes into the file.
+    const at = card.indexOf('VP8 ') + 14;
+    expect([card.readUInt16LE(at) & 0x3fff, card.readUInt16LE(at + 2) & 0x3fff]).toEqual([e.card.width, e.card.height]);
+    expect(e.card.width / e.card.height).toBeCloseTo(4 / 3, 2);
   });
 
   it.each(entries.filter((e) => e.links.dashboard).map((e) => [e.id] as const))(

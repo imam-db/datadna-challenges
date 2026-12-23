@@ -13,6 +13,7 @@ export const sample: Entry = {
   tools: ['Power BI', 'DAX'],
   kind: 'practice',
   image: { src: '/entries/2026-12-wealdmere.webp', alt: 'People dashboard, synthetic data', width: 1600, height: 900 },
+  card: { src: '/entries/2026-12-wealdmere-card.webp', alt: 'Turnover bars, synthetic data', width: 1080, height: 810 },
   links: {
     challenge: 'https://datadna.onyxdata.co.uk/challenges/december-2026-datadna-wealdmere-group-people-analytics-challenge/',
   },
@@ -43,6 +44,7 @@ export const validEntry: fc.Arbitrary<Entry> = fc
       month: m,
       kind,
       image: { src: `/entries/${m}-${slug}.webp`, alt: 'Dashboard on synthetic data', width: 1600, height: 900 },
+      card: { src: `/entries/${m}-${slug}-card.webp`, alt: 'Chart on synthetic data', width: 1080, height: 810 },
       links: {
         challenge: 'https://datadna.onyxdata.co.uk/challenges/x/',
         ...(kind === 'entry' ? { post: 'https://www.linkedin.com/feed/update/urn:li:activity:1/' } : {}),

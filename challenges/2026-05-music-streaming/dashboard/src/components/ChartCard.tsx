@@ -168,7 +168,7 @@ export function ChartCard({ title, why, raw, rows, supports = [], height = 260, 
               aria-pressed={asTable}
               aria-label={asTable ? `Show ${title} as a chart` : `Show ${title} as a table`}
               onClick={() => setAsTable((v) => !v)}
-              className="rounded border border-line px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-muted hover:border-accent hover:text-accent focus:outline-none focus-visible:border-accent focus-visible:text-accent"
+              className="relative after:absolute after:-inset-2 rounded border border-line px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-muted hover:border-accent hover:text-accent focus:outline-none focus-visible:border-accent focus-visible:text-accent"
             >
               {asTable ? 'Chart' : 'Table'}
             </button>

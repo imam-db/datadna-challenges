@@ -20,7 +20,7 @@ Show each monthly DataDNA challenge as evidence of analysis: the business questi
 
 - Short header: what DataDNA is in one or two sentences; a link back to `vvizh.com/#content-series`.
 - A grid of cards, newest month first; "No entries yet." when empty.
-- Each card: dashboard image (links to the entry page), month, Entry/Practice label, `<Company> · <topic>` as the title, the question (muted), the finding, and tools.
+- Each card: one chart from the dashboard ([card images](card-images.md); links to the entry page), month, Entry/Practice label, `<Company> · <topic>` as the title, the question (muted), the finding, and tools.
 
 ### Entry `/<id>/`
 
@@ -58,7 +58,7 @@ Footer: all data is synthetic, from DataDNA challenges by Onyx Data, with links 
 | `finding` | 1–160 characters; its numbers must be visible in the image |
 | `tools` | At least one |
 | `kind` | `entry` (submitted before the deadline) or `practice` |
-| `image` | `src` under `/entries/` and the file exists; `alt` says "synthetic"; positive `width`/`height` |
+| `image`, `card` | `src` under `/entries/` and the file exists; `alt` says "synthetic"; positive `width`/`height`; `card` is 4:3 |
 | `links.challenge` | Required, on `datadna.onyxdata.co.uk` |
 | `links.post`, `links.datadna`, `links.report` | Optional; an `entry` needs `post` or `datadna` |
 | `links.dashboard` | Optional; exactly `/<id>/dashboard/`, served from this site ([ADR 0004](../adr/0004-published-dashboards-in-the-gallery.md)) |

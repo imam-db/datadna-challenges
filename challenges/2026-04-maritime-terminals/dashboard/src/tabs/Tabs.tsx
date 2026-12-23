@@ -177,11 +177,10 @@ export function MethodTab({ data }: Props) {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <ChartCard
-        height={340} title="Nowhere do clearly more groups stand out than luck would give" view={v.outsideChance(data)}
+        className="lg:col-span-2" height={340} title="Nowhere do clearly more groups stand out than luck would give" view={v.outsideChance(data)}
         why="Compare enough groups and some will look slow. One in 20 falls outside its 95% range by chance, so the count matters more than any single name."
         how={`Number of groups in brackets. Regional hub in a month: ${cells.outside} against ${cells.expected} is within chance (p = ${cells.p.toFixed(2)}).`}
       />
-      <List title="Recommendations in full" items={data.recommendations} />
       <Notes title="How the numbers are measured" items={data.method} />
       <Notes title="What the data cannot show" items={data.caveats} />
     </div>

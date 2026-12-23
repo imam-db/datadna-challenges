@@ -54,7 +54,7 @@ export function ChartCard({ title, why, how, view, height = 280, className = '' 
         <h3 className="text-sm font-medium text-body">{title}</h3>
         <button
           type="button" aria-pressed={asTable} onClick={() => setAsTable((v) => !v)}
-          className="shrink-0 rounded border border-line px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-muted hover:border-accent hover:text-accent"
+          className="relative after:absolute after:-inset-2 shrink-0 rounded border border-line px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-muted hover:border-accent hover:text-accent"
         >
           {asTable ? 'Chart' : 'Table'}
         </button>

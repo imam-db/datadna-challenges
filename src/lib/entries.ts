@@ -36,9 +36,11 @@ export function validateEntry(e: Entry): string[] {
   if (!e.question.trim() || e.question.length > QUESTION_MAX) errors.push(`question must be 1–${QUESTION_MAX} characters`);
   if (!e.finding.trim() || e.finding.length > FINDING_MAX) errors.push(`finding must be 1–${FINDING_MAX} characters`);
   if (e.tools.length === 0) errors.push('tools is empty');
-  if (!e.image.src.startsWith('/entries/')) errors.push('image.src must be under /entries/');
-  if (!/synthetic/i.test(e.image.alt)) errors.push('image.alt must say the data is synthetic');
-  if (!(e.image.width > 0 && e.image.height > 0)) errors.push('image size must be positive');
+  for (const [name, image] of [['image', e.image], ['card', e.card]] as const) {
+    if (!image.src.startsWith('/entries/')) errors.push(`${name}.src must be under /entries/`);
+    if (!/synthetic/i.test(image.alt)) errors.push(`${name}.alt must say the data is synthetic`);
+    if (!(image.width > 0 && image.height > 0)) errors.push(`${name} size must be positive`);
+  }
   if (!e.links.challenge.startsWith('https://datadna.onyxdata.co.uk/')) errors.push('links.challenge must be the DataDNA challenge page');
   if (e.kind === 'entry' && !e.links.post && !e.links.datadna) errors.push('an entry needs links.post or links.datadna');
   if (e.links.dashboard !== undefined && e.links.dashboard !== `/${e.id}/dashboard/`) errors.push('links.dashboard must be /<id>/dashboard/');

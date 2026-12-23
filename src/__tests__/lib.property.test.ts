@@ -34,6 +34,7 @@ describe('validateEntry', () => {
   it('rejects alt text that hides the synthetic data', () => {
     const bad = { ...sample, image: { ...sample.image, alt: 'People dashboard' } };
     expect(validateEntry(bad)).toContain('image.alt must say the data is synthetic');
+    expect(validateEntry({ ...sample, card: { ...sample.card, alt: 'Bars' } })).toContain('card.alt must say the data is synthetic');
   });
 
   it('rejects a question or finding over the limit', () => {

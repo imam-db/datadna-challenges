@@ -19,7 +19,10 @@ export interface Entry {
    * 'practice': done after the deadline; never shows a score.
    */
   kind: 'entry' | 'practice';
+  /** The whole first tab, on the entry page. */
   image: EntryImage;
+  /** One chart, 4:3, on the gallery card (docs/specs/card-images.md). */
+  card: EntryImage;
   links: EntryLinks;
   /** DataDNA AI score, 1–5 per dimension. Only allowed when links.datadna is set. */
   score?: { storytelling: number; design: number; technical: number; insights: number };

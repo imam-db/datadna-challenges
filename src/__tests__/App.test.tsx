@@ -24,6 +24,14 @@ describe('App', () => {
     expect(screen.getByText(sample.finding)).toBeInTheDocument();
   });
 
+  it('shows one chart on the card and the full image on the entry page', () => {
+    const { unmount } = render(<App entries={[sample]} pathname="/" />);
+    expect(screen.getByRole('img')).toHaveAttribute('src', sample.card.src);
+    unmount();
+    render(<App entries={[sample]} pathname="/2026-12-wealdmere/" />);
+    expect(screen.getByRole('img')).toHaveAttribute('src', sample.image.src);
+  });
+
   it('shows the entry page with its question, finding and links', () => {
     render(<App entries={[sample]} pathname="/2026-12-wealdmere/" />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Wealdmere Group · People analytics');

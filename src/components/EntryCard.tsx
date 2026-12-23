@@ -8,12 +8,12 @@ export default function EntryCard({ entry }: { entry: Entry }) {
     <article className="flex flex-col overflow-hidden rounded-lg border border-white/10 bg-white/[0.02]">
       <a href={`/${entry.id}/`} className="block bg-black/40">
         <img
-          src={entry.image.src}
-          alt={entry.image.alt}
-          width={entry.image.width}
-          height={entry.image.height}
+          src={entry.card.src}
+          alt={entry.card.alt}
+          width={entry.card.width}
+          height={entry.card.height}
           loading="lazy"
-          className="aspect-[4/3] w-full object-cover object-top"
+          className="aspect-[4/3] w-full object-cover"
         />
       </a>
       <div className="flex flex-1 flex-col gap-3 p-5">

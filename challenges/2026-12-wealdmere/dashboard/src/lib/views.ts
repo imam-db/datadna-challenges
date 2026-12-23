@@ -58,7 +58,7 @@ export function turnoverTrend(d: DashboardData): View {
       grid: { ...GRID, top: 44 },
       legend: { top: 0, left: 0 },
       tooltip: tooltipPct,
-      xAxis: { type: 'category', data: months, axisLabel: { formatter: (v: string) => (v.endsWith('-01') || v.endsWith('-07') ? v : '') } },
+      xAxis: { type: 'category', data: months, axisLabel: { interval: 0, formatter: (v: string) => (v.endsWith('-01') || v.endsWith('-07') ? v : '') } },
       yAxis: pctAxis,
       series: groups.map((g, i) => ({
         name: g, type: 'line', showSymbol: false, smooth: 0.2, connectNulls: false,
@@ -478,7 +478,7 @@ export function headcountByMonth(d: DashboardData): View {
     option: {
       grid: { ...GRID, top: 44 }, legend: { top: 0, left: 0 },
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-      xAxis: { type: 'category', data: rows.map((r) => r.month), axisLabel: { formatter: (v: string) => (v.endsWith('-01') ? v.slice(0, 4) : '') } },
+      xAxis: { type: 'category', data: rows.map((r) => r.month), axisLabel: { interval: 0, formatter: (v: string) => (v.endsWith('-01') ? v.slice(0, 4) : '') } },
       yAxis: { type: 'value' },
       series: SITE_TYPES_ORDER.map((t, i) => ({ name: t, type: 'bar', stack: 'hc', barCategoryGap: '20%', itemStyle: { color: colors[i] }, data: rows.map((r) => n(r, t)) })),
     },

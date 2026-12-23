@@ -22,6 +22,12 @@ export const entries: Entry[] = [
       width: 1600,
       height: 1536,
     },
+    card: {
+      src: '/entries/2026-12-wealdmere-card.webp',
+      alt: 'Bars of yearly voluntary turnover before and after the reset, synthetic data: stores fall from 41.8% to 24.4%, while distribution centres, the contact centre and head office change much less.',
+      width: 1080,
+      height: 810,
+    },
     links: {
       challenge: 'https://datadna.onyxdata.co.uk/challenges/december-2026-datadna-wealdmere-group-people-analytics-challenge/',
       dashboard: '/2026-12-wealdmere/dashboard/',
@@ -42,6 +48,12 @@ export const entries: Entry[] = [
       alt: 'Summary of a health system performance dashboard on synthetic data for 32 countries, 2018 to 2024: the decision to find the cause of slow waits in the United Kingdom first, 1.99 times their 2019 level and 1.35 times the EU level, three next actions with their numbers, elective waits 1.88 times longer in 2021 than 2019, United Kingdom spending at 0.86 times and vacancies at 1.66 times the EU level, a quarterly ICU and emergency department line, and the top findings.',
       width: 1600,
       height: 1522,
+    },
+    card: {
+      src: '/entries/2026-11-health-systems-card.webp',
+      alt: 'Two lines of elective waiting weeks from 2018 to 2024, synthetic data: the EU peaks in 2021 and falls, the United Kingdom passes it in 2022 and stays higher.',
+      width: 1080,
+      height: 810,
     },
     links: {
       challenge: 'https://datadna.onyxdata.co.uk/challenges/november-2026-datadna-health-system-performance-analytics-challenge/',
@@ -64,6 +76,12 @@ export const entries: Entry[] = [
       width: 1600,
       height: 1522,
     },
+    card: {
+      src: '/entries/2026-10-sunrise-coffee-card.webp',
+      alt: 'Scatter of stores on synthetic data: the more a store pays for rent and staffing, the less net profit it makes a month.',
+      width: 1080,
+      height: 810,
+    },
     links: {
       challenge: 'https://datadna.onyxdata.co.uk/challenges/october-2026-datadna-sunrise-coffee-chain-analytics-challenge/',
       dashboard: '/2026-10-sunrise-coffee/dashboard/',
@@ -85,6 +103,12 @@ export const entries: Entry[] = [
       width: 1600,
       height: 1446,
     },
+    card: {
+      src: '/entries/2026-04-maritime-terminals-card.webp',
+      alt: 'Six small charts that rank 50 terminals by average duration, on synthetic data. One is real and five are shuffled, and they look alike.',
+      width: 1080,
+      height: 810,
+    },
     links: {
       challenge: 'https://datadna.onyxdata.co.uk/challenges/march-april-2026-datadna-international-maritime-logistics-terminal-efficiency-analytics-challenge/',
       dashboard: '/2026-04-maritime-terminals/dashboard/',
@@ -105,6 +129,12 @@ export const entries: Entry[] = [
       alt: 'Executive overview of a music streaming dashboard on synthetic data, with country, tier and month filters and a switch to exclude fraud-flagged users: the decision to report every number with and without flagged users, who bring $4,032 of MRR a month, two next actions with a rough size, current MRR $8,139, 50.2% of users flagged as fraud, monthly recurring revenue from 2021 to 2024, the top findings and a health scorecard.',
       width: 1600,
       height: 1495,
+    },
+    card: {
+      src: '/entries/2026-05-music-streaming-card.webp',
+      alt: 'Share of sessions by hour on synthetic data: 3 to 6 AM stand far above every other hour, with the skip rate below.',
+      width: 1080,
+      height: 810,
     },
     links: {
       challenge:

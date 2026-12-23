@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-23 | Gallery cards show one readable chart | Each card shows a single chart in a different form instead of a shrunken dashboard; `npm run cards` draws them from the built dashboards | [Spec](docs/specs/card-images.md) |
 | 2026-12-23 | Tooltips stay on the screen, April labels | On phones a chart's tooltip ran up to 129 px off the screen in four dashboards; it now stays inside its chart. Header links are twice as tall to tap; April's cut and colliding labels and two unclear sentences are fixed | — |
 | 2026-12-23 | March–April 2026 analysis, dashboard and entry | Maritime terminals (practice): the durations are chance, so the dashboard shows why no terminal is a proven bottleneck; five tabs, with a "find the real ranking" test against shuffled data; live at `/2026-04-maritime-terminals/dashboard/`, the fifth gallery entry | [Spec](docs/specs/2026-04-maritime-terminals.md) |
 | 2026-12-23 | May, November and December: decision first, linked charts, one meaning per colour | The October change applied to the other three: the first tab opens with the first recommendation and a number for each next one; countries (November), stores (December) and artists (May) are marked in the other charts, and a country opens its page; blue is the subject, grey the comparison | [Spec](docs/specs/2026-12-decision-first-linked-colours.md), [ADR 0010](docs/adr/0010-one-meaning-per-chart-colour.md) |
@@ -57,6 +58,22 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-23: Gallery cards show one readable chart
+
+### Added
+
+- A card image per entry (`Entry.card`): one chart with its title at 4:3, taken from the built dashboard by `npm run cards`. The entry page keeps the full image.
+- Tests for the card images: file, stated size, shape, "synthetic" in the alt text, and which image each page shows.
+
+### Changed
+
+- April: the recommendations appear in full once (Summary) instead of also on the Method tab.
+- All dashboards: the "Table" button has a larger tap area, without looking larger.
+
+### Fixed
+
+- December: on phones the turnover and headcount charts showed one date or none on the axis; every half-year or year is now marked.
 
 ## 2026-12-23: Tooltips stay on the screen, April labels
 
