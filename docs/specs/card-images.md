@@ -19,12 +19,13 @@ The gallery cards showed each dashboard's whole Summary tab, 1600 px wide, in a 
 | October 2026 | Rent and staffing explain 80% of the differences in profit | Scatter |
 | May 2026 | The 3–6 AM sessions come almost entirely from flagged accounts | Bars over a line |
 | April 2026 | Which of these six is the real ranking? | Six small panels |
+| December 2025 | More young kittens leave alive, fewer adult cats do | Two lines that cross |
 
 - `Entry.card` holds the image, with its own `alt` (what the chart shows, and that the data is synthetic), `width` and `height`.
 - `scripts/card-images.mjs` draws them: `npm run build`, then `npm run cards` (one entry: `npm run cards -- <id>`). The table above lives in its `CARDS`. Run it after changing one of these charts, then `npm run og`, because the link previews show the same chart; nothing notices an outdated image by itself.
 
 ## Tests
 
-- `validateEntry`: `card.src` is under `/entries/`, its alt says "synthetic", its size is positive.
+- `validateEntry`: `card.src` is under `/entries/`, its alt says "synthetic" or "real", as `data` does, its size is positive.
 - `entries.test.ts`: both image files exist, and the card image has the size and 4:3 shape that the entry states.
 - `App.test.tsx`: the gallery shows the card image, the entry page the full one.

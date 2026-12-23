@@ -12,6 +12,7 @@ export const sample: Entry = {
   finding: 'Leavers in the first 90 days fell after the reset.',
   tools: ['Power BI', 'DAX'],
   kind: 'practice',
+  data: 'synthetic',
   image: { src: '/entries/2026-12-wealdmere.webp', alt: 'People dashboard, synthetic data', width: 1600, height: 900 },
   card: { src: '/entries/2026-12-wealdmere-card.webp', alt: 'Turnover bars, synthetic data', width: 1080, height: 810 },
   links: {
@@ -43,6 +44,7 @@ export const validEntry: fc.Arbitrary<Entry> = fc
       program: 'datadna' as const,
       month: m,
       kind,
+      data: 'synthetic' as const,
       image: { src: `/entries/${m}-${slug}.webp`, alt: 'Dashboard on synthetic data', width: 1600, height: 900 },
       card: { src: `/entries/${m}-${slug}-card.webp`, alt: 'Chart on synthetic data', width: 1080, height: 810 },
       links: {

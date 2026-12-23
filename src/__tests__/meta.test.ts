@@ -29,6 +29,12 @@ describe('applyMeta', () => {
     expect(doc.querySelector('#root')).not.toBeNull();
   });
 
+  it('says that real data is real, and whose it is', () => {
+    const real = { ...sample, data: 'real' as const, source: 'City shelter' };
+    expect(entryMeta(real).description).toBe(`${sample.finding} Real data: City shelter, DataDNA December 2026 challenge.`);
+    expect(entryMeta(real).imageAlt).toMatch(/ Real data\.$/);
+  });
+
   it('keeps the title of a dashboard', () => {
     const html = '<html><head><title>Pay &amp; people</title></head><body></body></html>';
     const doc = parse(applyMeta(html, dashboardMeta(sample)));

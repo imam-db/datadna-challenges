@@ -35,10 +35,12 @@ export function validateEntry(e: Entry): string[] {
   if (!e.topic.trim()) errors.push('topic is empty');
   if (!e.question.trim() || e.question.length > QUESTION_MAX) errors.push(`question must be 1–${QUESTION_MAX} characters`);
   if (!e.finding.trim() || e.finding.length > FINDING_MAX) errors.push(`finding must be 1–${FINDING_MAX} characters`);
+  if ((e.data === 'real') !== Boolean(e.source?.trim())) errors.push('source is for real data, and real data needs one');
   if (e.tools.length === 0) errors.push('tools is empty');
   for (const [name, image] of [['image', e.image], ['card', e.card]] as const) {
     if (!image.src.startsWith('/entries/')) errors.push(`${name}.src must be under /entries/`);
-    if (!/synthetic/i.test(image.alt)) errors.push(`${name}.alt must say the data is synthetic`);
+    const other = e.data === 'real' ? 'synthetic' : 'real';
+    if (!new RegExp(`\\b${e.data}\\b`, 'i').test(image.alt) || new RegExp(`\\b${other} (data|records)`, 'i').test(image.alt)) errors.push(`${name}.alt must say the data is ${e.data}`);
     if (!(image.width > 0 && image.height > 0)) errors.push(`${name} size must be positive`);
   }
   if (!e.links.challenge.startsWith('https://datadna.onyxdata.co.uk/')) errors.push('links.challenge must be the DataDNA challenge page');

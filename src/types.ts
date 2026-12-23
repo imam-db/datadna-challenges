@@ -5,7 +5,7 @@ export interface Entry {
   program: 'datadna';
   /** Month of the challenge, not of when the work was done: 'YYYY-MM'. */
   month: string;
-  /** The fictional company from the brief. */
+  /** The company from the brief: fictional, or real when `data` is. */
   company: string;
   /** e.g. 'People analytics'. */
   topic: string;
@@ -19,6 +19,10 @@ export interface Entry {
    * 'practice': done after the deadline; never shows a score.
    */
   kind: 'entry' | 'practice';
+  /** Real data only: who recorded it, e.g. 'City of Long Beach Animal Care Services'. */
+  source?: string;
+  /** Whether the numbers describe the real world (ADR 0011). */
+  data: 'synthetic' | 'real';
   /** The whole first tab, on the entry page. */
   image: EntryImage;
   /** One chart, 4:3, on the gallery card (docs/specs/card-images.md). */
@@ -31,7 +35,7 @@ export interface Entry {
 export interface EntryImage {
   /** Under /entries/, e.g. '/entries/2026-12-wealdmere.webp'. */
   src: string;
-  /** Must say the data is synthetic. */
+  /** Must say whether the data is synthetic or real, as `data` does. */
   alt: string;
   width: number;
   height: number;

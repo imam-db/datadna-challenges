@@ -58,8 +58,8 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Not found' })).toBeInTheDocument();
   });
 
-  it('always says the data is synthetic', () => {
+  it('always says that data is synthetic unless marked real', () => {
     render(<App entries={[]} pathname="/" />);
-    expect(screen.getByText(/All data on this site is synthetic/)).toBeInTheDocument();
+    expect(screen.getByText(/synthetic unless an entry says it is real/)).toBeInTheDocument();
   });
 });

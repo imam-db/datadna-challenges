@@ -10,7 +10,7 @@ export default function Home({ entries }: { entries: Entry[] }) {
         </a>
         <h1 className="mt-4 font-heading text-4xl md:text-5xl">DataDNA challenges</h1>
         <p className="mt-4 text-muted">
-          Each month DataDNA publishes a fictional company, its data, and the questions its leaders want answered. Each
+          Each month DataDNA publishes an organisation, mostly a fictional one, its data, and the questions its leaders want answered. Each
           card below is one month: the question, a chart from the dashboard, and what the data said.
         </p>
       </header>

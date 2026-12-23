@@ -2,9 +2,9 @@
 
 My entries to the monthly [DataDNA](https://datadna.onyxdata.co.uk/) data challenges by Onyx Data, shown at **[datadna.vvizh.com](https://datadna.vvizh.com/)** and linked from the Series section of [vvizh.com](https://vvizh.com/).
 
-Each month DataDNA publishes a fictional company, a synthetic dataset, and the questions its leaders want answered. Each entry here has the question, the dashboard, the main finding, and the work behind it.
+Each month DataDNA publishes an organisation, mostly a fictional one, a dataset, and the questions its leaders want answered. Each entry here has the question, the dashboard, the main finding, and the work behind it.
 
-**All data is synthetic.** The datasets are not in this repo (see [ADR 0002](docs/adr/0002-no-datasets-in-repo.md)); download them from each challenge page.
+**Data is synthetic unless an entry says it is real** ([ADR 0011](docs/adr/0011-real-data-is-labelled.md)). The datasets are not in this repo (see [ADR 0002](docs/adr/0002-no-datasets-in-repo.md)); download them from each challenge page.
 
 ## Layout
 
@@ -18,8 +18,8 @@ Each month DataDNA publishes a fictional company, a synthetic dataset, and the q
 ## Adding an entry
 
 1. Put the work in `challenges/YYYY-MM-<company>/`; keep the dataset in its `data/` folder (ignored by git).
-2. Export the dashboard image as WebP, at most 1600 px wide, with the "Synthetic data, DataDNA …" footer, into `public/entries/`.
-3. Add the entry to `src/data/entries.ts`. Use `kind: 'practice'` if it was not submitted before the deadline.
+2. Export the dashboard image as WebP, at most 1600 px wide, with the footer that says what the data is ("Synthetic data, DataDNA …" or "Real data: <source>, DataDNA …"), into `public/entries/`.
+3. Add the entry to `src/data/entries.ts`, with `data: 'synthetic'` or `data: 'real'` and its `source`. Use `kind: 'practice'` if it was not submitted before the deadline.
    To publish an interactive dashboard, commit its `dashboard/src/generated/data.json` (aggregates only, no user IDs) and set `links.dashboard: '/<id>/dashboard/'`; `npm run build` builds it into `dist/<id>/dashboard/` ([ADR 0004](docs/adr/0004-published-dashboards-in-the-gallery.md)).
 4. Run `npm run og` to draw the link preview image into `public/og/` (needs Chrome installed; also after changing an entry's text or image).
 5. `npm test` checks the content rules; then update `CHANGELOG.md`.

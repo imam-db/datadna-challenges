@@ -34,7 +34,7 @@ export default function App({
       {r.page === 'entry' && <EntryPage entry={r.entry} />}
       {r.page === 'not-found' && <NotFound />}
       <footer className="mt-20 border-t border-white/10 pt-6 font-mono text-xs text-muted">
-        All data on this site is synthetic, from{' '}
+        Data on this site is synthetic unless an entry says it is real. From{' '}
         <a className="underline hover:text-body" href="https://datadna.onyxdata.co.uk/">DataDNA</a> challenges by Onyx
         Data. Analysis and dashboards by <a className="underline hover:text-body" href="https://vvizh.com/">vvizh.</a>
       </footer>

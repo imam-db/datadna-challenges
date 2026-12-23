@@ -37,6 +37,14 @@ describe('validateEntry', () => {
     expect(validateEntry({ ...sample, card: { ...sample.card, alt: 'Bars' } })).toContain('card.alt must say the data is synthetic');
   });
 
+  it('accepts real data only with a source and alt texts that say so (ADR 0011)', () => {
+    const say = (alt: string) => ({ ...sample, data: 'real' as const, source: 'City shelter', image: { ...sample.image, alt }, card: { ...sample.card, alt } });
+    expect(validateEntry(say('Bars, real data'))).toEqual([]);
+    expect(validateEntry(say('Bars, synthetic data'))).toContain('card.alt must say the data is real');
+    expect(validateEntry({ ...say('Bars, real data'), source: undefined })).toContain('source is for real data, and real data needs one');
+    expect(validateEntry({ ...sample, source: 'City shelter' })).toContain('source is for real data, and real data needs one');
+  });
+
   it('rejects a question or finding over the limit', () => {
     fc.assert(
       fc.property(fc.integer({ min: 141, max: 400 }), (n) =>

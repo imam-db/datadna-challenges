@@ -14,3 +14,4 @@ Why big decisions were made. Accepted ADRs are not edited; when a decision chang
 | [0008](0008-kpi-colour-means-a-judgement.md) | A KPI's colour is a judgement; plain numbers are neutral | Accepted | 2026-12-21 |
 | [0009](0009-intervals-and-no-dual-axes.md) | Numbers behind recommendations carry a 95% interval; no chart has two value axes | Accepted | 2026-12-21 |
 | [0010](0010-one-meaning-per-chart-colour.md) | A colour in a chart has one meaning | Accepted | 2026-12-23 |
+| [0011](0011-real-data-is-labelled.md) | An entry says whether its data is real or synthetic | Accepted | 2026-12-23 |

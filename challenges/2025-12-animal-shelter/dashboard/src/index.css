@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+
+/* Same tokens as the gallery site (datadna.vvizh.com). */
+@theme {
+  --color-background: #060d0a;
+  --color-surface: #0b1511;
+  --color-line: #1a2a22;
+  --color-accent: #39ff8f;
+  --color-body: #e8e8e8;
+  --color-muted: #a3a3a3;
+  --color-warn: #ffb74d;
+  --color-bad: #ff6b6b;
+  --font-heading: 'DM Serif Display', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'DM Mono', 'Courier New', monospace;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-body);
+    font-family: var(--font-body);
+  }
+  button, select { font: inherit; }
+}

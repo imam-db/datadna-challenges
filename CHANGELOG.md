@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-23 | December 2025 analysis, dashboard and entry | Long Beach animal shelter (practice), the first entry on real data: young kittens leaving alive rose from 62.7% to 84.3%, late-season newborns are the gap; like-for-like rates show how much of a change comes from the animals that arrive; five tabs, live at `/2025-12-animal-shelter/dashboard/`. Entries now say whether their data is real or synthetic | [Spec](docs/specs/2025-12-animal-shelter.md), [ADR 0011](docs/adr/0011-real-data-is-labelled.md) |
 | 2026-12-23 | Link previews show the card's chart | A shared link shows the same readable chart as the gallery card instead of a corner of the dashboard | [Spec](docs/specs/link-previews.md) |
 | 2026-12-23 | Gallery cards show one readable chart | Each card shows a single chart in a different form instead of a shrunken dashboard; `npm run cards` draws them from the built dashboards | [Spec](docs/specs/card-images.md) |
 | 2026-12-23 | Tooltips stay on the screen, April labels | On phones a chart's tooltip ran up to 129 px off the screen in four dashboards; it now stays inside its chart. Header links are twice as tall to tap; April's cut and colliding labels and two unclear sentences are fixed | — |
@@ -59,6 +60,21 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-23: December 2025, Long Beach animal shelter, on real data
+
+### Added
+
+- Analysis of 52,343 stays at the City of Long Beach's shelter, 2017 to 26 November 2025: four scripts and a findings report. Young kittens leaving alive rose from 62.7% (2017–18) to 84.3% (2021–25). Those arriving from July to November still do worse than spring ones, 53.0% against 73.1% in the first week of life; closing that gap is worth about 42 kittens a year (95% CI 32 to 52).
+- Like-for-like rates: adult cats fell from 81.4% to 64.0% since 2019 as recorded, and are level for the same mix of cats. Of the 10.4 points fewer lost dogs going home, 2.3 remain for the same mix of dogs.
+- Dashboard with five tabs and the sixth gallery entry (`practice`), with its image, card and link preview. The file's adoptions match the figures the city published for 2018 and 2022.
+- `Entry.data` (`'synthetic'` or `'real'`) and `Entry.source`; the notes on images, previews and dashboards follow them, and tests check that the alt texts say the same ([ADR 0011](docs/adr/0011-real-data-is-labelled.md)).
+- Unit tests, also on CI, and smoke tests for the new dashboard. A test refuses animal numbers, names, addresses and coordinates in the published data.
+
+### Changed
+
+- The site's footer no longer says that all data is synthetic, but that it is unless an entry says otherwise.
+- The preview image of the home page follows the new wording.
 
 ## 2026-12-23: Link previews show the card's chart
 

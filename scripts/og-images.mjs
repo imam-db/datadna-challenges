@@ -34,9 +34,9 @@ const page = (kicker, title, text, note, shots) => `<!doctype html><meta charset
 const list = lib.sortEntries(entries);
 const stack = list.slice(0, 3).reverse();
 const cards = [
-  ['home', page('Data challenges', 'DataDNA challenges', 'One fictional company, one business question and one dashboard each month.', 'Synthetic data.',
+  ['home', page('Data challenges', 'DataDNA challenges', 'One organisation, one business question and one dashboard each month.', 'Synthetic data, unless an entry says real.',
     stack.map((e, i) => shot(e, `width:480px;height:360px;left:${624 + 40 * (stack.length - 1 - i)}px;top:${60 + 75 * i}px`)).join(''))],
-  ...list.map((e) => [e.id, page(`${lib.formatMonth(e.month)} · ${e.kind}`, e.company, e.finding, meta.syntheticNote(e),
+  ...list.map((e) => [e.id, page(`${lib.formatMonth(e.month)} · ${e.kind}`, e.company, e.finding, meta.dataNote(e),
     // The chart of the gallery card, whole.
     shot(e, 'width:544px;height:408px;left:620px;top:111px'))]),
 ];

@@ -42,7 +42,7 @@ Any other path: a short message and a link home.
 
 Its own title, link preview and canonical URL in the HTML as served ([spec](link-previews.md)).
 
-Footer: all data is synthetic, from DataDNA challenges by Onyx Data, with links to DataDNA and vvizh.com.
+Footer: data is synthetic unless an entry says it is real (ADR 0011), from DataDNA challenges by Onyx Data, with links to DataDNA and vvizh.com.
 
 ## Data model
 
@@ -58,7 +58,7 @@ Footer: all data is synthetic, from DataDNA challenges by Onyx Data, with links 
 | `finding` | 1–160 characters; its numbers must be visible in the image |
 | `tools` | At least one |
 | `kind` | `entry` (submitted before the deadline) or `practice` |
-| `image`, `card` | `src` under `/entries/` and the file exists; `alt` says "synthetic"; positive `width`/`height`; `card` is 4:3 |
+| `image`, `card` | `src` under `/entries/` and the file exists; `alt` says "synthetic" or "real", as `data` does (ADR 0011); positive `width`/`height`; `card` is 4:3 |
 | `links.challenge` | Required, on `datadna.onyxdata.co.uk` |
 | `links.post`, `links.datadna`, `links.report` | Optional; an `entry` needs `post` or `datadna` |
 | `links.dashboard` | Optional; exactly `/<id>/dashboard/`, served from this site ([ADR 0004](../adr/0004-published-dashboards-in-the-gallery.md)) |
@@ -69,7 +69,7 @@ Footer: all data is synthetic, from DataDNA challenges by Onyx Data, with links 
 - `entry` only for work submitted before the deadline. Later work is `practice` and never shows a score.
 - No "winner" or "top" unless DataDNA says so on a public page that is linked.
 - Datasets are never committed (ADR 0002).
-- Images keep the "Synthetic data…" footer; WebP, at most 1600 px wide.
+- Images keep the "Synthetic data…" or "Real data: <source>…" footer; WebP, at most 1600 px wide.
 - No Onyx Data or DataDNA logos; text links only. Fictional company names from the brief may be used.
 - Findings are facts from the data ("Leavers in the first 90 days fell from 31% to 22% after the reset"), not claims about skills.
 

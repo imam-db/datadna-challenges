@@ -18,23 +18,24 @@ export interface PageMeta {
   imageAlt: string;
 }
 
-export const syntheticNote = (e: Entry) => `Synthetic data, DataDNA ${formatMonth(e.month)} challenge.`;
+/** Under every image and dashboard: whether the numbers are made up (ADR 0011). */
+export const dataNote = (e: Entry) => `${e.data === 'real' ? `Real data: ${e.source}` : 'Synthetic data'}, DataDNA ${formatMonth(e.month)} challenge.`;
 
 export const homeMeta: PageMeta = {
   title: SITE_TITLE,
-  description: 'Monthly DataDNA data challenges: one fictional company, one business question, one dashboard, and how it was built.',
+  description: 'Monthly DataDNA data challenges: one organisation, one business question, one dashboard, and how it was built.',
   path: '/',
   image: '/og/home.jpg',
-  imageAlt: 'DataDNA challenges by vvizh.: dashboards on synthetic data.',
+  imageAlt: 'DataDNA challenges by vvizh.: one dashboard for each challenge.',
 };
 
 export function entryMeta(e: Entry): PageMeta & { title: string } {
   return {
     title: `${e.company} · ${formatMonth(e.month)} · ${SITE_TITLE}`,
-    description: `${e.finding} ${syntheticNote(e)}`,
+    description: `${e.finding} ${dataNote(e)}`,
     path: `/${e.id}/`,
     image: `/og/${e.id}.jpg`,
-    imageAlt: `${e.company}, ${formatMonth(e.month)}: ${e.finding} Synthetic data.`,
+    imageAlt: `${e.company}, ${formatMonth(e.month)}: ${e.finding} ${e.data === 'real' ? 'Real' : 'Synthetic'} data.`,
   };
 }
 

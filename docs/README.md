@@ -11,6 +11,7 @@
 | [`specs/2026-05-opportunities.md`](specs/2026-05-opportunities.md) | May 2026 dashboard: the Opportunities tab, levers sized with adjustable assumptions |
 | [`specs/card-images.md`](specs/card-images.md) | One readable chart on each gallery card instead of the whole dashboard, and the script that draws it |
 | [`specs/2026-04-maritime-terminals.md`](specs/2026-04-maritime-terminals.md) | March–April 2026: maritime terminals, telling a bottleneck from chance; the analysis, dashboard and gallery entry |
+| [`specs/2025-12-animal-shelter.md`](specs/2025-12-animal-shelter.md) | December 2025: Long Beach animal shelter, the first entry on real data; the analysis, dashboard and gallery entry |
 | [`specs/2026-10-sunrise-coffee.md`](specs/2026-10-sunrise-coffee.md) | October 2026: Sunrise Coffee Chain store performance, the analysis, dashboard and gallery entry |
 | [`specs/2026-11-health-systems.md`](specs/2026-11-health-systems.md) | November 2026: health system performance, the analysis, dashboard and gallery entry |
 | [`specs/2026-12-wealdmere.md`](specs/2026-12-wealdmere.md) | December 2026: Wealdmere Group people analytics, the analysis, dashboard and gallery entry |
