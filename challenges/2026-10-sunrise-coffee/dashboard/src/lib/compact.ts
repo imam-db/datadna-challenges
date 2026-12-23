@@ -83,7 +83,7 @@ export function compact(option: EChartsCoreOption, width: number): EChartsCoreOp
   if (names.length && grids.length === 1) {
     const room = Math.min(Math.round(width * 0.32), Math.ceil(Math.max(...names.map((n) => n.length)) * 5.2));
     const g = arr(o.grid)[0];
-    o.grid = [{ ...g, containLabel: false, left: room + 12, bottom: Number(g.bottom ?? 0) + 20 }];
+    o.grid = [{ ...g, containLabel: false, left: room + 16, bottom: Number(g.bottom ?? 0) + 20 }];
   }
 
   o.series = arr(o.series).map((s) => {

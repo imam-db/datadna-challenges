@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { echarts, type EChartsCoreOption } from '../charts/echarts';
 import { COMPACT_BELOW, compact, nameMargin } from '../lib/compact';
+import { useLateFont } from '../lib/font';
 import { directLabels } from '../lib/labels';
 import { link, type Mark } from '../lib/linked';
 
@@ -22,6 +23,7 @@ export function EChart({ option, height = 260, marks, onOpen, label }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const chart = useRef<ReturnType<typeof echarts.init> | null>(null);
   const links = useRef({ marks, onOpen });
+  const font = useLateFont();
   const [failed, setFailed] = useState<string | null>(null);
   const [width, setWidth] = useState(0);
   links.current = { marks, onOpen };
@@ -62,12 +64,12 @@ export function EChart({ option, height = 260, marks, onOpen, label }: Props) {
   useEffect(() => {
     if (!chart.current) return;
     try {
-      chart.current.setOption(shown, { notMerge: true });
+      chart.current.setOption(font ? { ...shown, textStyle: { fontFamily: font } } : shown, { notMerge: true });
     } catch (err) {
       console.error('Chart render failed', err);
       setFailed(err instanceof Error ? err.message : 'render failed');
     }
-  }, [shown]);
+  }, [shown, font]);
 
   if (failed) {
     return (

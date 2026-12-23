@@ -365,8 +365,14 @@ for (const [name, url, next] of [['May', DASHBOARD, 'Fraud & Risk'], ['December'
   });
 }
 
+/** Chart labels that start left of their chart. */
+const cutLabels = (page: Page) => page.evaluate(() => [...document.querySelectorAll('section [role="img"] svg')].flatMap((svg) => {
+  const edge = svg.getBoundingClientRect().left - 0.5;
+  return [...svg.querySelectorAll('text')].filter((t) => t.getBoundingClientRect().left < edge).map((t) => t.textContent);
+}));
+
 // Long names at the left edge, with a font that arrives late: charts must wait for it and give the names enough room.
-for (const [name, url] of [['October stores', `${OCT}#stores`], ['November electives', `${NOV}#electives`], ['December reset', `${DEC}#reset`], ['December absence', `${DEC}#absence`], ['April causes', `${APR}#causes`], ['April Suez', `${APR}#suez`], ['Shelter space', `${SHELTER}#space`]] as const) {
+for (const [name, url] of [['October stores', `${OCT}#stores`], ['November electives', `${NOV}#electives`], ['December reset', `${DEC}#reset`], ['December absence', `${DEC}#absence`], ['April causes', `${APR}#causes`], ['April Suez', `${APR}#suez`], ['April method', `${APR}#method`], ['Shelter space', `${SHELTER}#space`]] as const) {
   test(`${name}: no chart label is cut off at the edge`, async ({ page }) => {
     await page.route(/fonts\.gstatic\.com/, async (r) => {
       await new Promise((done) => setTimeout(done, 700));
@@ -374,11 +380,31 @@ for (const [name, url] of [['October stores', `${OCT}#stores`], ['November elect
     });
     await openDashboard(page, url);
     await chartsDrawn(page);
-    const cut = () => page.evaluate(() => [...document.querySelectorAll('section [role="img"] svg')].flatMap((svg) => {
-      const edge = svg.getBoundingClientRect().left - 0.5;
-      return [...svg.querySelectorAll('text')].filter((t) => t.getBoundingClientRect().left < edge).map((t) => t.textContent);
-    }));
-    await expect.poll(cut).toEqual([]);
+    await expect.poll(() => cutLabels(page)).toEqual([]);
+  });
+}
+
+// A font slower than the 1.5 seconds the page waits: the charts are drawn with the fallback, then again with the real one,
+// so every label ends up exactly where it is when the font comes in time.
+for (const [name, url] of [['November electives', `${NOV}#electives`], ['December reset', `${DEC}#reset`], ['October stores', `${OCT}#stores`], ['May', DASHBOARD]] as const) {
+  test(`${name}: a late font gives the same chart labels as one in time`, async ({ page, context }) => {
+    const places = (p: Page) => p.evaluate(() => [...document.querySelectorAll('section [role="img"] svg text')].map((t) => `${t.textContent} ${t.getAttribute('transform')} ${t.getAttribute('x')}`));
+    await openDashboard(page, url);
+    await chartsDrawn(page);
+    await page.waitForTimeout(1500); // animations
+    const inTime = await places(page);
+    const late = await context.newPage();
+    let sent = 0;
+    await late.route(/fonts\.gstatic\.com/, async (r) => {
+      await new Promise((done) => setTimeout(done, 4000));
+      sent++;
+      await r.continue().catch(() => {});
+    });
+    await openDashboard(late, url);
+    await chartsDrawn(late);
+    await expect.poll(() => places(late), { timeout: 20_000 }).toEqual(inTime);
+    expect(sent).toBeGreaterThan(0);
+    expect(await cutLabels(late)).toEqual([]);
   });
 }
 

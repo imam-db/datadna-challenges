@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-23 | Charts drawn again when the font comes late | On a slow connection chart labels could lose their first letters (November on phones, 1 to 3 px). All six dashboards now draw their charts again when the font arrives after the 1.5-second wait | — |
 | 2026-12-23 | December 2025 analysis, dashboard and entry | Long Beach animal shelter (practice), the first entry on real data: young kittens leaving alive rose from 62.7% to 84.3%, late-season newborns are the gap; like-for-like rates show how much of a change comes from the animals that arrive; five tabs, live at `/2025-12-animal-shelter/dashboard/`. Entries now say whether their data is real or synthetic | [Spec](docs/specs/2025-12-animal-shelter.md), [ADR 0011](docs/adr/0011-real-data-is-labelled.md) |
 | 2026-12-23 | Link previews show the card's chart | A shared link shows the same readable chart as the gallery card instead of a corner of the dashboard | [Spec](docs/specs/link-previews.md) |
 | 2026-12-23 | Gallery cards show one readable chart | Each card shows a single chart in a different form instead of a shrunken dashboard; `npm run cards` draws them from the built dashboards | [Spec](docs/specs/card-images.md) |
@@ -60,6 +61,17 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-23: charts drawn again when the font comes late
+
+### Fixed
+
+- The page waits at most 1.5 seconds for its font. When the font came later, charts kept the label widths of the fallback font, and long names were cut off at the left edge: "Out-of-Pocket Led" and "Burnout, 2022–2024" in November on phones. Every chart in the six dashboards is now drawn again when the font arrives (`lib/font.ts`, the same file in each), so labels end up where they are on a fast connection. Filters, tabs and the scroll position stay as they are.
+- One label in April's Method tab was always 1 px short on phones; horizontal charts leave 4 px more for names there.
+
+### Added
+
+- Smoke tests that hold the font back for 4 seconds and expect every chart label in the same place as with the font in time. Unit tests for a font that is in time, late or missing.
 
 ## 2026-12-23: December 2025, Long Beach animal shelter, on real data
 
