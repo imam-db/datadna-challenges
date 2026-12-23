@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-23 | Link previews show the card's chart | A shared link shows the same readable chart as the gallery card instead of a corner of the dashboard | [Spec](docs/specs/link-previews.md) |
 | 2026-12-23 | Gallery cards show one readable chart | Each card shows a single chart in a different form instead of a shrunken dashboard; `npm run cards` draws them from the built dashboards | [Spec](docs/specs/card-images.md) |
 | 2026-12-23 | Tooltips stay on the screen, April labels | On phones a chart's tooltip ran up to 129 px off the screen in four dashboards; it now stays inside its chart. Header links are twice as tall to tap; April's cut and colliding labels and two unclear sentences are fixed | — |
 | 2026-12-23 | March–April 2026 analysis, dashboard and entry | Maritime terminals (practice): the durations are chance, so the dashboard shows why no terminal is a proven bottleneck; five tabs, with a "find the real ranking" test against shuffled data; live at `/2026-04-maritime-terminals/dashboard/`, the fifth gallery entry | [Spec](docs/specs/2026-04-maritime-terminals.md) |
@@ -58,6 +59,12 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-23: Link previews show the card's chart
+
+### Changed
+
+- The preview image of each entry and dashboard shows the whole chart of its gallery card; the home page's shows the three newest cards. `npm run og` now draws from the card images, and the test for outdated previews follows them.
 
 ## 2026-12-23: Gallery cards show one readable chart
 

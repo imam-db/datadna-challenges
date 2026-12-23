@@ -92,7 +92,7 @@ describe('preview images', () => {
 
   it('match the entries; if not, run `npm run og`', () => {
     const hash = (e: (typeof entries)[number]) =>
-      createHash('sha256').update(ogSource(e)).update(pub(e.image.src)).digest('hex');
+      createHash('sha256').update(ogSource(e)).update(pub(e.card.src)).digest('hex');
     expect(JSON.parse(pub('/og/manifest.json').toString())).toEqual(Object.fromEntries(entries.map((e) => [e.id, hash(e)])));
   });
 });

@@ -16,9 +16,9 @@ A link to any page shows that page's own title, finding and image on LinkedIn an
 
 ### Preview images
 
-- 1200×630 JPEG in `public/og/`: the gallery images are WebP and nearly square, which previews crop or may not support.
-- `npm run og` draws them with the installed Chrome from `entries.ts` and the gallery images: month, Practice or Entry, company, finding, the top of the dashboard, and the "Synthetic data" note. They are committed, so the site build needs no browser.
-- `public/og/manifest.json` holds a hash of what each image was drawn from. A test fails when the finding or the gallery image has changed since; run `npm run og` again.
+- 1200×630 JPEG in `public/og/`: the gallery images are WebP and not wide, which previews crop or may not support.
+- `npm run og` draws them with the installed Chrome from `entries.ts` and the card images ([card images](card-images.md)): month, Practice or Entry, company, finding, the card's chart, and the "Synthetic data" note. They are committed, so the site build needs no browser.
+- `public/og/manifest.json` holds a hash of what each image was drawn from. A test fails when the finding or the card image has changed since; run `npm run og` again.
 
 ## Tests
 

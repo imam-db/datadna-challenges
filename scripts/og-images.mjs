@@ -1,5 +1,5 @@
 // Draws the 1200×630 link preview images into public/og/ with the installed Chrome (docs/specs/link-previews.md).
-// Run `npm run og` after changing an entry's text or gallery image, and commit the result.
+// Run `npm run og` after changing an entry's text or card image, and commit the result.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -13,7 +13,7 @@ const { entries, meta, lib } = await loadSite(root);
 const { OG_WIDTH: width, OG_HEIGHT: height } = meta;
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const imageOf = (e) => readFileSync(join(root, 'public', e.image.src));
+const imageOf = (e) => readFileSync(join(root, 'public', e.card.src));
 const shot = (e, style) =>
   `<div class="shot" style="background-image:url(data:image/webp;base64,${imageOf(e).toString('base64')});${style}"></div>`;
 
@@ -35,10 +35,10 @@ const list = lib.sortEntries(entries);
 const stack = list.slice(0, 3).reverse();
 const cards = [
   ['home', page('Data challenges', 'DataDNA challenges', 'One fictional company, one business question and one dashboard each month.', 'Synthetic data.',
-    stack.map((e, i) => shot(e, `width:640px;height:400px;left:${620 + 50 * (stack.length - 1 - i)}px;top:${50 + 90 * i}px`)).join(''))],
+    stack.map((e, i) => shot(e, `width:480px;height:360px;left:${624 + 40 * (stack.length - 1 - i)}px;top:${60 + 75 * i}px`)).join(''))],
   ...list.map((e) => [e.id, page(`${lib.formatMonth(e.month)} · ${e.kind}`, e.company, e.finding, meta.syntheticNote(e),
-    // The dashboard's top left corner, larger than the space so its big numbers stay readable.
-    shot(e, 'width:1000px;height:850px;left:624px;top:56px'))]),
+    // The chart of the gallery card, whole.
+    shot(e, 'width:544px;height:408px;left:620px;top:111px'))]),
 ];
 
 mkdirSync(out, { recursive: true });
