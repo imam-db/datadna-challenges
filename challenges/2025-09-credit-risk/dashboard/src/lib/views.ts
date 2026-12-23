@@ -90,7 +90,7 @@ export function byGrade(d: DashboardData): View {
   };
 }
 
-const PURPOSES: Record<string, string> = { DEBTCONSOLIDATION: 'Refinancing', MEDICAL: 'Medical', HOMEIMPROVEMENT: 'Home improvement', PERSONAL: 'Personal', VENTURE: 'Business', EDUCATION: 'Education' };
+const PURPOSES: Record<string, string> = { DEBTCONSOLIDATION: 'Refinancing', MEDICAL: 'Medical', HOMEIMPROVEMENT: 'Renovation', PERSONAL: 'Personal', VENTURE: 'Business', EDUCATION: 'Education' };
 
 /** Grades D to G by purpose: with a mortgage against owned outright. */
 export function byPurpose(d: DashboardData): View {

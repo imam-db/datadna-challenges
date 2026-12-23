@@ -8,7 +8,7 @@ export const RULES: Record<RuleId, { short: string; long: string }> = {
   short_job: { short: 'New job, rents', long: 'Grade D to G, renter, under 3 years in the job' },
   refinance: { short: 'Refinancing', long: 'Grade D to G, to refinance debt, home not owned outright' },
   medical: { short: 'Medical', long: 'Grade D to G, medical loan, home with a mortgage' },
-  improve: { short: 'Home improvement', long: 'Renter, home improvement, income under $35,000' },
+  improve: { short: 'Renovation', long: 'Renter, renovation, income under $35,000' },
   grade_cut: { short: 'Grades D to G', long: 'Every loan of grade D to G' },
   share_cut: { short: 'Over 30%', long: 'Every loan over 30% of a year’s income' },
 };

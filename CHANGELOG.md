@@ -73,6 +73,10 @@ All notable changes to datadna-challenges. Newest first.
 - A check of the file itself: twelve columns are a public dataset, the columns added for the challenge (country, gender, employment and others) are random, and groups that always default show that the outcomes are synthetic.
 - Dashboard with six tabs and the eighth gallery entry (`practice`), with its image, card and link preview. The Lending rules tab has a tester: switch rules on or off and see the defaults avoided and the good borrowers refused. Unit tests, also on CI, and smoke tests.
 
+### Fixed
+
+- The label "Home improvement" lost its first letter on phones where text is drawn a little wider, which CI caught after the first push. It now reads "Renovation".
+
 ## 2026-12-23: October 2025, advice for the regulator and clearer charts
 
 ### Changed
