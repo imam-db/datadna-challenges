@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-29 | Pages no longer stay blank during a deploy | For about a minute after a deploy a page could ask for code from the other version and stay blank. The build now puts each page's code and styles inside the page; content and looks are unchanged | [ADR 0012](docs/adr/0012-each-page-is-one-file.md) |
 | 2026-12-24 | September 2025 analysis, dashboard and entry | Credit risk at Nova Bank (practice, synthetic data): refusing six narrow loan profiles avoids 66.2% of defaults without refusing one good borrower, where two usual cut-offs avoid 70.6% and refuse 2,909. Six tabs with a rule tester, live at `/2025-09-credit-risk/dashboard/`, the eighth gallery entry | [Spec](docs/specs/2025-09-credit-risk.md) |
 | 2026-12-23 | October 2025: advice for the regulator, clearer charts | The recommendations now address the regulator, as the brief asks, and no longer suggest stricter checks for applicants from some states; the late-answers chart marks the first alarm and the peak; the growth chart draws the growth itself | [Spec](docs/specs/2025-10-consumer-complaints.md) |
 | 2026-12-23 | October 2025 analysis, dashboard and entry | Complaints about one US bank (practice), on real data: accounts and cards opened in customers’ names went from 12 to 123 complaints a month, and late answers from 0.31% to 42.3% at the peak. The file’s 1,081 companies and response times turn out to be random and are not used; six tabs, live at `/2025-10-consumer-complaints/dashboard/`, the seventh gallery entry | [Spec](docs/specs/2025-10-consumer-complaints.md) |
@@ -64,6 +65,15 @@ All notable changes to datadna-challenges. Newest first.
 | 2026-12-19 | May 2026 status | May 2026 recorded as practice (not submitted before 24 May) | [Spec](docs/specs/gallery.md) |
 | 2026-12-19 | May 2026 work | May 2026 music streaming work moved in: findings, Python scripts, unfinished dashboard with its spec; no datasets or script outputs | [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
 | 2026-12-19 | initial commit | Repo set up: gallery and entry pages, entry data model with content rules and tests, CI, Workers config; no entries yet | [Spec](docs/specs/gallery.md), [ADR 0001](docs/adr/0001-static-site-on-workers.md), [ADR 0002](docs/adr/0002-no-datasets-in-repo.md) |
+
+## 2026-12-29: pages no longer stay blank during a deploy
+
+### Added
+- `scripts/inline-code.mjs`, the last step of the build: puts the JavaScript and CSS of all 17 pages inside their `index.html`. The build fails if a page would load more code later (ADR 0012).
+- A smoke test that the gallery and an entry page load no separate script or stylesheet.
+
+### Changed
+- The size test now measures the May dashboard's page with its code inside. The limit is still 1.2 MB, and the data is still a separate file (ADR 0006).
 
 ## 2026-12-24: September 2025, credit risk at Nova Bank
 

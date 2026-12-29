@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 // Smoke tests for the deployed site (ADR 0007): does every page and chart actually draw in a browser?
 const DASHBOARD = '/2026-05-music-streaming/dashboard/';
 const TABS = ['executive', 'revenue', 'listening', 'content', 'segments', 'opportunities', 'fraud'];
-/** Code the dashboard page may load, raw bytes. The data is a separate file (ADR 0006). */
+/** Size of the dashboard page with its code inside, raw bytes. The data is a separate file (ADR 0006, 0012). */
 const CODE_BUDGET = 1_200_000;
 
 /** Collects console errors, page errors and failed requests while a test runs. */
@@ -369,22 +369,37 @@ test('October: the new-site calculator follows its presets', async ({ page }) =>
   await expect(profit).toHaveText('£5,025');
 });
 
-test('the data is its own file and the code stays under budget', async ({ page }) => {
-  const scripts: { url: string; size: number }[] = [];
+test('the dashboard is one page with its code inside, under the size budget, and its data is a separate file (ADR 0006, 0012)', async ({ page }) => {
   let dataFile = '';
+  const separate: string[] = [];
+  let size = 0;
   page.on('response', async (r) => {
-    const url = r.url();
-    if (/\/assets\/data-[\w-]+\.json$/.test(url)) dataFile = url;
-    // Only the site's own code: a deployed site may add outside scripts (analytics), and redirects have no body.
-    const own = new URL(url).origin === new URL(page.url() || url).origin;
-    if (r.request().resourceType() === 'script' && own && r.status() < 300) scripts.push({ url, size: (await r.body().catch(() => Buffer.alloc(0))).length });
+    const url = new URL(r.url());
+    if (/\/assets\/data-[\w-]+\.json$/.test(url.pathname)) dataFile = r.url();
+    if (r.request().isNavigationRequest() && r.status() < 300) size = (await r.body().catch(() => Buffer.alloc(0))).length;
+    // Only the site's own code: Cloudflare adds its scripts from another origin or under /cdn-cgi/.
+    const own = url.origin === new URL(page.url()).origin && !url.pathname.startsWith('/cdn-cgi/');
+    if (own && ['script', 'stylesheet'].includes(r.request().resourceType())) separate.push(r.url());
   });
   await openDashboard(page, `${DASHBOARD}#executive`);
   await chartsDrawn(page);
   expect(dataFile).not.toBe('');
-  expect(scripts.length).toBeGreaterThan(0);
-  const code = scripts.reduce((a, s) => a + s.size, 0);
-  expect(code, scripts.map((s) => `${s.url} ${s.size}`).join('\n')).toBeLessThan(CODE_BUDGET);
+  expect(separate).toEqual([]);
+  expect(size).toBeGreaterThan(100_000);
+  expect(size).toBeLessThan(CODE_BUDGET);
+});
+
+test('the gallery and an entry page load no separate script or stylesheet (ADR 0012)', async ({ page, baseURL }) => {
+  const separate: string[] = [];
+  page.on('request', (r) => {
+    const url = new URL(r.url());
+    if (url.origin === new URL(baseURL!).origin && !url.pathname.startsWith('/cdn-cgi/') && ['script', 'stylesheet'].includes(r.resourceType())) separate.push(r.url());
+  });
+  for (const path of ['/', '/2026-05-music-streaming/']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  }
+  expect(separate).toEqual([]);
 });
 
 test('a chart switches to a table and back', async ({ page }) => {

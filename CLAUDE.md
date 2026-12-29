@@ -4,7 +4,7 @@ Gallery of my DataDNA monthly challenge entries at datadna.vvizh.com. Vite + Rea
 
 ## Commands
 
-- `npm run dev`, `npm test` (Vitest + fast-check), `npm run build` (`tsc -b` then `vite build`)
+- `npm run dev`, `npm test` (Vitest + fast-check), `npm run build` (gallery, dashboards, page titles, then `scripts/inline-code.mjs` puts each page's code inside it; no `import()`, ADR 0012)
 - `npm run og` redraws the link preview images in `public/og/` after a change to an entry's text or gallery image (docs/specs/link-previews.md)
 - `npm run test:e2e` (build, then Playwright smoke tests in `e2e/`, ADR 0007); `BASE_URL=… npm run test:e2e:live` against a deployed site
 - Dashboard unit tests run in their own folder: `cd challenges/2026-05-music-streaming/dashboard && npm test`

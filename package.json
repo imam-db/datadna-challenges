@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/build-dashboards.mjs && node scripts/build-pages.mjs",
+    "build": "tsc -b && vite build && node scripts/build-dashboards.mjs && node scripts/build-pages.mjs && node scripts/inline-code.mjs",
     "og": "node scripts/og-images.mjs",
     "cards": "node scripts/card-images.mjs",
     "preview": "vite preview",
