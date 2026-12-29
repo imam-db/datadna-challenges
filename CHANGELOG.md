@@ -4,6 +4,7 @@ All notable changes to datadna-challenges. Newest first.
 
 | Date | PR / Commit | Change | Spec / ADR |
 | --- | --- | --- | --- |
+| 2026-12-29 | Correction to ADR 0012 | A page is downloaded in full on every visit, not only after the site has changed; nothing on the site changes | [ADR 0012](docs/adr/0012-each-page-is-one-file.md) |
 | 2026-12-29 | Pages no longer stay blank during a deploy | For about a minute after a deploy a page could ask for code from the other version and stay blank. The build now puts each page's code and styles inside the page; content and looks are unchanged | [ADR 0012](docs/adr/0012-each-page-is-one-file.md) |
 | 2026-12-24 | September 2025 analysis, dashboard and entry | Credit risk at Nova Bank (practice, synthetic data): refusing six narrow loan profiles avoids 66.2% of defaults without refusing one good borrower, where two usual cut-offs avoid 70.6% and refuse 2,909. Six tabs with a rule tester, live at `/2025-09-credit-risk/dashboard/`, the eighth gallery entry | [Spec](docs/specs/2025-09-credit-risk.md) |
 | 2026-12-23 | October 2025: advice for the regulator, clearer charts | The recommendations now address the regulator, as the brief asks, and no longer suggest stricter checks for applicants from some states; the late-answers chart marks the first alarm and the peak; the growth chart draws the growth itself | [Spec](docs/specs/2025-10-consumer-complaints.md) |

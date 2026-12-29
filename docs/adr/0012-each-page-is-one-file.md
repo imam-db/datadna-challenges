@@ -28,3 +28,9 @@ This was seen on the sister site vvizh.com on 2026-12-29: during one deploy, 4 p
 - `React.lazy` and `import()` cannot be used without replacing this decision.
 - A deploy that changes a dashboard's data can still show "Try again" for a short time.
 - Visitors who open the site during the deploy that brings this change can still see a blank page once.
+
+## Correction (2026-12-29)
+
+"Each time the site has changed" in the consequences is wrong. Checked on the live site: Cloudflare sends no version tag (ETag) with HTML pages, so **every visit downloads the whole page**: about 80 kB compressed for the gallery and the entry pages, and about 270 to 310 kB for a dashboard. The separate code files had such a tag and were not downloaded again while unchanged.
+
+The decision stands: the extra download is a smaller problem than a blank page.
